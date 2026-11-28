@@ -21,7 +21,11 @@ lapszám szerint; utánuk csak a dátum nélküli szettek lapjai jönnek.
 A „Minden nyelv új oldalon kezdődjön” kapcsolóval a nemzetközi blokk és minden ázsiai nyelv
 új oldalon indul (a böngésző megjegyzi). Kikapcsolva a lapok folyamatosan jönnek.
 
-A szűrők (Pokémon, nyelv, állapot) nem rendezik át a bindert: csak azokat az oldalakat mutatják,
+A **Pokémon-választó** külön bindert épít a kiválasztott Pokémonokból (egy vagy több): csak
+azok lapjai kerülnek bele, a fenti sorrendben, saját oldalszámozással. Kiválasztás nélkül az
+összes Pokémon egyben van.
+
+A nyelv- és állapotszűrő nem rendezi át a bindert: csak azokat az oldalakat mutatja,
 amelyeken van megfelelő lap, a többi zseb halványan látszik, így az oldalszám mindig a valódi
 binderé. Az aktuális oldal az URL-ben van (`/binder?oldal=17`), lapozni a nyilakkal is lehet.
 
