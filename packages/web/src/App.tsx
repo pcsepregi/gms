@@ -4,6 +4,7 @@ import { useHealth } from './api/queries';
 import { useBackupStatus } from './api/backup';
 import { ToastProvider } from './components/Toasts';
 import { hu } from './i18n/hu';
+import { BinderPage } from './pages/BinderPage';
 import { CardsPage } from './pages/CardsPage';
 import { HomePage } from './pages/HomePage';
 import { NewPokemonPage } from './pages/NewPokemonPage';
@@ -36,6 +37,7 @@ export function App() {
             {hu.nav.home}
           </NavLink>
           <NavLink to="/kartyak">{hu.nav.cards}</NavLink>
+          <NavLink to="/binder">{hu.nav.binder}</NavLink>
           <NavLink to="/beallitasok">{hu.nav.settings}</NavLink>
         </nav>
         <div className="header-end">
@@ -48,6 +50,7 @@ export function App() {
           <Route path="/kartyak" element={<CardsPage />} />
           <Route path="/kartyak/uj" element={<CardsPage creating />} />
           <Route path="/kartyak/:id" element={<CardsPage />} />
+          <Route path="/binder" element={<BinderPage />} />
           <Route path="/pokemon/uj" element={<NewPokemonPage />} />
           <Route path="/beallitasok" element={<SettingsPage />} />
         </Routes>
