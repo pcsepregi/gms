@@ -16,6 +16,8 @@ URL="http://127.0.0.1:$PORT"
 
 fail() {
   printf 'SIKERTELEN: %s\n' "$*" >&2
+  # Hibakereséshez: a napló vége (a CI-ban másképp nem látszik).
+  tail -n 40 "$HOME/Library/Logs/GMS/gms.log" 2>/dev/null | cut -c1-300 >&2 || true
   exit 1
 }
 ok() { printf 'rendben: %s\n' "$*"; }
