@@ -36,6 +36,8 @@ export class ImageCollector {
   private timer: NodeJS.Timeout | null = null;
   private stopped = false;
   private readonly now: () => Date;
+  /** Ezeknek a Pokémonoknak a sorait most más tölti (pl. TCGcollector felvétel). */
+  private readonly held = new Set<string>();
 
   constructor(private readonly o: CollectorOptions) {
     this.now = o.now ?? (() => new Date());
@@ -90,6 +92,15 @@ export class ImageCollector {
     return res.changes > 0;
   }
 
+  /** A Pokémon függő sorait a gyűjtő kihagyja, amíg `release` nem jön. */
+  hold(pokemon: string): void {
+    this.held.add(pokemon);
+  }
+
+  release(pokemon: string): void {
+    this.held.delete(pokemon);
+  }
+
   counts(): ImageStatusCounts {
     const rows = this.o.db
       .prepare('SELECT image_status AS s, COUNT(*) AS n FROM card GROUP BY image_status')
@@ -115,9 +126,11 @@ export class ImageCollector {
         `SELECT c.id, c.pokemon, c.set_name, c.set_code, c.card_number, c.note, c.updated_at,
                 c.image_file, l.image_code
          FROM card c JOIN language l ON l.id = c.language_id
-         WHERE c.image_status = 'pending' ORDER BY c.id LIMIT 1`,
+         WHERE c.image_status = 'pending'
+           AND c.pokemon NOT IN (SELECT value FROM json_each(?))
+         ORDER BY c.id LIMIT 1`,
       )
-      .get() as PendingRow | undefined;
+      .get(JSON.stringify([...this.held])) as PendingRow | undefined;
   }
 
   private async drain(): Promise<void> {

@@ -1847,3 +1847,56 @@ h3 {
   border-color: transparent;
   background: transparent;
 }
+
+/* ---- Új Pokémon felvétele --------------------------------------------- */
+
+.new-pokemon {
+  max-width: 720px;
+}
+
+.new-pokemon,
+.new-pokemon .stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.new-pokemon {
+  gap: calc(var(--space) * 6);
+}
+
+.new-pokemon h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.new-pokemon .stack {
+  gap: calc(var(--space) * 3);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--space) * 3);
+}
+
+.bookmarklet {
+  cursor: grab;
+}
+
+.paste-box {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.fact-row {
+  display: contents;
+}
+
+.progress {
+  width: 100%;
+  max-width: 480px;
+  height: 10px;
+  accent-color: var(--accent);
+}

@@ -21,17 +21,24 @@ describe('migrációk (T-MIG-01, T-MIG-02)', () => {
     const r = migrate(db, MIGRATIONS_DIR);
     expect(r).toMatchObject({
       from: 0,
-      to: 2,
-      applied: ['001_init.sql', '002_on_the_way.sql'],
+      to: 3,
+      applied: ['001_init.sql', '002_on_the_way.sql', '003_tcgcollector.sql'],
       backupFile: null,
     });
-    expect(schemaVersion(db)).toBe(2);
+    expect(schemaVersion(db)).toBe(3);
     const tables = (
       db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all() as {
         name: string;
       }[]
     ).map((t) => t.name);
-    expect(tables).toEqual(['app_meta', 'backup_log', 'card', 'finish', 'language']);
+    expect(tables).toEqual([
+      'app_meta',
+      'backup_log',
+      'card',
+      'finish',
+      'language',
+      'tcgcollector_card',
+    ]);
     expect((db.prepare('SELECT COUNT(*) n FROM language').get() as { n: number }).n).toBe(13);
     expect(db.pragma('journal_mode', { simple: true })).toBe('wal');
     expect(db.pragma('foreign_keys', { simple: true })).toBe(1);

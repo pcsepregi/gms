@@ -15,3 +15,6 @@ export const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const LAUNCH_AGENT_TEMPLATE = fileURLToPath(
   new URL('../../../scripts/local.gms.server.plist.tmpl', import.meta.url),
 );
+
+/** A Pokémon-névlista (`packages/server/resources/pokedex.json`). */
+export const POKEDEX_JSON = fileURLToPath(new URL('../resources/pokedex.json', import.meta.url));

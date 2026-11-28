@@ -5,6 +5,7 @@ import { AsiaProvider } from './asia.js';
 import { KoreanProvider, LimitlessJpProvider } from './direct-url.js';
 import { PokemonTcgProvider } from './pokemontcg.js';
 import { ImageResolver } from './resolver.js';
+import { TcgcollectorProvider } from './tcgcollector.js';
 import { TcgdexProvider } from './tcgdex.js';
 import type { ImageProvider } from './types.js';
 
@@ -20,7 +21,7 @@ export interface CollectorFactoryOptions {
   tickMs?: number;
 }
 
-/** A valódi forrásokra (TCGdex, ázsiai és koreai hivatalos adatbázis, Limitless, Pokémon TCG API, forrásoldal) kötött képgyűjtő. */
+/** A valódi forrásokra (TCGdex, ázsiai és koreai hivatalos adatbázis, Limitless, Pokémon TCG API, a felvett TCGcollector lapok, forrásoldal) kötött képgyűjtő. */
 export function createImageCollector(o: CollectorFactoryOptions): ImageCollector {
   const http = o.http ?? createHttp();
   const providers = o.providers ?? [
@@ -29,6 +30,7 @@ export function createImageCollector(o: CollectorFactoryOptions): ImageCollector
     new KoreanProvider(),
     new LimitlessJpProvider(),
     new PokemonTcgProvider(http),
+    new TcgcollectorProvider(o.db),
   ];
   const resolver = new ImageResolver({
     http,

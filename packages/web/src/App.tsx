@@ -6,6 +6,7 @@ import { ToastProvider } from './components/Toasts';
 import { hu } from './i18n/hu';
 import { CardsPage } from './pages/CardsPage';
 import { HomePage } from './pages/HomePage';
+import { NewPokemonPage } from './pages/NewPokemonPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ThemeSwitch } from './theme';
 
@@ -47,6 +48,7 @@ export function App() {
           <Route path="/kartyak" element={<CardsPage />} />
           <Route path="/kartyak/uj" element={<CardsPage creating />} />
           <Route path="/kartyak/:id" element={<CardsPage />} />
+          <Route path="/pokemon/uj" element={<NewPokemonPage />} />
           <Route path="/beallitasok" element={<SettingsPage />} />
         </Routes>
       </main>

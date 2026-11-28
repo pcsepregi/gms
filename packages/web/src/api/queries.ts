@@ -10,6 +10,10 @@ import type {
   Language,
   LanguageInput,
   Lookups,
+  PokedexName,
+  PokemonImportPreview,
+  PokemonImportStatus,
+  PokemonSummary,
   Stats,
 } from '@gms/shared';
 import { ApiError, deleteJson, getJson, sendFile, sendJson } from './client';
@@ -233,6 +237,81 @@ export function useCreateLanguage() {
   const refresh = useRefreshAll();
   return useMutation({
     mutationFn: (input: LanguageInput) => sendJson<Language>('POST', '/api/languages', input),
+    onSuccess: () => refresh(),
+  });
+}
+
+export const POKEMON_KEY = ['pokemon'] as const;
+export const IMPORT_STATUS_KEY = ['pokemon-import-status'] as const;
+
+/** A beépített 1025 Pokémon angol neve (az autocomplete-hez); nem változik. */
+export const usePokedex = () =>
+  useQuery({
+    queryKey: ['pokedex'],
+    queryFn: () => getJson<PokedexName[]>('/api/pokedex'),
+    staleTime: Infinity,
+  });
+
+/** A felvett Pokémonok (a törléshez). */
+export const usePokemonList = () =>
+  useQuery({ queryKey: POKEMON_KEY, queryFn: () => getJson<PokemonSummary[]>('/api/pokemon') });
+
+export const useBookmarklet = () =>
+  useQuery({
+    queryKey: ['bookmarklet'],
+    queryFn: () => getJson<{ href: string; pokedexUrl: string }>('/api/tcgcollector/bookmarklet'),
+    staleTime: Infinity,
+  });
+
+/** A Pokémon felvételének állapota; futás közben másodpercenként frissül. */
+export const useImportStatus = () =>
+  useQuery({
+    queryKey: IMPORT_STATUS_KEY,
+    queryFn: () => getJson<PokemonImportStatus>('/api/pokemon/import/status'),
+    refetchInterval: (q) => (q.state.data?.state === 'running' ? 1000 : false),
+  });
+
+export function usePreviewPokemon() {
+  return useMutation({
+    mutationFn: (v: { pokemon: string; data: string }) =>
+      sendJson<PokemonImportPreview>('POST', '/api/pokemon/preview', v),
+  });
+}
+
+/** Mentés után minden, ami a kártyákból számolódik, frissül. */
+function useRefreshCollection() {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all(
+      [CARDS_KEY, LOOKUPS_KEY, POKEMON_KEY, IMAGE_STATUS_KEY, ['stats']].map((queryKey) =>
+        qc.invalidateQueries({ queryKey }),
+      ),
+    );
+}
+
+export function useImportPokemon() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { pokemon: string; data: string }) =>
+      sendJson<PokemonImportStatus>('POST', '/api/pokemon/import', v),
+    onSuccess: (status) => qc.setQueryData(IMPORT_STATUS_KEY, status),
+  });
+}
+
+/** Egy kész felvétel után a gyűjtemény adatai frissülnek. */
+export function useRefreshAfterImport() {
+  return useRefreshCollection();
+}
+
+export function useDeletePokemon() {
+  const refresh = useRefreshCollection();
+  return useMutation({
+    mutationFn: (v: { pokemon: string; confirm: string }) =>
+      sendJson<{ pokemon: string; deleted: number; backupFile: string }>(
+        'POST',
+        '/api/pokemon/delete',
+        v,
+      ),
     onSuccess: () => refresh(),
   });
 }

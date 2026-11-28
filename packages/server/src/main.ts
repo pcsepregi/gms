@@ -11,6 +11,9 @@ try {
     logger: logFile ? { level: 'info', stream: logFile } : true,
   });
   const shutdown = () => {
+    // Ha egy futó képkeresés (külső szerver, hibák, újrapróbálkozás) elhúzódik, ne ez tartsa
+    // vissza a leállást: néhány másodperc után kilépünk, a megszakított kártya később újra sorra kerül.
+    setTimeout(() => process.exit(0), 5000).unref();
     void app.close().then(() => {
       logFile?.close();
       process.exit(0);
