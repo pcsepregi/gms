@@ -43,7 +43,9 @@ Hasznos parancsok (a `~/Applications/gms` mappában):
 | Újraindítás | `launchctl kickstart -k gui/$(id -u)/local.gms.server` |
 | Leállítás (a következő bejelentkezésig) | `launchctl bootout gui/$(id -u)/local.gms.server` |
 | Újra betöltés leállítás után | `scripts/install.sh --skip-build --skip-import --no-open` |
-| Frissítés | `scripts/update.sh` |
+| Frissítés | `scripts/update.sh` (lásd 7.) |
+| Kép nélküli lapok képeinek újrakeresése | `npm run ops -- images-retry` |
+| Értékek tömeges átnevezése | `npm run ops -- rename --file … [--apply]` (lásd lent) |
 | Eltávolítás (az adatok megmaradnak) | `scripts/uninstall.sh` |
 | A LaunchAgent állapota | `launchctl print gui/$(id -u)/local.gms.server` |
 
@@ -132,3 +134,20 @@ semmi sem változik, és a parancs kiírja az ütköző kártyákat.
 - 2026-11-28: `scripts/renames/2026-11-28-renames.json`: az „Oinkologne ex” az Oinkologne-hoz
   került, a hagyományos kínai és indonéz setnevek angolul, a kétnyelvű latin-amerikai
   setnevekből az angol rész maradt, `sv3` → `SV3`.
+
+## 7. Kiadás és frissítés folyamata
+
+Minden változás ugyanígy kerül Pali Macjére; Palinak parancsot nem kell futtatnia.
+
+1. A változás egy feature ágon készül, a dokumentációval (üzleti igény, user story, technikai és tesztspecifikáció) együtt, és PR-ként kerül a `main` felé. A `main` védett: csak PR-rel módosítható, force push és törlés tiltott.
+2. A CI (Ubuntu és macOS) lefuttatja a lintet, a típusellenőrzést, a teszteket, az e2e teszteket és a telepítési füstpróbát. Képernyőképek a projekt mappájába kerülnek átnézésre.
+3. Pali jóváhagyása után a PR beolvad.
+4. A Macen (Remote Control munkamenetben) `scripts/update.sh` fut: helyi másolat (`gms.sqlite.pre-update-<időbélyeg>`) és OneDrive mentés, `git pull`, `npm ci`, build, újraindítás, ellenőrzés. Az új migrációk a szerver indulásakor futnak le (előtte `pre-migration` másolat).
+5. Ha a PR leírása kér utólagos lépést (pl. `ops rename --apply` vagy `ops images-retry`), az ezután fut, és az eredmény a szálba kerül (tesztspec ET-13).
+6. Ellenőrzés: `npm run health`, a kártyák száma nem változott (vagy a várt módon változott).
+
+Ha a frissített szerver nem indul el, az `update.sh` kiírja a visszaállás parancsát; az adatbázis a félretett helyi másolatból vagy a napi mentésből visszaállítható (4.).
+
+## 8. Mentés a Pokémon törlése előtt
+
+A Beállítások → Pokémon törlése a törlés előtt a napi mentéssel azonos mentést készít a `backupDir` mappába. Ha nincs beállított mappa, vagy a mentés hibás, a törlés nem fut le, és a felület kiírja az okát. A törölt Pokémon a mentésből a 4. pont szerint állítható vissza.

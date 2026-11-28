@@ -5,9 +5,26 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.0 (első változat) |
-| Dátum | 2026-11-27 |
-| Állapot | Jóváhagyásra vár |
+| Verzió | 1.1 (a 2026-11-28-i bővítésekkel) |
+| Dátum | 2026-11-28 (első változat: 2026-11-27) |
+| Állapot | Megvalósítva, a Macen fut |
+
+### Változások az 1.0-hoz képest
+
+Az első kiadás után Pali által kért és megvalósított bővítések. Mindegyik szerepel a követelmények között (K-…), a [user storykban](user-stories.md), a [technikai specifikációban](technical-spec.md) és a [tesztspecifikációban](test-spec.md).
+
+| Bővítés | Követelmény | PR |
+|---|---|---|
+| Teljes nyelvnevek, szürke helyettesítő figura, kördiagramos áttekintő | K-02, K-03, K-07 | #12 |
+| Setkód megjelenítése és szűrője, angol setnevek, az „Oinkologne ex” az Oinkologne alá | K-03, K-04, K-15 | #13 |
+| 15 véletlen kártyakép sávja az áttekintőn | K-02 | #13 |
+| Több képforrás (közvetlen setkódos keresés, ázsiai és koreai hivatalos adatbázis, Limitless), Kép újrakeresése | K-07 | #14, #16, #17 |
+| Saját kártyakép: feltöltés, képlink, vágólap | K-07 | #15 |
+| Ultra Ball stílusú böngésző-ikon, fülcím | K-14 | #18 |
+| Egymásra ható szűrők | K-04 | #19 |
+| „Úton” állapot | K-11 | #20 |
+| Új Pokémon felvétele a TCGcollectorból, Pokémon törlése | K-10, K-13 | #21 |
+| Binder nézet, Pokémon-választó külön binderrel | K-12 | #22, #23 |
 
 ---
 
@@ -44,9 +61,11 @@ Egyetlen felhasználó: **Pali**, a saját MacBookján, böngészőből. Nincs r
 - Az Excel adatainak egyszeri betöltése (migráció).
 - Dashboard statisztikákkal.
 - Kártyalista képekkel, kereséssel és szűréssel.
-- Kártya megvan / nincs meg jelölése.
+- Kártya megvan / nincs meg jelölése, a megrendelt lapoknál „Úton” jelölés (K-11).
 - Új kártya (sor) felvétele, meglévő szerkesztése és törlése.
-- Kártyaképek automatikus gyűjtése a webről.
+- Kártyaképek automatikus gyűjtése a webről, és saját kép megadása, ahol a forrásokban nincs (K-07).
+- Új Pokémon felvétele a TCGcollector listájából, és egy Pokémon teljes törlése (K-10, K-13).
+- Binder nézet: a gyűjtemény 3 × 4-es gyűjtőlapokon, időrendben (K-12).
 - Export.
 - Napi automatikus mentés OneDrive-ra.
 - Világos és sötét mód.
@@ -68,11 +87,12 @@ Egyetlen felhasználó: **Pali**, a saját MacBookján, böngészőből. Nincs r
 |---|---|---|---|
 | Megvan | igen | Igen / nem | Igen |
 | Pokémon | igen | Melyik Pokémon. Kezdetben Lechonk vagy Oinkologne, de bővíthető (lásd K-10) | Lechonk |
-| Set / termék | igen | A kiadás vagy termék neve | Scarlet & Violet |
+| Set / termék | igen | A kiadás vagy termék neve, angolul (K-15) | Scarlet & Violet |
 | Set kód | nem | A set rövid kódja | SVI |
 | Kártyaszám | igen | Helyi kártyaszám | 154/198 |
 | Nyomási változat (finish) | igen | A variáns-szótárból választható, új érték is felvehető | Reverse Holo |
 | Nyelv | igen | A kártya nyelve | English |
+| Úton | igen | Igen / nem; megrendelt, még meg nem érkezett lap. Csak hiányzó lapnál lehet igen (K-11) | Nem |
 | Megjegyzés | nem | Szabad szöveg (pl. mennyire biztos a sor, honnan származik) | |
 | Kép | nem | A kártya képe, automatikusan gyűjtve (lásd K-07) | |
 | Azonosító | automatikus | Egyedi azonosító a fenti mezőkből generálva, a felhasználónak nem kell kitöltenie | EN-Lechonk-154/198-Reverse_Holo |
@@ -107,15 +127,22 @@ Ugyanaz a Pokémon + set + kártyaszám + finish + nyelv kombináció csak egysz
   - készültség nyomási változatonként,
   - a teljességhez legközelebb álló nyelvek / setek ("már csak 1-2 lap hiányzik"),
   - legutóbb "megvan"-ra állított lapok.
+- A teljes készültség és a nyelvenkénti készültség kördiagramon látszik, Pokémononként saját színnel; a hiányzó rész semleges.
+- Egy sávban 15 véletlenszerűen választott kártyakép (csak képes lapok), minden betöltéskor más; kattintásra a kártya részletei nyílnak.
+- Az úton lévő lapok száma a hiányzók mellett külön látszik.
 - A dashboard elemeire kattintva a megfelelő szűrt kártyalistára lehet ugrani (pl. "német, hiányzik").
 
 ### K-03 Kártyalista
 - Az összes kártya áttekinthető listában vagy rácsban, képpel.
 - Ránézésre látszik, hogy egy lap megvan-e (a hiányzó lapok vizuálisan elkülönülnek).
+- A nyelv mindenhol teljes magyar névvel látszik (pl. „Angol”, „Egyszerűsített kínai”), nem kóddal.
+- A setkód a kártyán a kártyaszám előtt látszik (pl. „SVI 154/198”), a táblázatban külön oszlop.
 
 ### K-04 Keresés és szűrés
 - Gyors, modern, kézre álló keresés: gépelés közben azonnal szűr (pl. set névre, kártyaszámra, megjegyzésre).
-- Szűrés kombinálható feltételekkel: Pokémon, nyelv (több is egyszerre), set, nyomási változat, megvan / hiányzik.
+- Szűrés kombinálható feltételekkel: Pokémon, nyelv (több is egyszerre), set, setkód, nyomási változat, állapot (megvan / hiányzik / úton), képállapot.
+- A szűrők egymásra hatnak: minden szűrő csak azokat az értékeket kínálja (darabszámmal), amelyek a többi aktív szűrővel együtt találatot adnak; a már kiválasztott érték akkor is megmarad, ha 0 találata lenne.
+- A setkód szűrőben a kód mellett a setnév is látszik.
 - Az aktív szűrők jól láthatók és egy mozdulattal törölhetők.
 - Rendezés legalább set, kártyaszám és nyelv szerint.
 
@@ -136,6 +163,11 @@ Ugyanaz a Pokémon + set + kártyaszám + finish + nyelv kombináció csak egysz
 - Új kártya felvételekor az app automatikusan megpróbál képet keresni hozzá.
 - Ha pontos kép nem található, az app ugyanannak a lapnak egy másik nyelvű képét használja, és ezt jelzi. Ha egyáltalán nincs kép, egységes helykitöltő jelenik meg.
 - A képek helyben tárolódnak, hogy az app internet nélkül is megjelenítse őket.
+- A helykitöltő egy szürke, stilizált figura (nem a kártya képe), a nagy nézetben a Pokémon nevével és a kártyaszámmal.
+- Keresési sorrend: a kártya nyelvén a képforrások (TCGdex, Pokémon TCG API, ázsiai és koreai hivatalos adatbázis, Limitless, a felvett TCGcollector lapok), majd a megjegyzésben lévő `Forrás:` link képe, majd másik nyelvű tartalék (angol, japán, …). A források részletei: [Kártyaképek](images.md).
+- Egy forrás hibája nem akadályozza a többi forrás kipróbálását.
+- A kártya részleteinél „Kép újrakeresése” gomb van; hiba esetén a meglévő kép megmarad.
+- **Saját kép**: ahol egyik forrásban sincs kép (pl. egyszerűsített kínai lapok), Pali a kártya részleteinél saját képet adhat meg fájlfeltöltéssel, képlinkkel vagy a vágólapról beillesztve. A saját kép pontos képnek számít, és az automatikus képkeresés nem írja felül.
 
 ### K-08 Export
 - A teljes gyűjtemény exportálható Excel-be (és/vagy CSV-be).
@@ -148,6 +180,47 @@ Ugyanaz a Pokémon + set + kártyaszám + finish + nyelv kombináció csak egysz
 
 ### K-10 Bővíthetőség más Pokémonokkal
 - Az app ne legyen Lechonkra és Oinkologne-ra bedrótozva: új Pokémon felvehető, és a dashboard / szűrők automatikusan kezelik.
+- **Új Pokémon felvétele** (Kártyák → Új Pokémon), részletek: [Új Pokémon felvétele és törlése](new-pokemon.md):
+  - a Pokémon neve az 1025 Pokémon beépített listájából egészül ki (angol, japán, koreai, kínai névvel);
+  - a lapok listája a TCGcollector Pokémon-oldaláról jön, egy „GMS” könyvjelzővel Pali saját böngészőjéből (az oldal védelmét az app nem játssza ki), beillesztés után előnézet, és csak megerősítés után ír;
+  - régiók: nemzetközi, japán, koreai, egyszerűsített kínai, indonéz; a nemzetközi lapból nyelvenként külön sor lesz (angol, német, spanyol, francia, olasz, portugál); a hagyományos kínai, thai és latin-amerikai lapokat kézzel kell pótolni;
+  - minden variáns külön sor, a meglévő nyomási változatokra képezve (ami nem egyezik, új nyomási változat lesz); minden új sor „nincs meg”, a megjegyzésben a TCGcollector link;
+  - már felvett Pokémonnál az app szól, és nem vesz fel semmit;
+  - a lapok adatai és képei a háttérben, kis tempóban töltődnek le, az app közben használható.
+
+### K-11 „Úton” állapot
+- Egy hiányzó lap „Úton” jelölést kaphat (megrendeltem, még nem érkezett meg), a rácsból, a táblázatból és a részletek panelről egy kattintással.
+- Az úton lévő lap a hiányzók közé számít, de a listán, a darabszámban és az áttekintőn külön is látszik.
+- A listában az „Úton” állapotra szűrni lehet.
+- Amikor a lapot „megvan”-ra állítom (szerkesztéskor is), az „Úton” jelölés magától törlődik. Megvan lap nem lehet úton.
+- A jelölés az adatbázisban tartósan mentődik (külön mező), és a mentésben és az exportban („Úton” oszlop) is benne van.
+
+### K-12 Binder nézet
+Részletek: [Binder nézet](binder.md).
+- A Binder menüpont a gyűjteményt 12 zsebes (3 sor × 4 oszlop) gyűjtőlapokon mutatja; a hiányzó lapoknak is van helyük (szürke, „Hiányzik”, illetve „Úton”).
+- A Lechonk és az Oinkologne (az „ex” lapokkal) egyben, csak időrendben követi egymást, nincs Pokémononkénti bontás.
+- Először a nemzetközi blokk jön: a setek megjelenési sorrendjében, azon belül kártyaszám és nyomási változat szerint, és minden lapnál a nyelvi változatok egymás után, rögzített sorrendben: angol, német, francia, olasz, spanyol, portugál, latin-amerikai spanyol.
+- Utána az ázsiai lapok nyelvenként külön blokkban (japán, koreai, egyszerűsített kínai, hagyományos kínai, thai, indonéz), mindegyik a saját megjelenési időrendjében.
+- A promók (pl. SV-P) minden blokk végére kerülnek; utánuk csak a dátum nélküli setek, „Nincs dátum” jelöléssel és figyelmeztetéssel.
+- A megjelenési dátumok a TCGcollector setlistáiból származnak; a thai és a hagyományos kínai kiadásnál a japán dátum számít.
+- Választható: minden nyelvi blokk új oldalon kezdődjön (alapból kikapcsolva).
+- A Pokémon-választó külön bindert épít a kiválasztott Pokémonokból (saját oldalszámozással); választás nélkül minden Pokémon egyben van.
+- A nyelv- és állapotszűrő nem rendezi át a bindert, csak kiemel: a többi zseb halvány, az oldalszám a valódi binderé.
+
+### K-13 Pokémon törlése
+- A Beállításokban a felvett Pokémonok listája törlés gombbal; bármelyik Pokémon törölhető, a Lechonk és az Oinkologne is.
+- Két lépéses megerősítés: először Igen / Nem, aztán a `TÖRÖLHETŐ` szót be kell írni.
+- Törlés előtt az app mentést készít a OneDrive GMS mappába. Ha a mentés nem sikerül, semmit nem töröl, és kiírja a hiba okát.
+- Sikeres mentés után a Pokémon minden kártyája, képe és a hozzá tartozó TCGcollector-adat törlődik.
+
+### K-14 Böngésző-ikon és fülcím
+- Az app saját, Ultra Ball stílusú böngésző-ikont kap (saját rajz, nem a hivatalos grafika), Safari és Chrome fülön, könyvjelzőn és a Mac Dockjában is.
+- A böngészőfül címe az alkalmazás neve (a `config.json` `appTitle` értéke).
+
+### K-15 Egységes adatok: Pokémon- és setnevek
+- A gyűjteményben csak két Pokémon van: Lechonk és Oinkologne. Az „Oinkologne ex” lapok az Oinkologne alá tartoznak (az „ex” a kártya része, nem külön Pokémon).
+- A setnevek mindenhol angolul szerepelnek (az idegen írású és kétnyelvű setnevek az angol nevükre cserélve, pl. „Kilau Hitam” → „Ruler of the Black Flame”).
+- Az ilyen tömeges javítások egy ellenőrizhető, próbafuttatással kezdődő eszközzel készülnek, előtte másolat, és ütközés esetén semmi nem változik ([Üzemeltetés](operations.md)).
 
 ## 7. Nem funkcionális követelmények
 
@@ -171,7 +244,9 @@ Ugyanaz a Pokémon + set + kártyaszám + finish + nyelv kombináció csak egysz
 
 ### 7.5 Szállítás
 - A projekt része a tervezés, az automatizált tesztek, a megvalósítás, a felhasználói és üzemeltetési dokumentáció, valamint a telepítés és futtatás a Macen.
-- A változtatások a GitHub repóba (`pcsepregi/gms`) pull requesten keresztül kerülnek be.
+- A változtatások a GitHub repóba (`pcsepregi/gms`) pull requesten keresztül kerülnek be (a `main` ág védett).
+- Kiadás: Pali jóváhagyása után a PR beolvad, és a projekt a Macen az `update.sh` szkripttel frissít (előtte helyi és OneDrive mentés, utána ellenőrzés). Palinak nem kell parancsot futtatnia. Részletek: [Üzemeltetés](operations.md), [Telepítés a Macre](install-mac.md).
+- Minden új funkcióhoz a dokumentáció (üzleti igény, user story, spec, teszt) ugyanabban a PR-ben frissül.
 
 ## 8. Feltételezések és megjegyzések
 
@@ -179,9 +254,9 @@ Ugyanaz a Pokémon + set + kártyaszám + finish + nyelv kombináció csak egysz
 - A FINAL GAP LIST (kutatási hiánylista) nem kerül át az appba.
 - A képgyűjtés nyilvános forrásokból történik, személyes használatra. Ritka változatokhoz (pl. stampelt, thai, indonéz kiadások) várhatóan sokszor csak a tartalék (másik nyelvű) kép lesz elérhető.
 - A OneDrive mappa a Macen helyben csatolva van, így a mentés egyszerű fájlmásolás.
+- **TCGcollector használati szabályai** (2026-11-28): a robots.txt engedi a Pokémon-oldalakat, de a feltételek tiltják az oldal tükrözését (csak személyes, nem kereskedelmi használat), az API zárt, és a Pokémon-oldalt Cloudflare-ellenőrzés védi. Ezért az app nem szinkronizál automatikusan a TCGcollectorral: adatot csak Pali kérésére, egy Pokémonra, Pali böngészőjéből (könyvjelző) és kis tempóban (kb. 1 kérés/másodperc) vesz át, a védelmet nem kerüli meg. A TCGcollector és a GMS egyszeri összevetése külön feladat, nem az app funkciója.
 
 ## 9. Lehetséges későbbi bővítések
 
 - Tömeges jelölés.
-- Saját fotó feltöltése egy laphoz.
 - Darabszám / duplikátumok kezelése.

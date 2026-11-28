@@ -10,6 +10,8 @@ Lechonk & Oinkologne Grand Master Set gyűjteménykezelő webapp (helyben fut, P
 - [Tesztspecifikáció](docs/test-spec.md)
 - [Telepítés a Macre](docs/install-mac.md)
 - [Üzemeltetés](docs/operations.md)
+- [Kártyaképek](docs/images.md)
+- [Új Pokémon felvétele és törlése](docs/new-pokemon.md)
 - [Binder nézet](docs/binder.md)
 
 ## Telepítés a Macre

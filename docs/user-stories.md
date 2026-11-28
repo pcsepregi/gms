@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.0 (első változat) |
-| Dátum | 2026-11-27 |
+| Verzió | 1.1 (a 2026-11-28-i bővítésekkel) |
+| Dátum | 2026-11-28 (első változat: 2026-11-27) |
 | Alapja | [Üzleti igény](business-requirements.md), [Technikai specifikáció](technical-spec.md) |
-| Állapot | Jóváhagyásra vár |
+| Állapot | Megvalósítva |
 
 Formátum: **Mint gyűjtő, szeretném …, hogy …** A "gyűjtő" mindig Pali. Minden storyhoz elfogadási feltételek (EF) tartoznak; a hozzájuk tartozó tesztek a [Tesztspecifikációban](test-spec.md) a story azonosítójával vannak jelölve.
 
@@ -25,19 +25,25 @@ Prioritás: **M** = kötelező az első kiadáshoz, **K** = kívánatos, de az e
 | S-14 | Aktív szűrők és törlésük | K-04 | M2 | M |
 | S-15 | Rendezés | K-04 | M2 | M |
 | S-16 | Szűrt lista megosztható URL-lel | K-02, K-04 | M2 | K |
+| S-17 | Setkód a kártyán, a táblázatban és szűrőként | K-03, K-04 | Bővítés (#13) | M |
+| S-18 | Egymásra ható szűrők | K-04 | Bővítés (#19) | M |
 | S-20 | Megvan / nincs meg egy kattintással | K-05 | M2 | M |
 | S-21 | Új kártya felvétele | K-06 | M3 | M |
 | S-22 | Duplikátum figyelmeztetés | K-06 | M3 | M |
 | S-23 | Kártya szerkesztése, megjegyzés | K-06 | M3 | M |
 | S-24 | Kártya törlése | K-06 | M3 | M |
+| S-25 | „Úton” jelölés | K-11 | Bővítés (#20) | M |
 | S-30 | Teljes készültség a dashboardon | K-02 | M4 | M |
 | S-31 | Bontások: nyelv, Pokémon, set, finish | K-02 | M4 | M |
 | S-32 | Majdnem kész csoportok és legutóbb megszerzett lapok | K-02 | M4 | M |
 | S-33 | Dashboardról a szűrt listára | K-02 | M4 | M |
+| S-34 | Kördiagramok és véletlen képsáv az áttekintőn | K-02 | Bővítés (#12, #13) | M |
 | S-40 | Képek a meglévő kártyákhoz | K-07 | M5 | M |
 | S-41 | Kép új kártyához | K-07 | M5 | M |
 | S-42 | Tartalék kép és helykitöltő | K-07 | M5 | M |
 | S-43 | Kép újrakeresése | K-07 | M5 | K |
+| S-44 | Több képforrás | K-07 | Bővítés (#14, #16, #17) | M |
+| S-45 | Saját kártyakép | K-07 | Bővítés (#15) | M |
 | S-50 | Teljes export | K-08 | M6 | M |
 | S-51 | Szűrt lista exportja | K-08 | M6 | M |
 | S-52 | Napi automatikus mentés | K-09 | M6 | M |
@@ -47,8 +53,12 @@ Prioritás: **M** = kötelező az első kiadáshoz, **K** = kívánatos, de az e
 | S-60 | Automatikus indulás | 7.1 | M7 | M |
 | S-61 | Csak erről a Macről elérhető | 7.1 | M7 | M |
 | S-62 | Világos és sötét mód | 7.2 | M2 | M |
-| S-63 | Új Pokémon felvétele | K-10 | M3 | M |
+| S-63 | Új Pokémon felvétele | K-10 | M3, bővítés (#21) | M |
 | S-64 | Finish-szótár megtekintése, bővítése | K-01, K-06 | M3 | K |
+| S-65 | Pokémon törlése | K-13 | Bővítés (#21) | M |
+| S-66 | Egységes Pokémon- és setnevek | K-15 | Bővítés (#13) | M |
+| S-67 | Binder nézet | K-12 | Bővítés (#22, #23) | M |
+| S-68 | Böngésző-ikon és fülcím | K-14 | Bővítés (#18) | K |
 
 ---
 
@@ -81,7 +91,7 @@ EF:
 Mint gyűjtő, szeretném a kártyáimat képekkel, rácsban látni, hogy ránézésre lássam, mi van meg.
 
 EF:
-1. Minden kártya megjelenik képpel (vagy helykitöltővel), Pokémon névvel, settel, kártyaszámmal, finish-sel és nyelvvel.
+1. Minden kártya megjelenik képpel (vagy helykitöltővel), Pokémon névvel, settel, kártyaszámmal, finish-sel és nyelvvel. A nyelv teljes magyar névvel látszik (pl. „Angol”), nem kóddal.
 2. A hiányzó lapok szürkék, halványabbak, és "Hiányzik" címkét kapnak; a megvan lapok színesek.
 3. A lista 400 kártyánál is akadás nélkül görgethető; a képek görgetés közben töltődnek.
 4. Kártyára kattintva megnyílik a részletek panel.
@@ -91,7 +101,7 @@ Mint gyűjtő, szeretnék sűrű táblázatos nézetet is, hogy sok sort egyszer
 
 EF:
 1. Egy kapcsolóval váltható rács és táblázat között.
-2. A táblázat oszlopai: megvan (jelölőnégyzet), kis kép, Pokémon, set, kártyaszám, finish, nyelv, megjegyzés eleje.
+2. A táblázat oszlopai: megvan (jelölőnégyzet), úton, kis kép, Pokémon, set, setkód, kártyaszám, finish, nyelv (teljes névvel), megjegyzés eleje.
 3. A választott nézet újranyitáskor is megmarad.
 
 ### S-12 Azonnali keresés
@@ -109,7 +119,7 @@ EF:
 Mint gyűjtő, szeretném feltételek szerint szűrni a listát, hogy például csak a hiányzó német és francia reverse holókat lássam.
 
 EF:
-1. Szűrhető: Pokémon, nyelv, set, finish (mindegyikből több is választható), állapot (mind / megvan / hiányzik).
+1. Szűrhető: Pokémon, nyelv, set, setkód, finish (mindegyikből több is választható), állapot (mind / megvan / hiányzik / úton), képállapot (tartalék / nincs kép).
 2. A különböző szűrők ÉS, egy szűrőn belül a választott értékek VAGY kapcsolatban vannak.
 3. A szűrők a kereséssel együtt is működnek.
 4. A találatok száma látszik: "N kártya, ebből M hiányzik".
@@ -138,6 +148,23 @@ EF:
 2. Az URL újranyitásakor ugyanaz a szűrt lista jelenik meg.
 3. A böngésző vissza gombja az előző szűrési állapotra lép.
 
+### S-17 Setkód a kártyán, a táblázatban és szűrőként
+Mint gyűjtő, szeretném a setkódot is látni és arra szűrni, mert a lapokat setkód alapján ismerem fel.
+
+EF:
+1. A rácsban a setkód a kártyaszám előtt áll (pl. „SVI 154/198”); setkód nélküli lapnál csak a szám.
+2. A táblázatban külön „Setkód” oszlop van.
+3. A szűrők között van „Setkód” szűrő; a kód mellett a setnév is látszik, több kód választható (VAGY), a kód nélküli lapok külön értéken.
+4. A setkód szűrő az URL-ben is megmarad (`setkod=`), és címkeként (chip) látszik.
+
+### S-18 Egymásra ható szűrők
+Mint gyűjtő, szeretném, ha egy szűrő csak azokat az értékeket kínálná, amelyekre a többi szűrővel együtt van találat, hogy ne kattintsak üres eredményre.
+
+EF:
+1. Minden szűrő lehetőségei és darabszámai a többi aktív szűrőhöz és a kereséshez igazodnak (a szűrő saját értékét nem veszi figyelembe).
+2. A már kiválasztott érték akkor is választható marad, ha 0 találata lenne.
+3. A Binder nézet szűrői ugyanígy működnek.
+
 ### S-20 Megvan / nincs meg egy kattintással
 Mint gyűjtő, szeretnék egy kattintással "megvan"-ra állítani egy lapot, hogy a gyűjtést gyorsan vezessem.
 
@@ -147,6 +174,16 @@ EF:
 3. 5 másodpercig "Visszavonás" lehetőség jelenik meg.
 4. Mentési hiba esetén az állapot visszaáll, és hibaüzenet jelenik meg.
 5. A dashboard a következő megnyitáskor már az új állapotot mutatja.
+
+### S-25 „Úton” jelölés
+Mint gyűjtő, szeretném a megrendelt, de még meg nem érkezett lapokat megjelölni, hogy lássam, mire várok, és ne rendeljem meg kétszer.
+
+EF:
+1. Hiányzó lapon a rácsban, a táblázatban és a részletek panelen egy kattintással „Úton”-ra állítható és visszaállítható; megvan lapon a jelölés nem érhető el.
+2. Az úton lévő lap „Úton” címkét kap, a hiányzók közé számít, de a darabszám külön mutatja („42 kártya, ebből 30 hiányzik (3 úton)”), az áttekintő is („…hiányzik, ebből 3 úton”).
+3. Az állapotszűrőben „Úton” választható (`allapot=uton`).
+4. A lap „megvan”-ra állításakor (a listából vagy szerkesztéskor) az úton jelölés magától törlődik.
+5. A jelölés tartósan mentődik (adatbázis `on_the_way` oszlop), az exportban „Úton” oszlop van a „Megvan” után, a napi mentés is tartalmazza.
 
 ## 3. Kártyák kezelése
 
@@ -187,12 +224,19 @@ EF:
 3. Mégse esetén semmi nem változik.
 
 ### S-63 Új Pokémon felvétele
-Mint gyűjtő, szeretnék később más Pokémont is gyűjteni, hogy az app ne csak a Lechonkra szóljon.
+Mint gyűjtő, szeretnék később más Pokémont is gyűjteni, és a lapjait egyben felvenni a TCGcollector listájából, hogy ne kelljen soronként begépelnem.
 
 EF:
 1. Új kártyánál új Pokémon név adható meg.
 2. Az új Pokémon automatikusan megjelenik a szűrőkben és a dashboard Pokémon-bontásában.
 3. A kódban nincs Lechonkra vagy Oinkologne-ra írt szabály (code review ellenőrzi).
+4. A Kártyák → „Új Pokémon” oldalon a név az 1025 Pokémon beépített listájából egészül ki; ismeretlen névre hibaüzenet.
+5. Már felvett Pokémonnál üzenet jelenik meg („Ez a Pokémon már szerepel…”), és nem indul felvétel.
+6. A „GMS” könyvjelzőt a TCGcollector Pokémon-oldalán megnyomva a lapok listája (lapok, régiók, variánsok) a vágólapra kerül; beillesztés után az app előnézetet mutat (lapok, variánsok, sorok nyelvenként, új nyomási változatok, becsült idő). Más szövegre érthető hiba.
+7. Csak a „Felvétel indítása” gomb után ír az adatbázisba. A lapok adatai (setkód, kép) a háttérben, kb. 1 kérés/másodperc tempóban töltődnek le, majd egy tranzakcióban kerülnek be; hálózati hiba esetén semmi nem kerül be.
+8. A nemzetközi lapból 6 sor lesz (angol, német, spanyol, francia, olasz, portugál); a japán, koreai, egyszerűsített kínai és indonéz lap egy-egy sor; minden variáns külön sor; az új sorok „nincs meg” állapotúak, megjegyzésük `Forrás: <TCGcollector link>`.
+9. A variánsnevek a meglévő nyomási változatokra képződnek; ami nem egyezik, új nyomási változat lesz.
+10. A képek a TCGcollectorból jönnek (a lap saját nyelvén pontos, a többi európai nyelven angol tartalék), ami nem jön le, azt a szokásos képkereső keresi.
 
 ### S-64 Finish-szótár megtekintése, bővítése
 Mint gyűjtő, szeretném látni a nyomási változatok jelentését, és újat felvenni.
@@ -201,6 +245,25 @@ EF:
 1. A Beállításokban a finish lista leírásokkal látható, és a leírás szerkeszthető.
 2. Új finish az űrlapról (beírással) és a Beállításokból is felvehető.
 3. A kártya részletei panelen a finish leírása súgóként megjelenik.
+
+### S-65 Pokémon törlése
+Mint gyűjtő, szeretnék egy Pokémont az összes lapjával együtt törölni, ha mégsem gyűjtöm, de úgy, hogy véletlenül ne veszítsek adatot.
+
+EF:
+1. A Beállításokban a felvett Pokémonok listája látszik (darabszámmal), mindegyik mellett törlés gomb; bármelyik törölhető, a Lechonk és az Oinkologne is.
+2. Első megerősítés: Igen / Nem. Második: a `TÖRÖLHETŐ` szót be kell írni; enélkül a szerver sem töröl.
+3. Törlés előtt mentés készül a OneDrive GMS mappába. Ha a mentés nem sikerül (pl. nincs beállított mappa), semmi nem törlődik, és a hiba oka megjelenik.
+4. Sikeres mentés után a Pokémon minden kártyája, képe és TCGcollector-adata törlődik, a szűrők és a dashboard frissülnek.
+5. Folyamatban lévő felvétel vagy mentés közben a törlés nem indul („próbáld újra”).
+
+### S-66 Egységes Pokémon- és setnevek
+Mint gyűjtő, szeretném, ha csak a két Pokémonom szerepelne, és minden setnév angolul lenne, hogy a bontások és a szűrők tiszták legyenek.
+
+EF:
+1. Az „Oinkologne ex” lapok az Oinkologne Pokémonhoz tartoznak; külön „Oinkologne ex” Pokémon nincs.
+2. Minden setnév angolul szerepel (a hagyományos kínai, indonéz és kétnyelvű latin-amerikai nevek is).
+3. Az átnevezés után a „megvan” állapot, az úton jelölés és a képek megmaradnak, az azonosítók újraszámolódnak.
+4. Az átnevező eszköz próbafuttatással indul, élesben előtte másolatot készít, és ha két kártya egybeesne, semmit nem változtat.
 
 ## 4. Dashboard
 
@@ -237,6 +300,15 @@ EF:
 2. Egy "Majdnem kész" elemre kattintva a hiányzó lapok jelennek meg.
 3. A legutóbb megszerzett lapra kattintva a kártya részletei nyílnak meg.
 
+### S-34 Kördiagramok és véletlen képsáv az áttekintőn
+Mint gyűjtő, szeretném, ha az áttekintő színesebb és látványosabb lenne, de továbbra is egyszerű.
+
+EF:
+1. A teljes készültség kördiagramon látszik, Pokémononként saját színnel, közepén a százalék; mellette jelmagyarázat (Pokémononként megvan / összes, hiányzó).
+2. Nyelvenként egy-egy kis kördiagram ugyanezzel a színezéssel; kattintásra a nyelv hiányzó lapjai.
+3. Egy sávban legfeljebb 15 véletlen kártyakép, csak képes lapokból, ismétlés nélkül; minden oldalbetöltéskor más, de a háttérfrissítés nem keveri újra; kattintásra a kártya részletei.
+4. A színek mindkét témában jól olvashatók, nincs színátmenet (a diagramok SVG-k).
+
 ## 5. Kártyaképek
 
 ### S-40 Képek a meglévő kártyákhoz
@@ -262,7 +334,7 @@ Mint gyűjtő, szeretném, hogy ha nincs pontos kép, legalább a lap másik nye
 EF:
 1. Ha a saját nyelvű kép nem található, a lap másik nyelvű képe jelenik meg.
 2. A tartalék képen jelvény mutatja a kép nyelvét ("Kép: angol").
-3. Ha egyáltalán nincs kép, egységes helykitöltő jelenik meg a Pokémon nevével és a kártyaszámmal.
+3. Ha egyáltalán nincs kép, egységes szürke, stilizált figura jelenik meg (nem a kártya képe); a nagy nézetben a Pokémon nevével és a kártyaszámmal.
 4. A listában szűrni lehet a tartalék képes és a kép nélküli lapokra.
 
 ### S-43 Kép újrakeresése
@@ -271,6 +343,23 @@ Mint gyűjtő, szeretném egy kártya képét újra kerestetni, ha rossz vagy hi
 EF:
 1. A részletek panelen "Kép újrakeresése" gomb van.
 2. Az eredmény (új kép, tartalék, nincs) a panelen megjelenik.
+3. Ha az újrakeresés hibával áll le, a meglévő kép megmarad.
+
+### S-44 Több képforrás
+Mint gyűjtő, szeretném, hogy a nem angol lapokhoz is minél több pontos kép legyen.
+
+EF:
+1. A képkereső a kártya nyelvén sorban próbálja a forrásokat: TCGdex (közvetlenül setkód + szám alapján is), Pokémon TCG API (angol), az ázsiai hivatalos adatbázis (thai, indonéz, hagyományos kínai), a koreai hivatalos oldal, Limitless (japán), a felvett TCGcollector lapok; utána a `Forrás:` link képe, végül a tartalék nyelvek.
+2. Egy forrás hibája nem hagyja ki a többi forrást.
+3. A kép nélküli lapok újrakeresése egy paranccsal indítható (`npm run ops -- images-retry`).
+
+### S-45 Saját kártyakép
+Mint gyűjtő, szeretnék saját képet adni azokhoz a lapokhoz, amelyekhez egyik forrásban sincs kép.
+
+EF:
+1. A kártya részleteinél „Saját kép megadása”: fájl feltöltése, képlink megadása, vagy kép beillesztése a vágólapról.
+2. A kép legfeljebb 15 MB lehet; nem kép fájlra, hibás linkre, letöltési hibára érthető magyar hibaüzenet.
+3. A saját kép pontos képnek számít (a kártya nyelvén), a régi képfájl törlődik, és az automatikus képkeresés nem írja felül.
 
 ## 6. Export és mentés
 
@@ -328,7 +417,7 @@ Mint gyűjtő, szeretném, hogy az app mindig fusson, hogy csak megnyissam a bö
 EF:
 1. A Mac bekapcsolása és bejelentkezés után az app külön teendő nélkül elérhető a `http://127.0.0.1:4747` címen.
 2. Ha a folyamat leáll, legfeljebb fél percen belül magától újraindul.
-3. Palinak semmilyen parancsot nem kell futtatnia a telepítéshez vagy frissítéshez; azt a projekt végzi.
+3. Palinak semmilyen parancsot nem kell futtatnia a telepítéshez vagy frissítéshez; azt a projekt végzi (beolvadt PR után `scripts/update.sh` a Macen, előtte helyi és OneDrive mentéssel).
 
 ### S-61 Csak erről a Macről elérhető
 Mint gyűjtő, szeretném, ha az app csak a saját gépemről lenne elérhető.
@@ -345,3 +434,26 @@ EF:
 2. A fejlécben Rendszer / Világos / Sötét között váltható, a választás megmarad.
 3. Mindkét módban minden szöveg jól olvasható (WCAG AA kontraszt).
 4. A kinézet egyszerű, letisztult, nem tartalmaz színátmenetet, üveghatást, emojit vagy csillogó animációt.
+
+## 8. Binder és böngésző
+
+### S-67 Binder nézet
+Mint gyűjtő, szeretném a gyűjteményt úgy látni, ahogy a gyűjtőmappában állnak a lapok, hogy tudjam, melyik zseb üres, és hova kerül az új lap.
+
+EF:
+1. Az oldalak 3 sor × 4 oszlop (12 zseb); a hiányzó lapnak is van helye, szürkén, „Hiányzik” (illetve „Úton”) jelöléssel; az utolsó oldal üres zsebekkel töltődik ki.
+2. A Pokémonok együtt, csak időrendben követik egymást.
+3. Elöl a nemzetközi blokk: setek megjelenési sorrendje, kártyaszám, nyomási változat; a nyelvi változatok egymás után angol, német, francia, olasz, spanyol, portugál, latin-amerikai spanyol sorrendben.
+4. Utána nyelvenként az ázsiai blokkok (japán, koreai, egyszerűsített kínai, hagyományos kínai, thai, indonéz), mindegyik a saját időrendjében; később felvett más nyelv a végére.
+5. A promók a blokk végére kerülnek; utánuk a dátum nélküli setek „Nincs dátum” jelöléssel, és a nézet tetején figyelmeztetés sorolja fel őket.
+6. „Minden nyelv új oldalon kezdődjön” kapcsoló (alapból ki), a böngésző megjegyzi.
+7. A Pokémon-választó külön bindert épít a kiválasztott Pokémonokból (egy vagy több), saját oldalszámozással; választás nélkül minden Pokémon egyben.
+8. A nyelv- és állapotszűrő nem rendezi át a bindert: csak a találatot tartalmazó oldalak látszanak, a többi zseb halvány, az oldalszám a valódi binderé.
+9. Az oldal az URL-ben van (`/binder?oldal=17`), nyilakkal és billentyűvel is lapozható; zsebre kattintva a kártya részletei nyílnak.
+
+### S-68 Böngésző-ikon és fülcím
+Mint gyűjtő, szeretném a böngészőfülön és a könyvjelzők között könnyen megtalálni az appot.
+
+EF:
+1. A fülön saját rajzú, Ultra Ball stílusú ikon látszik (SVG, 32 px-es PNG és Apple touch ikon).
+2. A fül címe az alkalmazás neve (`config.json` `appTitle`, alapból a gyűjtemény neve).

@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.0 (első változat) |
-| Dátum | 2026-11-27 |
-| Alapja | [Üzleti igény](business-requirements.md) (K-01…K-10) |
-| Kapcsolódó | [User storyk](user-stories.md), [Tesztspecifikáció](test-spec.md) |
-| Állapot | Jóváhagyásra vár |
+| Verzió | 1.1 (a 2026-11-28-i bővítésekkel, lásd 17.) |
+| Dátum | 2026-11-28 (első változat: 2026-11-27) |
+| Alapja | [Üzleti igény](business-requirements.md) (K-01…K-15) |
+| Kapcsolódó | [User storyk](user-stories.md), [Tesztspecifikáció](test-spec.md), [Kártyaképek](images.md), [Új Pokémon](new-pokemon.md), [Binder](binder.md), [Üzemeltetés](operations.md) |
+| Állapot | Megvalósítva |
 
 ---
 
@@ -134,6 +134,17 @@ CREATE INDEX card_language ON card(language_id);
 CREATE INDEX card_pokemon  ON card(pokemon);
 CREATE INDEX card_set      ON card(set_name);
 
+-- 002_on_the_way.sql (K-11): megrendelt, még meg nem érkezett lap.
+ALTER TABLE card ADD COLUMN on_the_way INTEGER NOT NULL DEFAULT 0 CHECK (on_the_way IN (0,1));
+
+-- 003_tcgcollector.sql (K-10): az új Pokémon felvételekor beolvasott TCGcollector lapok,
+-- a később kézzel felvett sorok képkereséséhez (images/tcgcollector.ts).
+CREATE TABLE tcgcollector_card (
+  tc_id INTEGER PRIMARY KEY, pokemon TEXT NOT NULL, region TEXT NOT NULL,
+  set_name TEXT NOT NULL, set_code TEXT, card_number TEXT NOT NULL,
+  image_url TEXT, fetched_at TEXT NOT NULL
+);
+
 CREATE TABLE app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 -- pl. schema_version, imported_at, import_summary (JSON), last_backup_at, last_backup_status
 
@@ -147,6 +158,7 @@ Döntések:
 
 - **A Pokémon és a set szabad szöveg**, nem külön tábla. Így új Pokémon (K-10) vagy új set felvétele nem igényel külön adminisztrációt; a felajánlott értékek a meglévő sorokból (`SELECT DISTINCT`) jönnek. A nyelv és a finish azért tábla, mert extra adatuk van (magyar név, képkód, leírás).
 - **Új nyelv** is felvehető az űrlapon. Ekkor a magyar név megegyezik a megadottal, `image_code` üres (csak fallback kép kereshető hozzá), és később szerkeszthető.
+- **Úton** (`on_the_way`): csak `owned = 0` mellett lehet 1; a `megvan`-ra állítás (`PUT /owned` és `PATCH`) egy utasításban nullázza. Az API `onTheWay` mezője `owned = 0 AND on_the_way = 1`. Az úton lévő lap a statisztikában a hiányzók része, `total.onTheWay` külön számolja.
 - **Időpontok** ISO 8601 UTC szövegként tárolódnak. A felhasználó nem lát és nem ad meg dátumot (üzleti igény: nincs dátummező); az `owned_changed_at` csak a "legutóbb megszerzett" listához kell.
 
 ### 4.2 Azonosítók
@@ -223,15 +235,25 @@ Minden végpont JSON-t ad és vár. Hibaformátum: `{ "error": { "code": "DUPLIC
 | GET | `/api/cards/:id` | Egy kártya |
 | POST | `/api/cards` | Új kártya. `201`, vagy `409 DUPLICATE` a meglévő `id`-vel, `400 VALIDATION` |
 | PATCH | `/api/cards/:id` | Mezők módosítása (részleges). Duplikátumra `409` |
-| PUT | `/api/cards/:id/owned` | `{ "owned": true }` – jelölés, idempotens |
+| PUT | `/api/cards/:id/owned` | `{ "owned": true }` – jelölés, idempotens; `true` az úton jelölést törli |
+| PUT | `/api/cards/:id/on-the-way` | `{ "onTheWay": true }` – úton jelölés (K-11), idempotens; megvan lapra `400` |
 | DELETE | `/api/cards/:id` | Törlés (a kép fájl is törlődik) |
 | POST | `/api/cards/:id/image/refresh` | Kép újrakeresése (sorba állítja) |
+| PUT | `/api/cards/:id/image` | Saját kép: fájl (nyers képtörzs, max. 15 MB) vagy `{ "url": "https://…" }` képlink, amit a szerver tölt le |
+| GET | `/api/images/status` | Képállapot darabszámok (pontos / tartalék / nincs / hiba / folyamatban) |
 | GET | `/api/images/:file` | Képfájl kiszolgálása (hosszú cache) |
 | GET | `/api/lookups` | Nyelvek, finish-ek, meglévő Pokémon- és setnevek (setkóddal) az űrlap javaslataihoz |
 | POST | `/api/finishes` | Új finish (névvel, opcionális leírással) |
 | PATCH | `/api/finishes/:id` | Finish leírásának módosítása |
 | POST | `/api/languages` | Új nyelv |
 | GET | `/api/stats` | Dashboard statisztikák (8.2) |
+| GET | `/api/pokedex` | Az 1025 Pokémon névlistája (angol, japán, koreai, kínai) a névkiegészítéshez |
+| GET | `/api/pokemon` | Felvett Pokémonok darabszámokkal (Beállítások, törlés) |
+| GET | `/api/tcgcollector/bookmarklet` | A „GMS” könyvjelző JavaScript kódja |
+| POST | `/api/pokemon/preview` | `{ pokemon, data }` – a könyvjelző eredményéből előnézet, nem ír |
+| POST | `/api/pokemon/import` | Felvétel indítása a háttérben (`202`); egyszerre egy, különben `409 BUSY` |
+| GET | `/api/pokemon/import/status` | A futó / utolsó felvétel állapota |
+| POST | `/api/pokemon/delete` | `{ pokemon, confirm: "TÖRÖLHETŐ" }` – előbb mentés, csak sikeres mentés után töröl (K-13) |
 | GET | `/api/export?format=xlsx\|csv&ids=…` | Export; `ids` nélkül a teljes gyűjtemény (10.) |
 | GET | `/api/backup/status` | Utolsó mentés ideje, állapota, cél mappa |
 | POST | `/api/backup/run` | Azonnali mentés |
@@ -265,9 +287,16 @@ A forrásokat egy közös `ImageProvider` interfész mögé tesszük (`findImage
 
 | Forrás | Nyelvek | Megjegyzés |
 |---|---|---|
-| TCGdex API (`api.tcgdex.net`) | sok nyelv, köztük ázsiaiak | Elsődleges, nyílt API, nyelvenkénti képekkel |
-| Pokémon TCG API (`pokemontcg.io`) | angol | Nagy felbontású angol képek, megbízható tartalék |
+| TCGdex API (`api.tcgdex.net`) | angol, európai, latin-amerikai, japán | Elsődleges; közvetlen lekérés `{nyelv}/cards/{set}-{szám}`, utána a Pokémon sorszáma szerinti lista |
+| Pokémon TCG API (`pokemontcg.io`) | angol | Nagy felbontású angol képek |
+| asia.pokemon-card.com | thai, indonéz, hagyományos kínai | Névkeresés a helyi névvel, gyűjtői szám és set jel alapján |
+| pokemoncard.co.kr | koreai | A kép címe a setkódból és a számból |
+| limitlesstcg.com | japán | Kezdőpaklik és promók is |
+| Felvett TCGcollector lapok (`tcgcollector_card`) | a felvett régiók | Az új Pokémon felvételekor beolvasott lapok |
 | A kártya `Forrás:` linkje | változó | `og:image` alapján; csak ha a kép kártyának tűnik |
+| Saját kép (`PUT /api/cards/:id/image`) | bármely | Pali tölti fel; a képgyűjtő nem írja felül |
+
+A megvalósított működés, a lefedettség és az ismert korlátok: [Kártyaképek](images.md). Egy forrás hibája csak azt a forrást hagyja ki (a többi forrást ugyanazon a nyelven még megpróbálja).
 
 **Set-leképezés:** a forrásoknak saját set-azonosítóik vannak (pl. TCGdex `sv01`, angol setkód `SVI`, japán `SV1S`). A szerver egy karbantartható leképező táblát kap (`packages/server/src/images/set-map.ts`: setkód/setnév → forrás set-azonosító nyelvenként). Ami nincs benne, ahhoz név alapján keres. Az első megvalósítási lépés egy **felderítés (spike)**: a 31 setkódra kitölteni a táblát, és megmérni, hány kártyához lesz pontos kép. Az eredmény bekerül az üzemeltetési dokumentációba.
 
@@ -288,7 +317,11 @@ A forrásokat egy közös `ImageProvider` interfész mögé tesszük (`findImage
 | `/kartyak` | Kártyalista; a szűrők az URL-ben (`?nyelv=DE,FR&allapot=hianyzik&q=…`) |
 | `/kartyak/:id` | Kártya részletei (oldalpanel a lista fölött; közvetlenül is megnyitható) |
 | `/kartyak/uj` | Új kártya |
-| `/beallitasok` | Mentés állapota, kézi mentés, import összesítő, finish-szótár, verzió |
+| `/binder` | Binder nézet (`?oldal=N`, szűrők az URL-ben), lásd [Binder](binder.md) |
+| `/pokemon/uj` | Új Pokémon felvétele a TCGcollectorból, lásd [Új Pokémon](new-pokemon.md) |
+| `/beallitasok` | Mentés állapota, kézi mentés, import összesítő, képállapot, finish-szótár, Pokémon törlése, verzió |
+
+URL-paraméterek a kártyalistán: `q`, `pokemon`, `nyelv`, `set`, `setkod`, `finish`, `allapot` (`megvan` / `hianyzik` / `uton`), `kep` (`tartalek` / `nincs`), `rendezes`, `irany`.
 
 A szűrők URL-ben tárolása miatt a dashboard bármely eleméből egy linkkel lehet a szűrt listára ugrani (K-02), és a böngésző vissza gombja is működik.
 
@@ -308,14 +341,15 @@ type Group = { key: string, label: string, owned: number, all: number }
 
 Elrendezés (asztali szélességen, fentről lefelé):
 
-1. **Fő szám**: nagy tipográfiájú "210 / 376" és százalék, mellette vékony, egyszínű haladásjelző. Nincs színátmenet, nincs animált számláló.
-2. **Nyelvek**: 13 vízszintes sáv (név, `megvan/összes`, százalék). Kattintásra a nyelv hiányzó lapjaira szűrt lista.
+1. **Fő szám**: kördiagram (Pokémononként saját színű szeletek, közepén a százalék), mellette nagy tipográfiájú "210 / 376", alatta a hiányzók száma ("…hiányzik, ebből N úton") és jelmagyarázat. Nincs színátmenet, nincs animált számláló.
+2. **Nyelvek**: nyelvenként egy kis kördiagram, ugyanazzal a színezéssel. Kattintásra a nyelv hiányzó lapjaira szűrt lista.
+2a. **Képsáv**: legfeljebb 15 véletlen kártyakép (`components/CardStrip.tsx`, csak képes lapok; a keverés magja oldalbetöltésenként rögzül, így a háttérfrissítés nem keveri újra).
 3. **Majdnem kész**: kis kártyák "Német – még 2 lap" stílusban, kattintásra a hiányzó lapok.
 4. **Pokémonok** és **Nyomási változatok**: két oszlopban, kompakt sávokkal.
 5. **Setek**: táblázatszerű lista, alapból a hiányzók száma szerint rendezve, összecsukható (56 set).
 6. **Legutóbb megszerzett**: a lapok bélyegképei egy sorban.
 
-A sávdiagramok saját SVG/CSS komponensek; egy kiemelőszín a "megvan" részhez, semleges szürke a hiányzóhoz.
+A kör- és sávdiagramok saját SVG komponensek (`components/Donut.tsx`; a `conic-gradient` tiltott). Színek: Pokémononként `--series-1…3`, a többi `--series-other`, a hiányzó rész `--chart-track` (CSS változók, világos és sötét értékkel).
 
 ### 8.3 Kártyalista (K-03, K-04, K-05)
 
@@ -323,7 +357,9 @@ A sávdiagramok saját SVG/CSS komponensek; egy kiemelőszín a "megvan" részhe
 - **Hiányzó lapok** a rácsban szürkeárnyalatosak, 50%-os átlátszósággal, és "Hiányzik" címkét kapnak; a megvan lapok teljes színesek. A táblázatban az első oszlop egy jelölőnégyzet.
 - **Jelölés:** a rácsban a kártyán lévő gomb, a táblázatban a jelölőnégyzet, a részletek panelen kapcsoló. Optimista frissítés: azonnal átvált, a szerverhiba esetén visszaáll és hibaüzenetet ad. 5 másodpercig "Visszavonás" lehetőség jelenik meg egy alsó értesítésben.
 - **Keresés:** egy mező a lista tetején, `/` billentyűre fókuszál. Gépelés közben (60 ms késleltetéssel) szűr. A keresés a kártya összes szöveges mezőjére (Pokémon, set, setkód, kártyaszám, finish, nyelv magyarul és angolul, megjegyzés, azonosító) kiterjed. Normalizálás: kis-/nagybetű, ékezetek (`német` = `nemet`), és a kártyaszámnál a vezető nullák (`7` megtalálja a `007/SV-P`-t). Több szó esetén mindegyiknek egyeznie kell (ÉS).
-- **Szűrők:** Pokémon (több választható), nyelv (több), set (kereshető lista, több), finish (több), állapot (mind / megvan / hiányzik), képállapot (csak tartalék / nincs kép, a karbantartáshoz). Az aktív szűrők a keresőmező alatt címkékként (chip) látszanak, egyenként és együtt is törölhetők.
+- **Szűrők:** Pokémon (több választható), nyelv (több), set (kereshető lista, több), setkód (több, a kód mellett a setnév), finish (több), állapot (mind / megvan / hiányzik / úton), képállapot (csak tartalék / nincs kép, a karbantartáshoz). A szűrők **egymásra hatnak** (fazettás szűrés): egy szűrő lehetőségeit és darabszámait a többi aktív szűrő és a keresés eredményéből számoljuk, a saját értékét kihagyva; a kiválasztott érték 0 találattal is megmarad.
+- **Megjelenítés:** a nyelv teljes magyar névvel (`language.name_hu`), a setkód a kártyaszám előtt; a táblázat oszlopai: megvan, úton, kép, Pokémon, set, setkód, szám, finish, nyelv, megjegyzés. Kép nélküli lapnál szürke, stilizált figura (`components/PlaceholderArt.tsx`, Pokémon név nélkül a forrásban).
+- **Úton:** hiányzó lapon külön gomb / jelölőnégyzet / kapcsoló, „Úton” címke; a darabszám „… hiányzik (N úton)”. Az aktív szűrők a keresőmező alatt címkékként (chip) látszanak, egyenként és együtt is törölhetők.
 - **Rendezés:** set, kártyaszám (számszerűen, a `/` előtti rész szerint), nyelv (a 4.3 sorrend szerint), Pokémon, utoljára módosítva.
 - **Teljesítmény:** a teljes lista a kliensen van (≈400 sor), a szűrés és rendezés memóriában fut, egy körben < 5 ms. A rácsban a képek `loading="lazy"`-vel töltődnek; 2000 sor felett virtualizált lista kapcsol be (a jövőbeli bővítéshez).
 - A találatok száma mindig látszik ("42 kártya, ebből 30 hiányzik"), mellette az **Export** gomb a szűrt listára.
@@ -344,6 +380,7 @@ A sávdiagramok saját SVG/CSS komponensek; egy kiemelőszín a "megvan" részhe
 - **Tiltólista** (a review során ellenőrizzük): színátmenetes háttér, üveghatás, neon árnyék, emoji a felületen, csillogó/forgó kártya-animáció, "✨" jellegű díszítés, túl lekerekített buborékok.
 - **Szerkezet:** sűrű, tipográfiára épülő elrendezés, vékony elválasztók, 4 px-es térköz-rács, 6 px sarokkerekítés. Animáció csak állapotváltásnál (≤150 ms).
 - **Akadálymentesség:** billentyűzettel teljesen kezelhető, látható fókusz, kontraszt legalább WCAG AA mindkét témában.
+- **Böngésző-ikon és fülcím:** saját rajzú, Ultra Ball stílusú ikon (`packages/web/public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`); a fülcím a `/api/health` `appTitle` értéke.
 - A felület minden szövege magyar; a szövegek egy helyen (`packages/web/src/i18n/hu.ts`) vannak, de többnyelvűség nincs tervezve.
 
 ## 9. Futtatás a Macen (7.1 nem funkcionális igény)
@@ -408,14 +445,16 @@ A telepítést és frissítést a projekt végzi a Macen (Remote Control munkame
 ## 13. Bővíthetőség (K-10)
 
 - A kódban sehol nincs a Pokémon nevére írt szabály: a dashboard csoportjai, a szűrők és a javaslatok mind az adatokból képződnek.
-- Új Pokémon felvétele = új kártya egy új Pokémon névvel. A képgyűjtő a nevet a forrásban keresi.
+- Új Pokémon felvétele: egyenként új kártyával, vagy egyben a TCGcollector listájából (`/pokemon/uj`, `packages/server/src/tcgcollector/`: `parse.ts` a könyvjelző szövegét és a lapoldalt olvassa, `plan.ts` a sorokat és a variáns-leképezést (`VARIANT_ALIASES`) állítja össze, `job.ts` a háttérfeladat). A névlista: `packages/server/resources/pokedex.json` (1025 Pokémon, PokeAPI), a képgyűjtő ebből ismeri a sorszámot és a helyi neveket. Részletek: [Új Pokémon felvétele és törlése](new-pokemon.md).
+- Pokémon törlése (`pokemon.ts`, `deletePokemon`): `TÖRÖLHETŐ` megerősítés, előtte kizárólagos mentés (`runBackupExclusive`); ha a mentés hibás, nem töröl.
+- Tömeges adatjavítás: `npm run ops -- rename` (`renames.ts`), lásd [Üzemeltetés](operations.md).
 - Az alkalmazás neve és a fejléc szövege ("Lechonk & Oinkologne gyűjtemény") a `config.json`-ban módosítható.
 
 ## 14. Minőségbiztosítás és szállítás
 
 - Minden változás PR-ben kerül a `main`-re; a CI (GitHub Actions, macOS és Ubuntu) lefuttatja a lintet (ESLint), a típusellenőrzést, az egység- és API-teszteket és a Playwright teszteket.
 - Részletek: [Tesztspecifikáció](test-spec.md).
-- Dokumentáció a megvalósítással együtt: `docs/operations.md` (telepítés, frissítés, mentés, visszaállítás, hibaelhárítás) és `docs/user-guide.md` (rövid felhasználói útmutató magyarul).
+- Dokumentáció a megvalósítással együtt: `docs/operations.md` (frissítés, mentés, visszaállítás, adatjavítás, hibaelhárítás), `docs/install-mac.md` (telepítés), és a funkciók leírásai: `docs/images.md`, `docs/new-pokemon.md`, `docs/binder.md`. Minden új funkció PR-je a követelményt, a user storyt, ezt a specifikációt és a tesztspecifikációt is frissíti.
 
 ## 15. Megvalósítási sorrend
 
@@ -442,3 +481,19 @@ Minden mérföldkő egy vagy több PR.
 | A felhasználó véletlenül töröl egy kártyát | Adatvesztés | Megerősítés; napi mentés; az export is tartalmazza |
 
 Nyitott kérdés Pali felé nincs; minden döntés az üzleti igényből levezethető. Ha a képgyűjtés felderítése azt mutatja, hogy fizetős forrás kellene a jobb lefedettséghez, azt külön kérdezzük.
+
+## 17. Bővítések az első kiadás után (2026-11-28)
+
+| PR | Tartalom | Követelmény / story | Részletek |
+|---|---|---|---|
+| #11 | A mentés nem hagy `-wal`/`-shm` ideiglenes fájlt a OneDrive mappában | K-09 | 11. |
+| #12 | Teljes nyelvnevek, szürke helyettesítő figura, kördiagramok | K-02, K-03, K-07 / S-10, S-34, S-42 | 8.2, 8.3 |
+| #13 | Setkód szűrő, megjelenítés és oszlop; 15 képes sáv; `ops rename` (Oinkologne ex → Oinkologne, angol setnevek) | K-03, K-04, K-15 / S-17, S-34, S-66 | 8.3, [Üzemeltetés](operations.md) |
+| #14, #16, #17 | Közvetlen setkódos TCGdex keresés, ázsiai / koreai / Limitless forrás, forrásonkénti hibakezelés, `ops images-retry` | K-07 / S-44 | 7.2, [Kártyaképek](images.md) |
+| #15 | Saját kártyakép (feltöltés, link, vágólap) | K-07 / S-45 | 6., 7.2 |
+| #18 | Ultra Ball stílusú böngésző-ikon, fülcím | K-14 / S-68 | 8.5 |
+| #19 | Egymásra ható szűrők | K-04 / S-18 | 8.3 |
+| #20 | Úton állapot (`on_the_way`) | K-11 / S-25 | 4.1, 6., 8.3 |
+| #21 | Új Pokémon a TCGcollectorból, Pokémon törlése | K-10, K-13 / S-63, S-65 | 13., [Új Pokémon](new-pokemon.md) |
+| #22 | Binder nézet (`packages/shared/src/binder.ts`, `release-dates.ts`) | K-12 / S-67 | [Binder](binder.md) |
+| #23 | Binder: a Pokémon-választó külön bindert épít | K-12 / S-67 | [Binder](binder.md) |
