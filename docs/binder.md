@@ -15,6 +15,9 @@ A Pokémonok (Lechonk, Oinkologne, Oinkologne ex) egyben, csak időrendben köve
    thai, indonéz), mindegyik a saját megjelenési időrendjében.
 3. Később felvett más nyelv a végére kerül, nyelvenként.
 
+A promók (pl. SV-P, „... Promos”) minden blokkban a végére kerülnek, saját időrendben és
+lapszám szerint; utánuk csak a dátum nélküli szettek lapjai jönnek.
+
 A „Minden nyelv új oldalon kezdődjön” kapcsolóval a nemzetközi blokk és minden ázsiai nyelv
 új oldalon indul (a böngésző megjegyzi). Kikapcsolva a lapok folyamatosan jönnek.
 

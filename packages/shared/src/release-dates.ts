@@ -321,6 +321,9 @@ interface RegionTable {
   byName: Map<string, string>;
 }
 
+/** A táblában promóként ("... Promos") szereplő szettkódok, minden régióból. */
+const PROMO_CODES = new Set<string>();
+
 function parse(raw: string): RegionTable {
   const byCode = new Map<string, string>();
   const byName = new Map<string, string>();
@@ -328,6 +331,7 @@ function parse(raw: string): RegionTable {
     const [code = '', date = '', name = ''] = line.split('|');
     if (!date) continue;
     const c = normalizeSetCode(code);
+    if (c && /promo/iu.test(name)) PROMO_CODES.add(c);
     // Azonos kódnál (pl. egy szett több része) a korábbi dátum számít.
     if (c && (!byCode.has(c) || date < byCode.get(c)!)) byCode.set(c, date);
     const n = normalizeSetName(name);
@@ -393,4 +397,13 @@ export function releaseDate(
     if (d) return d;
   }
   return null;
+}
+
+/**
+ * Promó szett-e: a neve "Promo"-t tartalmaz, vagy a kódja a táblában promó szetté
+ * (pl. `SV-P`). A binderben a promók a nyelvük (blokkjuk) végére kerülnek.
+ */
+export function isPromoSet(card: Pick<Card, 'setCode' | 'setName'>): boolean {
+  if (/promo/iu.test(card.setName)) return true;
+  return !!card.setCode && PROMO_CODES.has(normalizeSetCode(card.setCode));
 }

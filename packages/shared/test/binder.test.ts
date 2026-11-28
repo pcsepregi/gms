@@ -3,6 +3,7 @@ import {
   POCKETS_PER_PAGE,
   binderOrder,
   binderPages,
+  isPromoSet,
   normalizeSetCode,
   releaseDate,
 } from '../src/index.js';
@@ -106,6 +107,24 @@ describe('binderOrder', () => {
     const order = binderOrder([unknown, known]);
     expect(order.map((p) => p.card.id)).toEqual([known.id, unknown.id]);
     expect(order[1]!.releaseDate).toBeNull();
+  });
+
+  it('a promók a nyelv végére kerülnek, a dátum nélküliek elé', () => {
+    const promo = makeCard({ language: 'JA', setCode: 'SV-P', setName: 'SV-P Promotional cards' });
+    const late = makeCard({ language: 'JA', setCode: 'SV4a', cardNumber: '1/1' });
+    const early = makeCard({ language: 'JA', setCode: 'SV1S', cardNumber: '1/1' });
+    const unknown = makeCard({ language: 'JA', setCode: 'XX', setName: 'Ismeretlen' });
+    const ko = makeCard({ language: 'KO', setCode: 'SV1S' });
+    const order = binderOrder([unknown, promo, ko, late, early]);
+    expect(order.map((p) => p.card.id)).toEqual([early.id, late.id, promo.id, unknown.id, ko.id]);
+    expect(order[2]!.promo).toBe(true);
+  });
+
+  it('promónak számít a név vagy a táblabeli promókód', () => {
+    expect(isPromoSet({ setCode: 'SV-P', setName: 'Traditional Chinese SV-P' })).toBe(true);
+    expect(isPromoSet({ setCode: null, setName: 'Scarlet & Violet Thai Promos' })).toBe(true);
+    expect(isPromoSet({ setCode: 'SVP1', setName: 'ex Special Set' })).toBe(false);
+    expect(isPromoSet({ setCode: 'SV1S', setName: 'Scarlet ex' })).toBe(false);
   });
 
   it('a két Pokémon egyben, lapszám szerint keveredik', () => {

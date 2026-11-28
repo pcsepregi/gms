@@ -8,9 +8,10 @@
  * 2. Ázsiai blokk: nyelvenként külön (japán, koreai, egyszerűsített kínai, hagyományos
  *    kínai, thai, indonéz), mindegyiken belül a saját megjelenési időrendjében.
  * Ami egyikbe sem tartozik (később felvett nyelv), a végére kerül, nyelvenként.
- * Dátum nélküli szett lapjai a blokkjuk végére kerülnek.
+ * A promók (pl. SV-P) a blokkjuk végére kerülnek, saját időrendben (Pali döntése);
+ * utánuk jönnek a dátum nélküli szettek lapjai.
  */
-import { releaseDate } from './release-dates.js';
+import { isPromoSet, releaseDate } from './release-dates.js';
 import type { Card } from './types.js';
 
 export const BINDER_ROWS = 3;
@@ -25,6 +26,8 @@ export type BinderBlock = string;
 
 export interface BinderPocket {
   card: Card;
+  /** Promó szett lapja (a blokk végén áll). */
+  promo: boolean;
   /** A szett megjelenési dátuma, vagy `null`, ha nincs a táblában. */
   releaseDate: string | null;
 }
@@ -76,6 +79,7 @@ export function binderOrder(cards: readonly Card[], options: BinderOptions = {})
       block,
       blockRank: blockRank(block, card.language.sortOrder),
       date: releaseDate(card),
+      promo: isPromoSet(card),
       number: leadingNumber(card.cardNumber),
       langRank:
         block === 'intl'
@@ -84,10 +88,12 @@ export function binderOrder(cards: readonly Card[], options: BinderOptions = {})
       finish: finishRank(card),
     };
   });
+  const tail = (r: (typeof rows)[number]) => (r.date === null ? 2 : r.promo ? 1 : 0);
   rows.sort(
     (a, b) =>
       a.blockRank - b.blockRank ||
-      // dátum nélkül a blokk végére
+      // promók a blokk végére, utánuk a dátum nélküliek
+      tail(a) - tail(b) ||
       text(a.date ?? '9999', b.date ?? '9999') ||
       text(a.card.setCode ?? '', b.card.setCode ?? '') ||
       text(a.card.setName, b.card.setName) ||
@@ -99,7 +105,7 @@ export function binderOrder(cards: readonly Card[], options: BinderOptions = {})
       text(a.card.pokemon, b.card.pokemon) ||
       a.card.id - b.card.id,
   );
-  return rows.map((r) => ({ card: r.card, releaseDate: r.date }));
+  return rows.map((r) => ({ card: r.card, promo: r.promo, releaseDate: r.date }));
 }
 
 /** Oldalakra bontás, 12 zsebbel oldalanként. */
