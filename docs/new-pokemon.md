@@ -3,7 +3,7 @@
 ## Felvétel (Kártyák → Új Pokémon)
 
 1. Beírod a Pokémon angol nevét; a mező az 1025 Pokémon beépített listájából egészíti ki
-   (`packages/server/data/pokedex.json`, forrás: PokeAPI, benne a japán, koreai és kínai nevek is).
+   (`packages/server/resources/pokedex.json`, forrás: PokeAPI, benne a japán, koreai és kínai nevek is).
 2. A TCGcollector a Pokémon listaoldalát (`/pokedex/<sorszám>`) Cloudflare-ellenőrzéssel védi,
    ezért az app ezt nem tudja magától letölteni, és nem is próbálja kijátszani. Helyette a **GMS
    könyvjelző** (egyszer húzod a könyvjelzősávra) a te böngésződben kiolvassa az oldal lapjait,

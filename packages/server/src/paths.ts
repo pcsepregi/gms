@@ -17,4 +17,4 @@ export const LAUNCH_AGENT_TEMPLATE = fileURLToPath(
 );
 
 /** A Pokémon-névlista (`packages/server/data/pokedex.json`). */
-export const POKEDEX_JSON = fileURLToPath(new URL('../data/pokedex.json', import.meta.url));
+export const POKEDEX_JSON = fileURLToPath(new URL('../resources/pokedex.json', import.meta.url));

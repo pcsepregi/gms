@@ -1,6 +1,6 @@
 /**
  * A 1025 Pokémon névlistája (országos sorszám, angol és ázsiai nevek). Forrás:
- * `packages/server/data/pokedex.json` (PokeAPI). Az új Pokémon felvételénél a
+ * `packages/server/resources/pokedex.json` (PokeAPI). Az új Pokémon felvételénél a
  * névkiegészítéshez, az ázsiai képkeresők névkereséséhez és a TCGdex sorszámához kell.
  */
 import fs from 'node:fs';

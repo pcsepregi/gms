@@ -6,4 +6,4 @@ fixtures/*.xlsx
 docs
 test-results
 playwright-report
-packages/server/data
+packages/server/resources
