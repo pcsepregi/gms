@@ -10,6 +10,7 @@ Lechonk & Oinkologne Grand Master Set gyűjteménykezelő webapp (helyben fut, P
 - [Tesztspecifikáció](docs/test-spec.md)
 - [Telepítés a Macre](docs/install-mac.md)
 - [Üzemeltetés](docs/operations.md)
+- [Binder nézet](docs/binder.md)
 
 ## Telepítés a Macre
 

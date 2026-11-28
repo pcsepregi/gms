@@ -5,6 +5,7 @@ export const hu = {
   nav: {
     home: 'Áttekintés',
     cards: 'Kártyák',
+    binder: 'Binder',
     settings: 'Beállítások',
   },
   theme: {
@@ -367,5 +368,31 @@ export const hu = {
     another: 'Másik Pokémon felvétele',
     failed: 'A felvétel nem sikerült',
     tryAgain: 'Próbáld újra',
+  },
+  binder: {
+    heading: 'Binder',
+    summary: (pages: number, cards: number) =>
+      `${pages} oldal, ${cards} lap · ${Math.ceil(pages / 2)} kétoldalas binderlap`,
+    layout: '3 sor × 4 oszlop oldalanként',
+    pageLabel: (n: number) => `${n}. oldal`,
+    pageOf: (total: number) => `/ ${total}`,
+    jump: 'Ugrás oldalra',
+    prev: 'Előző oldal',
+    next: 'Következő oldal',
+    newPagePerBlock: 'Minden nyelv új oldalon kezdődjön',
+    newPagePerBlockHint: 'A nemzetközi blokk és minden ázsiai nyelv külön oldalon indul.',
+    intl: 'Nemzetközi',
+    emptyPocket: 'Üres zseb',
+    empty: 'Még nincs kártya az adatbázisban.',
+    noMatch: 'A szűrőknek egyetlen lap sem felel meg.',
+    filteredPages: (shown: number, total: number) =>
+      `${shown} oldal a ${total}-ből tartalmaz a szűrőnek megfelelő lapot`,
+    clearFilters: 'Szűrők törlése',
+    pageStats: (owned: number, filled: number) => `${owned} / ${filled} megvan`,
+    noDate: (n: number, sets: string) =>
+      `${n} lap szettjének nincs megjelenési dátuma (${sets}), ezért ezek a blokkjuk végére kerültek.`,
+    noDateTag: 'Nincs dátum',
+    pocketTitle: (name: string, status: string) => `${name} – ${status}`,
+    keyboardHint: 'Lapozás: ← és → billentyű',
   },
 } as const;

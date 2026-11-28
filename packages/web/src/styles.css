@@ -1900,3 +1900,233 @@ h3 {
   height: 10px;
   accent-color: var(--accent);
 }
+
+/* Binder nézet: 3 sor × 4 oszlop oldalanként, mint egy 12 zsebes gyűjtőlap. */
+.binder-page {
+  /* Akkora, hogy a teljes oldal (3 sor) lehetőleg görgetés nélkül kiférjen. */
+  --binder-width: clamp(640px, calc(((100vh - 380px) / 3 - 52px) / 1.397 * 4 + 76px), 880px);
+}
+
+.binder-option {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space) * 2);
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.binder-option input {
+  accent-color: var(--accent);
+}
+
+.binder-notice {
+  max-width: var(--binder-width);
+  margin: 0 auto calc(var(--space) * 4);
+  padding: calc(var(--space) * 2) calc(var(--space) * 3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.binder-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: calc(var(--space) * 2);
+  margin: 0 auto calc(var(--space) * 3);
+}
+
+.binder-pager .pager-prev svg {
+  transform: rotate(90deg);
+}
+
+.binder-pager .pager-next svg {
+  transform: rotate(-90deg);
+}
+
+.binder-pager .select {
+  min-width: 220px;
+}
+
+.binder-sheet {
+  max-width: var(--binder-width);
+  margin: 0 auto;
+  padding: calc(var(--space) * 4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.binder-sheet-head {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--space) * 3);
+  margin: 0 0 calc(var(--space) * 3);
+}
+
+.binder-sheet-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.binder-blocks {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.binder-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  gap: calc(var(--space) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pocket {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card-inner);
+  background: var(--bg);
+}
+
+.pocket-empty {
+  aspect-ratio: 63 / 88;
+  border-style: dashed;
+}
+
+.pocket-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--space) * 1.5);
+  color: inherit;
+  text-decoration: none;
+  border-radius: inherit;
+}
+
+.pocket-link:hover {
+  background: var(--surface-2);
+}
+
+.pocket-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.pocket-media {
+  position: relative;
+  display: block;
+}
+
+.pocket .card-placeholder {
+  padding: calc(var(--space) * 7.5) calc(var(--space) * 2) calc(var(--space) * 2);
+  font-size: 11px;
+}
+
+.pocket[data-owned='false'] .card-img {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.pocket[data-owned='false'] .card-placeholder {
+  opacity: 1;
+  border-style: dashed;
+  background: var(--bg);
+}
+
+.pocket[data-owned='false'] .ph-art {
+  opacity: 0.6;
+}
+
+.pocket[data-dim='true'] {
+  opacity: 0.28;
+}
+
+.pocket-lang,
+.pocket-status {
+  position: absolute;
+  padding: 0 calc(var(--space) * 1.25);
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
+  letter-spacing: 0.02em;
+}
+
+.pocket-lang {
+  top: calc(var(--space) * 1.5);
+  left: calc(var(--space) * 1.5);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+}
+
+.pocket-status {
+  right: calc(var(--space) * 1.5);
+  bottom: calc(var(--space) * 1.5);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.pocket[data-on-the-way='true'] .pocket-status {
+  background: var(--way);
+  color: var(--on-accent);
+}
+
+.pocket .img-badge {
+  left: calc(var(--space) * 1.5);
+  bottom: calc(var(--space) * 1.5);
+  font-size: 10.5px;
+  line-height: 17px;
+}
+
+.pocket-caption {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 0.5) 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.pocket-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pocket-finish {
+  color: var(--muted);
+}
+
+.pocket-nodate {
+  color: var(--accent-text);
+}
+
+.binder-hint {
+  margin: calc(var(--space) * 3) auto 0;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .binder-sheet {
+    padding: calc(var(--space) * 2);
+  }
+
+  .binder-grid {
+    gap: calc(var(--space) * 1.5);
+  }
+
+  .pocket-caption {
+    display: none;
+  }
+}
