@@ -54,6 +54,25 @@ test.describe('binder nézet', () => {
     expect(dimmedLangs).not.toContain('JA');
   });
 
+  test('Pokémon-választás: külön binder csak abból a Pokémonból, saját oldalszámozással', async ({
+    page,
+  }) => {
+    await page.goto('/binder?oldal=3');
+    await page.getByRole('button', { name: /^Pokémon/ }).click();
+    const option = page.getByRole('checkbox', { name: /^Lechonk/ });
+    await option.click();
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/pokemon=Lechonk/);
+    await expect(page).not.toHaveURL(/oldal=/);
+    await expect(page.getByTestId('binder-page-title')).toHaveText('1. oldal');
+    await expect(page.getByTestId('binder-summary')).toContainText('Lechonk:');
+    // nincs halványított zseb: a binderben csak Lechonk lapok vannak
+    await expect(page.locator('[data-testid=pocket][data-dim=true]')).toHaveCount(0);
+    const names = await page.getByTestId('pocket').locator('.ph-name').allTextContents();
+    expect(names.length).toBeGreaterThan(0);
+    expect(new Set(names)).toEqual(new Set(['Lechonk']));
+  });
+
   test('akadálymentesség (axe)', async ({ page }) => {
     await page.goto('/binder');
     await expect(page.getByTestId('binder-grid')).toBeVisible();

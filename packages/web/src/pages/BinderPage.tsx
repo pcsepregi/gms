@@ -123,9 +123,16 @@ export function BinderPage() {
     () => new Map((lookups.data?.finishes ?? []).map((f) => [f.id, f.sortOrder])),
     [lookups.data],
   );
+  // A kiválasztott Pokémonokból külön binder épül (saját sorrend és oldalszámozás);
+  // kiválasztás nélkül az összes Pokémon egyben.
+  const binderCards = useMemo(() => {
+    if (query.pokemon.length === 0) return allCards;
+    const chosen = new Set(query.pokemon);
+    return allCards.filter((c) => chosen.has(c.pokemon));
+  }, [allCards, query.pokemon]);
   const pages = useMemo(
-    () => binderPages(allCards, { newPagePerBlock, finishOrder }),
-    [allCards, newPagePerBlock, finishOrder],
+    () => binderPages(binderCards, { newPagePerBlock, finishOrder }),
+    [binderCards, newPagePerBlock, finishOrder],
   );
 
   // A szűrés nem rendezi át a bindert: csak azokat az oldalakat mutatja, amelyeken van
@@ -133,19 +140,15 @@ export function BinderPage() {
   const binderQuery: CardQuery = useMemo(
     () => ({
       ...DEFAULT_QUERY,
-      pokemon: query.pokemon,
       languages: query.languages,
       owned: query.owned,
     }),
     [query.pokemon, query.languages, query.owned],
   );
-  const filtering =
-    binderQuery.pokemon.length > 0 ||
-    binderQuery.languages.length > 0 ||
-    binderQuery.owned !== 'all';
+  const filtering = binderQuery.languages.length > 0 || binderQuery.owned !== 'all';
   const matching = useMemo(
-    () => new Set(filterCards(allCards, binderQuery).map((c) => c.id)),
-    [allCards, binderQuery],
+    () => new Set(filterCards(binderCards, binderQuery).map((c) => c.id)),
+    [binderCards, binderQuery],
   );
   const visible = useMemo(
     () =>
@@ -165,22 +168,22 @@ export function BinderPage() {
   const pokemonOptions = useMemo(
     () =>
       countOptions(
-        filterCards(allCards, { ...binderQuery, pokemon: [] }),
+        allCards,
         (c) => c.pokemon,
         (v) => v,
         (v) => v,
       ),
-    [allCards, binderQuery],
+    [allCards],
   );
   const languageOptions = useMemo(
     () =>
       countOptions(
-        filterCards(allCards, { ...binderQuery, languages: [] }),
+        filterCards(binderCards, { ...binderQuery, languages: [] }),
         (c) => c.language.shortCode,
         (v) => langNames.get(v)?.name ?? v,
         (v) => langNames.get(v)?.order ?? Infinity,
       ),
-    [allCards, binderQuery, langNames],
+    [binderCards, binderQuery, langNames],
   );
 
   const undated = useMemo(() => {
@@ -275,7 +278,9 @@ export function BinderPage() {
       <div className="page-head">
         <h1>{t.heading}</h1>
         <p className="result-count" data-testid="binder-summary">
-          {cardsQuery.data ? `${t.summary(pages.length, allCards.length)} · ${t.layout}` : ''}
+          {cardsQuery.data
+            ? `${t.summary(pages.length, binderCards.length, query.pokemon)} · ${t.layout}`
+            : ''}
         </p>
       </div>
 
@@ -285,7 +290,7 @@ export function BinderPage() {
             label={hu.cards.filters.pokemon}
             options={pokemonOptions}
             selected={query.pokemon}
-            onChange={(pokemon) => update({ pokemon })}
+            onChange={(pokemon) => update({ pokemon }, 1)}
           />
           <FilterMenu
             label={hu.cards.filters.language}
@@ -313,11 +318,11 @@ export function BinderPage() {
             />
             <span>{t.newPagePerBlock}</span>
           </label>
-          {filtering && (
+          {(filtering || query.pokemon.length > 0) && (
             <button
               type="button"
               className="link-button"
-              onClick={() => update({ pokemon: [], languages: [], owned: 'all' })}
+              onClick={() => update({ pokemon: [], languages: [], owned: 'all' }, 1)}
             >
               {t.clearFilters}
             </button>
