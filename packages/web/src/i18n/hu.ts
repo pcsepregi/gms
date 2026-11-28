@@ -371,8 +371,8 @@ export const hu = {
   },
   binder: {
     heading: 'Binder',
-    summary: (pages: number, cards: number) =>
-      `${pages} oldal, ${cards} lap · ${Math.ceil(pages / 2)} kétoldalas binderlap`,
+    summary: (pages: number, cards: number, pokemon: readonly string[] = []) =>
+      `${pokemon.length > 0 ? `${pokemon.join(' + ')}: ` : ''}${pages} oldal, ${cards} lap · ${Math.ceil(pages / 2)} kétoldalas binderlap`,
     layout: '3 sor × 4 oszlop oldalanként',
     pageLabel: (n: number) => `${n}. oldal`,
     pageOf: (total: number) => `/ ${total}`,
