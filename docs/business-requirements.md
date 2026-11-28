@@ -24,7 +24,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | Egymásra ható szűrők | K-04 | #19 |
 | „Úton” állapot | K-11 | #20 |
 | Új Pokémon felvétele a TCGcollectorból, Pokémon törlése | K-10, K-13 | #21 |
-| Binder nézet | K-12 | #22 |
+| Binder nézet, Pokémon-választó külön binderrel | K-12 | #22, #23 |
 
 ---
 
@@ -204,7 +204,8 @@ Részletek: [Binder nézet](binder.md).
 - A promók (pl. SV-P) minden blokk végére kerülnek; utánuk csak a dátum nélküli setek, „Nincs dátum” jelöléssel és figyelmeztetéssel.
 - A megjelenési dátumok a TCGcollector setlistáiból származnak; a thai és a hagyományos kínai kiadásnál a japán dátum számít.
 - Választható: minden nyelvi blokk új oldalon kezdődjön (alapból kikapcsolva).
-- Szűrhető Pokémonra, nyelvre és állapotra; a szűrés nem rendezi át a bindert, az oldalszám mindig a valódi binderé.
+- A Pokémon-választó külön bindert épít a kiválasztott Pokémonokból (saját oldalszámozással); választás nélkül minden Pokémon egyben van.
+- A nyelv- és állapotszűrő nem rendezi át a bindert, csak kiemel: a többi zseb halvány, az oldalszám a valódi binderé.
 
 ### K-13 Pokémon törlése
 - A Beállításokban a felvett Pokémonok listája törlés gombbal; bármelyik Pokémon törölhető, a Lechonk és az Oinkologne is.

@@ -278,7 +278,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-BND-04 | U | S-67/EF2 | Lechonk és Oinkologne | Egyben, lapszám szerint keveredik | `shared/test/binder.test.ts` |
 | T-BND-05 | U | S-67/EF1,6 | Oldalak | 12 zseb, az utolsó üres zsebekkel; folyamatos és blokkonként új oldal | `shared/test/binder.test.ts` |
 | T-BND-06 | U | S-67 | Dátumtábla keresése | Kód kötőjel és kis-nagybetű nélkül, utána setnév, végül más régió; ismeretlenre `null` | `shared/test/binder.test.ts` |
-| T-BND-07 | E | S-67/EF1,3,7,8 | Binder oldal böngészőben | 3 × 4 oldal, lapozás, oldalszám; a nemzetközi blokk elöl; nyelvszűrő a valódi oldalszámmal; axe | `e2e/binder.spec.ts` |
+| T-BND-07 | E | S-67/EF1,3,7-9 | Binder oldal böngészőben | 3 × 4 oldal, lapozás, oldalszám; a nemzetközi blokk elöl; a Pokémon-választó külön bindert épít; nyelvszűrő a valódi oldalszámmal; axe | `e2e/binder.spec.ts` |
 | T-FAV-01 | E | S-68 | Böngésző-ikon és fülcím | Az ikon linkjei és a fülcím az `appTitle` | `e2e/dashboard.spec.ts` |
 
 ## 5. Telepítési és éles ellenőrzőlista (ET)

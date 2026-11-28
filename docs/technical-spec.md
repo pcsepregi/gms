@@ -496,3 +496,4 @@ Nyitott kérdés Pali felé nincs; minden döntés az üzleti igényből levezet
 | #20 | Úton állapot (`on_the_way`) | K-11 / S-25 | 4.1, 6., 8.3 |
 | #21 | Új Pokémon a TCGcollectorból, Pokémon törlése | K-10, K-13 / S-63, S-65 | 13., [Új Pokémon](new-pokemon.md) |
 | #22 | Binder nézet (`packages/shared/src/binder.ts`, `release-dates.ts`) | K-12 / S-67 | [Binder](binder.md) |
+| #23 | Binder: a Pokémon-választó külön bindert épít | K-12 / S-67 | [Binder](binder.md) |

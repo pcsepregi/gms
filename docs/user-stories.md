@@ -57,7 +57,7 @@ Prioritás: **M** = kötelező az első kiadáshoz, **K** = kívánatos, de az e
 | S-64 | Finish-szótár megtekintése, bővítése | K-01, K-06 | M3 | K |
 | S-65 | Pokémon törlése | K-13 | Bővítés (#21) | M |
 | S-66 | Egységes Pokémon- és setnevek | K-15 | Bővítés (#13) | M |
-| S-67 | Binder nézet | K-12 | Bővítés (#22) | M |
+| S-67 | Binder nézet | K-12 | Bővítés (#22, #23) | M |
 | S-68 | Böngésző-ikon és fülcím | K-14 | Bővítés (#18) | K |
 
 ---
@@ -447,8 +447,9 @@ EF:
 4. Utána nyelvenként az ázsiai blokkok (japán, koreai, egyszerűsített kínai, hagyományos kínai, thai, indonéz), mindegyik a saját időrendjében; később felvett más nyelv a végére.
 5. A promók a blokk végére kerülnek; utánuk a dátum nélküli setek „Nincs dátum” jelöléssel, és a nézet tetején figyelmeztetés sorolja fel őket.
 6. „Minden nyelv új oldalon kezdődjön” kapcsoló (alapból ki), a böngésző megjegyzi.
-7. Szűrők: Pokémon, nyelv, állapot. A szűrés nem rendezi át a bindert: csak a találatot tartalmazó oldalak látszanak, a többi zseb halvány, az oldalszám a valódi binderé.
-8. Az oldal az URL-ben van (`/binder?oldal=17`), nyilakkal és billentyűvel is lapozható; zsebre kattintva a kártya részletei nyílnak.
+7. A Pokémon-választó külön bindert épít a kiválasztott Pokémonokból (egy vagy több), saját oldalszámozással; választás nélkül minden Pokémon egyben.
+8. A nyelv- és állapotszűrő nem rendezi át a bindert: csak a találatot tartalmazó oldalak látszanak, a többi zseb halvány, az oldalszám a valódi binderé.
+9. Az oldal az URL-ben van (`/binder?oldal=17`), nyilakkal és billentyűvel is lapozható; zsebre kattintva a kártya részletei nyílnak.
 
 ### S-68 Böngésző-ikon és fülcím
 Mint gyűjtő, szeretném a böngészőfülön és a könyvjelzők között könnyen megtalálni az appot.
