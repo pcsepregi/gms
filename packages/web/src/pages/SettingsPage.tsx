@@ -4,6 +4,7 @@ import { useHealth, useImageStatus, useImportSummary } from '../api/queries';
 import { useBackupStatus, useRunBackup } from '../api/backup';
 import { useToast } from '../components/Toasts';
 import { downloadExport } from '../lib/download';
+import { DeletePokemon } from '../components/DeletePokemon';
 import { FinishDictionary } from '../components/FinishDictionary';
 import { hu } from '../i18n/hu';
 
@@ -186,6 +187,8 @@ export function SettingsPage() {
       <ImageStatusView />
       <h2>{t.finishesHeading}</h2>
       <FinishDictionary />
+      <h2>{t.deleteHeading}</h2>
+      <DeletePokemon />
       {health.data && (
         <p className="muted">
           {t.version}: {health.data.version}

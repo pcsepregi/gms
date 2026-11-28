@@ -41,7 +41,17 @@ import {
 import { WEB_DIST_DIR } from './paths.js';
 import { backupStatus, isBackupRunning, runBackupExclusive } from './backup.js';
 import { exportFileName, safeNamePart, toCsv, toXlsx, type ExportFormat } from './export.js';
-import type { Card } from '@gms/shared';
+import type { Card, PokedexName } from '@gms/shared';
+import { pokedex } from './pokedex.js';
+import {
+  DELETE_CONFIRM_TEXT,
+  deletePokemon,
+  listPokemon,
+  planPokemonImport,
+  previewOf,
+} from './pokemon.js';
+import { PokemonImportJob } from './tcgcollector/job.js';
+import { bookmarkletHref, pokedexPageUrl } from './tcgcollector/parse.js';
 
 export interface AppOptions {
   db: Db;
@@ -55,6 +65,10 @@ export interface AppOptions {
   collector?: ImageCollector | null;
   /** HTTP-kliens a kézi képlinkek letöltéséhez (tesztben cserélhető). */
   imageHttp?: Http;
+  /** HTTP-kliens a TCGcollector lapoldalaihoz és képeihez (tesztben cserélhető). */
+  tcgcollectorHttp?: Http;
+  /** A Pokémon törlése előtti mentés (tesztben cserélhető). */
+  backupBeforeDelete?: () => Promise<{ file: string }>;
 }
 
 export function sendError(
@@ -357,10 +371,75 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     }
   });
 
+  // Új Pokémon felvétele a TCGcollectorból, és egy Pokémon törlése.
+  app.get('/api/pokedex', async (): Promise<PokedexName[]> =>
+    pokedex().map((p) => ({ dex: p.dex, name: p.en })),
+  );
+
+  app.get('/api/pokemon', async () => listPokemon(db));
+
+  app.get('/api/tcgcollector/bookmarklet', async () => ({
+    href: bookmarkletHref(),
+    pokedexUrl: pokedexPageUrl(0).replace(/0$/u, ''),
+  }));
+
+  const importJob = new PokemonImportJob({
+    db,
+    imagesDir: config.imagesDir,
+    http: opts.tcgcollectorHttp ?? createHttp({ delayMs: 1000 }),
+    collector: opts.collector,
+    log: (msg, extra) => app.log.info(extra ?? {}, msg),
+  });
+  app.addHook('onClose', async () => importJob.idle());
+  const BIG_BODY = { bodyLimit: 16 * 1024 * 1024 };
+  type ImportBody = { Body: { pokemon?: unknown; data?: unknown } | null };
+
+  app.post<ImportBody>('/api/pokemon/preview', BIG_BODY, async (req) =>
+    previewOf(planPokemonImport(db, req.body?.pokemon, req.body?.data)),
+  );
+
+  app.post<ImportBody>('/api/pokemon/import', BIG_BODY, async (req, reply) => {
+    if (importJob.isRunning()) {
+      return sendError(reply, 409, 'BUSY', 'Már folyamatban van egy Pokémon felvétele.');
+    }
+    const plan = planPokemonImport(db, req.body?.pokemon, req.body?.data);
+    importJob.start(plan);
+    return reply.code(202).send(importJob.current);
+  });
+
+  app.get('/api/pokemon/import/status', async () => importJob.current);
+
+  app.post<{ Body: { pokemon?: unknown; confirm?: unknown } | null }>(
+    '/api/pokemon/delete',
+    async (req, reply) => {
+      const name = req.body?.pokemon;
+      if (importJob.isRunning() && importJob.current.pokemon === name) {
+        return sendError(reply, 409, 'BUSY', 'Ennek a Pokémonnak a felvétele még folyamatban van.');
+      }
+      if (req.body?.confirm === DELETE_CONFIRM_TEXT && isBackupRunning()) {
+        return sendError(reply, 409, 'BUSY', 'Éppen fut egy mentés, próbáld újra pár perc múlva.');
+      }
+      const backup = opts.backupBeforeDelete ?? (() => runBackupExclusive(db, config));
+      return deletePokemon(db, config, name, req.body?.confirm, backup);
+    },
+  );
+
   app.get('/api/import/summary', async (_req, reply) => {
     const summary = getImportSummary(db);
     if (!summary) return sendError(reply, 404, 'NOT_IMPORTED', 'Még nem volt import.');
     return summary;
+  });
+
+  // Az API-hibák egységes alakja; a statikus fájlok regisztrálása előtt kell beállítani,
+  // különben a Fastify alapértelmezett (más alakú) hibaválasza érvényes.
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof EditError) {
+      return sendError(reply, err.status, err.code, err.message, err.details);
+    }
+    app.log.error(err);
+    const status = (err as { statusCode?: number }).statusCode ?? 500;
+    if (status < 500) return sendError(reply, status, 'BAD_REQUEST', 'Hibás kérés.');
+    return sendError(reply, 500, 'INTERNAL', 'Váratlan hiba történt.');
   });
 
   const webDir = opts.webDistDir === undefined ? WEB_DIST_DIR : opts.webDistDir;
@@ -375,16 +454,6 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       return reply.type('text/html').sendFile('index.html');
     }
     return sendError(reply, 404, 'NOT_FOUND', 'Nincs ilyen végpont.');
-  });
-
-  app.setErrorHandler((err, _req, reply) => {
-    if (err instanceof EditError) {
-      return sendError(reply, err.status, err.code, err.message, err.details);
-    }
-    app.log.error(err);
-    const status = (err as { statusCode?: number }).statusCode ?? 500;
-    if (status < 500) return sendError(reply, status, 'BAD_REQUEST', 'Hibás kérés.');
-    return sendError(reply, 500, 'INTERNAL', 'Váratlan hiba történt.');
   });
 
   return app;

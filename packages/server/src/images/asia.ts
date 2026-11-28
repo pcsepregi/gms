@@ -1,4 +1,5 @@
 import { LOCAL_POKEMON_NAMES } from '../config.js';
+import { localName } from '../pokedex.js';
 import type { Http } from './http.js';
 import { localNumber } from './tcgdex.js';
 import type { ImageHit, ImageProvider, ImageQuery } from './types.js';
@@ -56,7 +57,7 @@ export class AsiaProvider implements ImageProvider {
 
   private keyword(pokemon: string, lang: string): string {
     const key = pokemon.trim().toLowerCase();
-    return this.names[key]?.[lang] ?? pokemon.trim();
+    return this.names[key]?.[lang] ?? localName(pokemon, lang) ?? pokemon.trim();
   }
 
   private async search(region: string, keyword: string): Promise<string[]> {

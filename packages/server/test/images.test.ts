@@ -398,21 +398,32 @@ describe('TcgdexProvider', () => {
     expect(await new TcgdexProvider(createFake(noImg)).findImage(q, 'de')).toBeNull();
   });
 
-  it('a dexId-t az első szóból is megkeresi, és a lista gyorsítótára lejár', async () => {
+  it('a dexId-t az első szóból is megkeresi (névlistán kívüli név), és a lista gyorsítótára lejár', async () => {
     let t = 0;
     const calls: string[] = [];
     const r = routes({
       [`${API}/en/cards?name=Lechonk%20ex`]: null,
+      [`${API}/en/cards?name=Zzz%20ex`]: null,
+      [`${API}/en/cards?name=Zzz`]: [{ id: 'sv01-154', localId: '154', name: 'Zzz' }],
     });
     const p = new TcgdexProvider(createFake(r, calls), () => t);
-    await p.findImage({ ...q, pokemon: 'Lechonk ex' }, 'de');
-    expect(calls).toContain(`${API}/en/cards?name=Lechonk`);
+    const zzz = { ...q, pokemon: 'Zzz ex' };
+    await p.findImage(zzz, 'de');
+    expect(calls).toContain(`${API}/en/cards?name=Zzz`);
     const lists = () => calls.filter((c) => c.includes('dexId=eq:915')).length;
-    await p.findImage({ ...q, pokemon: 'Lechonk ex' }, 'de');
+    await p.findImage(zzz, 'de');
     expect(lists()).toBe(1);
     t = 7 * 60 * 60 * 1000;
-    await p.findImage({ ...q, pokemon: 'Lechonk ex' }, 'de');
+    await p.findImage(zzz, 'de');
     expect(lists()).toBe(2);
+  });
+
+  it('a névlistában szereplő Pokémon sorszámát hálózat nélkül ismeri (ex is)', async () => {
+    const calls: string[] = [];
+    const p = new TcgdexProvider(createFake(routes(), calls));
+    await p.findImage({ ...q, pokemon: 'Lechonk ex' }, 'de');
+    expect(calls.some((c) => c.includes('/en/cards?name='))).toBe(false);
+    expect(calls).toContain(`${API}/de/cards?dexId=eq:915`);
   });
 
   it('közvetlen keresés setkód + szám alapján (kis-/nagybetű mindegy), a sorszám-lista nélkül', async () => {

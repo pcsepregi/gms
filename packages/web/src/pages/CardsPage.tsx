@@ -289,6 +289,10 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
             name={exportName(query)}
             disabled={shown.length === 0}
           />
+          <Link className="btn" to="/pokemon/uj">
+            <PlusIcon />
+            {t.newPokemon}
+          </Link>
           <Link className="btn btn-primary" to={`/kartyak/uj${linkSearch}`}>
             <PlusIcon />
             {t.newCard}

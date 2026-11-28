@@ -1,4 +1,5 @@
 import type { Http } from './http.js';
+import { findPokemon } from '../pokedex.js';
 import { mappedSetIds } from './set-map.js';
 import type { ImageHit, ImageProvider, ImageQuery } from './types.js';
 
@@ -54,6 +55,12 @@ export class TcgdexProvider implements ImageProvider {
     const key = pokemon.trim().toLowerCase();
     if (this.dex.has(key)) return this.dex.get(key) ?? null;
     const names = [pokemon.trim(), pokemon.trim().split(/\s+/u)[0] ?? ''];
+    // A beépített névlistából hálózat nélkül (pl. "Pikachu", "Mr. Mime").
+    const known = names.map(findPokemon).find((p) => p !== null);
+    if (known) {
+      this.dex.set(key, known.dex);
+      return known.dex;
+    }
     let found: number | null = null;
     for (const name of new Set(names.filter(Boolean))) {
       const list = await this.http.json<CardBrief[]>(

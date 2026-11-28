@@ -66,3 +66,11 @@ A TCGdex után, ugyanabban a sorrendben minden nyelvre (saját nyelv, majd tarta
 Az egyszerűsített kínai (zh-cn) lapokhoz nincs hivatalos adatbázis; ezekhez a kártya
 részleteinél a "Saját kép megadása" való. A képek jogai a Pokémon / Nintendo / Creatures /
 GAME FREAK tulajdonában vannak; az alkalmazás csak helyi, személyes használatra tölti le őket.
+
+## Felvett TCGcollector lapok és helyi nevek (2026-11-28)
+
+Az új Pokémon felvételekor (`docs/new-pokemon.md`) a TCGcollector lapjai a `tcgcollector_card`
+táblába is kerülnek; a `images/tcgcollector.ts` ezekből ad képet a később kézzel felvett soroknak
+(Pokémon + szám + setkód vagy setnév, régió szerint). A TCGdex a Pokémon sorszámát a beépített
+névlistából ismeri, az ázsiai források a helyi nevet is onnan veszik (`LOCAL_POKEMON_NAMES`
+csak felülírja).

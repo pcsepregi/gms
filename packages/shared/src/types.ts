@@ -90,3 +90,50 @@ export interface Health {
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
 }
+
+/** Új Pokémon felvétele a TCGcollectorból: a háttérfolyamat állapota. */
+export interface PokemonImportStatus {
+  state: 'idle' | 'running' | 'done' | 'error';
+  pokemon: string | null;
+  /** details: a lapok oldalai; saving: mentés; images: képek letöltése. */
+  phase: 'details' | 'saving' | 'images' | null;
+  done: number;
+  total: number;
+  /** Felvett sorok száma. */
+  created: number;
+  imagesOk: number;
+  imagesMissing: number;
+  setCodesMissing: number;
+  message: string | null;
+}
+
+/** A felvétel előnézete (még semmi nem került be). */
+export interface PokemonImportPreview {
+  pokemon: string;
+  dex: number;
+  /** A TCGcollector lapjai (régiónként egy bejegyzés). */
+  cards: number;
+  variants: number;
+  /** Ennyi sor kerül az appba (nyelv × nyomási változat). */
+  rows: number;
+  byRegion: { region: string; cards: number }[];
+  byLanguage: { shortCode: string; nameHu: string; rows: number }[];
+  newFinishes: string[];
+  skippedCards: number;
+  allRegions: boolean;
+  /** Becsült idő másodpercben. */
+  estimatedSeconds: number;
+}
+
+/** Pokémon a Beállítások törlési listájához. */
+export interface PokemonSummary {
+  name: string;
+  cards: number;
+  owned: number;
+}
+
+/** Egy Pokémon a beépített 1025-ös névlistából. */
+export interface PokedexName {
+  dex: number;
+  name: string;
+}
