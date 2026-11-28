@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.0 (első változat) |
-| Dátum | 2026-11-27 |
+| Verzió | 1.1 (a 2026-11-28-i bővítésekkel, 4.11) |
+| Dátum | 2026-11-28 (első változat: 2026-11-27) |
 | Alapja | [Üzleti igény](business-requirements.md), [Technikai specifikáció](technical-spec.md), [User storyk](user-stories.md) |
-| Állapot | Jóváhagyásra vár |
+| Állapot | Megvalósítva, a tesztek a CI-ben futnak |
 
 ---
 
@@ -231,6 +231,56 @@ Jelölés: azonosító · szint · leírás · elvárt eredmény. A story oszlop
 | T-PRF-04 | E | Első betöltés a dashboardig (helyi szerver) | < 1 s |
 | T-PRF-05 | E | Jelölés kattintástól a látható változásig | < 100 ms |
 
+### 4.11 Bővítések az első kiadás után (S-17, S-18, S-25, S-34, S-44, S-45, S-63 … S-68)
+
+A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ellentétben nem mindegyik nevében szerepel a T- azonosító; a „Hol” oszlop alapján kereshetők).
+
+| ID | Szint | Story | Eset | Elvárt eredmény | Hol |
+|---|---|---|---|---|---|
+| T-SET-01 | U | S-17/EF3 | Setkód szűrő több kóddal és kód nélküli lappal | VAGY kapcsolat, a kód nélküli lapok külön értéken | `shared/test/card-query.test.ts` |
+| T-SET-02 | C | S-17/EF1-4 | Setkód szűrő a felületen | A kód mellett a setnév, címke, URL `setkod=`; a kód a kártyán a szám előtt | `web/test/cards.test.tsx` |
+| T-SET-03 | C | S-11/EF2, S-17/EF2 | Táblázat oszlopai | Úton és Setkód oszlop, nyelv teljes névvel | `web/test/cards.test.tsx` (S-11) |
+| T-FAC-01 | C | S-18/EF1-2 | Egymásra ható szűrők | A lehetőségek a többi szűrőhöz igazodnak, a kiválasztott érték megmarad | `web/test/cards.test.tsx` |
+| T-OTW-01 | A | S-25/EF1,4,5 | `PUT /on-the-way`, majd `PUT /owned` | Idempotens; a statisztika és az export látja; a megvan törli; megvan lapra 400 | `server/test/owned.test.ts` |
+| T-OTW-02 | A | S-25/EF4 | Szerkesztésből megvanra állított lap | Elveszti az úton jelölést, egyébként megmarad | `server/test/owned.test.ts` |
+| T-OTW-03 | U | S-25/EF2-3 | Állapotszűrő `onTheWay` | Az úton lévők a hiányzók része; az „úton” szűrő csak őket adja | `shared/test/card-query.test.ts` |
+| T-OTW-04 | C | S-25/EF1-3 | Jelölés rácsról, panelről, táblázatból | A megvan törli, az Úton szűrő és a darabszám követi; megvan lapnál a panelen nincs kapcsoló | `web/test/cards.test.tsx` |
+| T-OTW-05 | E | S-25 | Jelölés a rácson, Úton szűrő, visszavonás | Működik böngészőben | `e2e/cards.spec.ts` |
+| T-OTW-06 | A | S-25/EF5 | Migrációk üres adatbázison | A `002_on_the_way` és `003_tcgcollector` is lefut (a meglévő adatbázis migrációját és a `pre-migration` másolatot a T-MIG-01 fedi) | `server/test/migrate.test.ts` |
+| T-OTW-07 | C | S-25/EF2 | Áttekintő úton lévő lapokkal | „… hiányzik, ebből N úton” | `web/test/app.test.tsx` |
+| T-DON-01 | C | S-34/EF1-2 | Áttekintő | Megvan / összes, százalék, bontások; a sávok a hiányzó lapokra vezetnek | `web/test/app.test.tsx` |
+| T-STR-01 | U | S-34/EF3 | Képsáv választása | Csak képes kártyák, legfeljebb 15, ismétlés nélkül; ugyanarra a magra ugyanaz, másikra más; kevés képnél annyi, amennyi van | `web/test/card-strip.test.ts` |
+| T-PLH-01 | C | S-42/EF3 | Kép nélküli kártya | Szürke figura; nagy nézetben a névvel és a számmal | `web/test/images.test.tsx` |
+| T-SRC2-01 | A | S-44/EF1 | TCGdex közvetlen keresés setkód + szám alapján | Kis-/nagybetű mindegy; kép nélküli lapnál tartalék nyelv; ha nincs lap, a sorszám szerinti lista | `server/test/images.test.ts`, `image-sources.test.ts` |
+| T-SRC2-02 | A | S-44/EF1 | Ázsiai, koreai és Limitless forrás álszerverrel | Helyi névvel keres, szám és set alapján választ; a koreai és Limitless kép címe a setkódból és a számból | `server/test/image-sources.test.ts` |
+| T-SRC2-03 | A | S-44/EF2 | Egy forrás hibát ad | A következő forrás ugyanazon a nyelven még fut | `server/test/images.test.ts` |
+| T-MIMG-01 | A | S-45/EF1,3 | Feltöltött fájl | Pontos kép a kártya nyelvén, a régi fájl törlődik | `server/test/manual-image.test.ts` |
+| T-MIMG-02 | A | S-45/EF2 | Képlink; hibás link, letöltési hiba, nem kép | A szerver letölti; egyébként érthető hiba | `server/test/manual-image.test.ts` |
+| T-MIMG-03 | A | S-45 | Ismeretlen kártya, idegen Origin | 404, illetve elutasítva | `server/test/manual-image.test.ts` |
+| T-MIMG-04 | C | S-45/EF1 | Saját kép a panelen | Link mentése, hibaüzenet, fájl feltöltése | `web/test/images.test.tsx` |
+| T-PKM-01 | U | S-63/EF4 | Beépített névlista | 1025 Pokémon, angol és ázsiai nevekkel | `server/test/pokemon.test.ts` |
+| T-PKM-02 | U | S-63/EF6 | Könyvjelző szövege és lapoldal feldolgozása | Régió, variánsok, név, set, szám, setkód, legnagyobb kép; hibás vagy idegen szövegre hiba; a könyvjelző érvényes JavaScript | `server/test/pokemon.test.ts` |
+| T-PKM-03 | U | S-63/EF8-9 | Felvételi terv | Nemzetközi lap → 6 nyelv; variánsok a meglévő nyomási változatokra | `server/test/pokemon.test.ts` |
+| T-PKM-04 | A | S-63/EF5-7,10 | Előnézet és felvétel álszerverrel | Hibák és összesítés; setkód, sorok, képek; a képgyűjtő addig vár; hálózati hibánál semmi nem kerül be | `server/test/pokemon.test.ts` |
+| T-PKM-05 | E | S-63/EF4-6 | Új Pokémon oldal | Névkiegészítés, ellenőrzés, előnézet; ismeretlen név és már felvett Pokémon | `e2e/pokemon.spec.ts` |
+| T-PKM-06 | A | S-63/EF10 | Kézzel felvett sor képe a felvett TCGcollector lapokból | Pokémon, szám és set(kód) alapján, régiónként | `server/test/pokemon.test.ts` |
+| T-PDEL-01 | A | S-65/EF2 | Megerősítés nélkül, ismeretlen névvel | Nem töröl | `server/test/pokemon.test.ts` |
+| T-PDEL-02 | A | S-65/EF3 | A mentés nem sikerül | Semmit nem töröl, megmondja az okát | `server/test/pokemon.test.ts` |
+| T-PDEL-03 | A | S-65/EF4 | Sikeres mentés után | A Pokémon összes lapja és képe törlődik | `server/test/pokemon.test.ts` |
+| T-PDEL-04 | E | S-65/EF1-3 | Két megerősítés a felületen, mentési mappa nélkül | Hibaüzenet, nem töröl | `e2e/pokemon.spec.ts` |
+| T-REN-01 | A | S-66/EF4 | `ops rename` próbafuttatás | Kiszámolja, nem ír | `server/test/renames.test.ts` |
+| T-REN-02 | A | S-66/EF1,3 | Pokémon beolvasztás | Átnevezve, a „megvan” és a kép marad, az azonosító frissül | `server/test/renames.test.ts` |
+| T-REN-03 | A | S-66/EF2 | Setnév és setkód átnevezés, HTML-entitás | Átnevezve, a nem szereplő értékek jelezve | `server/test/renames.test.ts` |
+| T-REN-04 | A | S-66/EF4 | Ütközés, hibás fájl | Semmi sem változik, érthető hiba | `server/test/renames.test.ts` |
+| T-BND-01 | U | S-67/EF3 | Nemzetközi blokk | Setek időrendben, lapszám, nyomási változat, nyelvek rögzített sorrendben | `shared/test/binder.test.ts` |
+| T-BND-02 | U | S-67/EF4 | Ázsiai blokkok | A nemzetközi után, nyelvenként, saját időrendben; thai és hagyományos kínai a japán dátummal | `shared/test/binder.test.ts` |
+| T-BND-03 | U | S-67/EF5 | Promók és dátum nélküli setek | Promó a blokk végén, utána a dátum nélküliek jelölve | `shared/test/binder.test.ts` |
+| T-BND-04 | U | S-67/EF2 | Lechonk és Oinkologne | Egyben, lapszám szerint keveredik | `shared/test/binder.test.ts` |
+| T-BND-05 | U | S-67/EF1,6 | Oldalak | 12 zseb, az utolsó üres zsebekkel; folyamatos és blokkonként új oldal | `shared/test/binder.test.ts` |
+| T-BND-06 | U | S-67 | Dátumtábla keresése | Kód kötőjel és kis-nagybetű nélkül, utána setnév, végül más régió; ismeretlenre `null` | `shared/test/binder.test.ts` |
+| T-BND-07 | E | S-67/EF1,3,7,8 | Binder oldal böngészőben | 3 × 4 oldal, lapozás, oldalszám; a nemzetközi blokk elöl; nyelvszűrő a valódi oldalszámmal; axe | `e2e/binder.spec.ts` |
+| T-FAV-01 | E | S-68 | Böngésző-ikon és fülcím | Az ikon linkjei és a fülcím az `appTitle` | `e2e/dashboard.spec.ts` |
+
 ## 5. Telepítési és éles ellenőrzőlista (ET)
 
 Ezeket a projekt végzi el Pali Macjén (Remote Control munkamenetben), az első telepítéskor és — ahol jelölve — minden frissítéskor. Az eredmény a telepítési PR-be vagy a szálba kerül.
@@ -249,6 +299,9 @@ Ezeket a projekt végzi el Pali Macjén (Remote Control munkamenetben), az első
 | ET-10 | Első telepítés | Visszaállítás próba egy tesztmásolaton | A dokumentált lépésekkel működik |
 | ET-11 | Mindig | Frissítés `update.sh`-val | Előtte mentés készül, migrációk lefutnak, a kártyák száma nem változik |
 | ET-12 | Első telepítés | Kinézet átnézése Safariban, világos és sötét módban | Pali jóváhagyja ("nem AI-szagú") |
+| ET-13 | Frissítéskor, ha a PR kéri | Utólagos lépések az `update.sh` után (pl. `ops rename --apply`, `ops images-retry`) | A parancs kimenete a szálba kerül; a kártyák száma és az állapotok a vártak |
+| ET-14 | Első használat (#21) | Valódi Pokémon felvétele a GMS könyvjelzővel a TCGcollectorból | Az előnézet egyezik az oldal lapjaival; a felvétel után a lapok és képek megjelennek. **Még nem volt próba** (2026-11-28) |
+| ET-15 | Első használat (#22) | Binder nézet a valódi gyűjteményen | Nincs „Nincs dátum” figyelmeztetés a várt seteken kívül (jelenleg csak a ZHS SV-P1C); Pali jóváhagyja a sorrendet |
 
 ## 6. CI folyamat
 
@@ -283,27 +336,37 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-14 | T-FLT-04 |
 | S-15 | T-SRT-01…03 |
 | S-16 | T-URL-01, T-URL-02 |
+| S-17 | T-SET-01…03 |
+| S-18 | T-FAC-01 |
 | S-20 | T-OWN-01…06 |
 | S-21 | T-CRD-01…06 |
 | S-22 | T-DUP-01…04 |
 | S-23 | T-EDT-01…04, T-SEC-04 |
 | S-24 | T-DEL-01…03 |
+| S-25 | T-OTW-01…07 |
 | S-30 | T-DSH-01, T-DSH-02 |
 | S-31 | T-DSH-01, T-DSH-03, T-DSH-08 |
 | S-32 | T-DSH-04, T-DSH-05 |
 | S-33 | T-DSH-06, T-DSH-07 |
+| S-34 | T-DON-01, T-STR-01 |
 | S-40 | T-IMP-13, T-IMG-01, T-IMG-05…08, T-IMG-12, T-IMG-13, ET-03 |
 | S-41 | T-IMG-04, T-IMG-09 |
-| S-42 | T-IMG-02, T-IMG-03, T-IMG-10 |
+| S-42 | T-IMG-02, T-IMG-03, T-IMG-10, T-PLH-01 |
 | S-43 | T-IMG-11 |
+| S-44 | T-SRC2-01…03 |
+| S-45 | T-MIMG-01…04 |
 | S-50 | T-EXP-01…03, T-EXP-06 |
 | S-51 | T-EXP-03…05 |
 | S-52 | T-BAK-01…05, ET-09 |
 | S-53 | T-BAK-06, T-BAK-07 |
 | S-54 | T-BAK-08, ET-10 |
 | S-55 | T-BAK-09, ET-08 |
-| S-60 | T-INS-01…14, ET-04, ET-05, ET-06, ET-11 |
+| S-60 | T-INS-01…14, ET-04, ET-05, ET-06, ET-11, ET-13 |
 | S-61 | T-SEC-01…03, T-INS-05, ET-07 |
 | S-62 | T-UI-01…05, ET-12 |
-| S-63 | T-EXT-01, T-EXT-02 |
+| S-63 | T-EXT-01, T-EXT-02, T-PKM-01…06, ET-14 |
 | S-64 | T-FIN-01 |
+| S-65 | T-PDEL-01…04 |
+| S-66 | T-REN-01…04 |
+| S-67 | T-BND-01…07, ET-15 |
+| S-68 | T-FAV-01 |
