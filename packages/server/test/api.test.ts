@@ -146,6 +146,14 @@ describe('biztonság (S-61)', () => {
     expect(ok.statusCode).toBe(200);
   });
 
+  it('védő fejlécek minden válaszon', async () => {
+    const { app } = await setup({ imported: false });
+    const res = await app.inject({ url: '/api/health', headers: LOCAL_HEADERS });
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['referrer-policy']).toBe('no-referrer');
+    expect(res.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+  });
+
   it('T-SEC-03: módosító kérés idegen Origin-nel → 403, saját Origin-nel átmegy', async () => {
     const { app } = await setup({ imported: false });
     app.post('/api/echo', async () => ({ ok: true }));
