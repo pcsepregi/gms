@@ -28,7 +28,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | Binder nézet, Pokémon-választó külön binderrel | K-12 | #22, #23 |
 | Szűrt lista szöveges exportja (vágólapra másolás, TXT) | K-08 | #26 |
 | Önálló „Úton” szűrő (legördülő); a táblázat oszlopfejlécre kattintva rendezhető | K-04, K-11 | #27, #28 |
-| MS (Masterset): angol set-masterset-ek külön gyűjteményként, „MS Áttekintés” és „MS Kártyák” menü | K-17 | MS-PR |
+| MS (Masterset): angol set-masterset-ek külön gyűjteményként, „MS Áttekintés” és „MS Kártyák” menü | K-17 | #31 |
 
 ---
 

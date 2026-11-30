@@ -501,7 +501,7 @@ Nyitott kérdés Pali felé nincs; minden döntés az üzleti igényből levezet
 | #23 | Binder: a Pokémon-választó külön bindert épít | K-12 / S-67 | [Binder](binder.md) |
 | #29 | Fejléc: `Logo` komponens (SVG, `currentColor` + `--accent`), „GMS @ Pallr v<verzió>” a `/api/health` verziójából (`hu.brand`), „GMS Áttekintés” / „GMS Kártyák” menü | K-16 / S-71 | 8.5 |
 | #26 | Szűrt lista szöveges exportja: vágólapra másolás és TXT | K-08 / S-69 | 10. |
-| MS-PR | MS (Masterset): külön `ms_card`/`ms_set` tábla, `/api/ms/…`, set felvétele és törlése, MS menü és oldalak | K-17 / S-72…S-76 | 18., [MS](masterset.md) |
+| #31 | MS (Masterset): külön `ms_card`/`ms_set` tábla, `/api/ms/…`, set felvétele és törlése, MS menü és oldalak | K-17 / S-72…S-76 | 18., [MS](masterset.md) |
 | #27, #28 | Önálló „Úton” szűrő (`uton=igen/nem`, legördülő); táblázatfej szerinti rendezés; a szöveges exportban nincs megjegyzés | K-04, K-11 / S-25, S-69, S-70 | 8.3, 10. |
 
 ## 18. MS (Masterset) (K-17)
