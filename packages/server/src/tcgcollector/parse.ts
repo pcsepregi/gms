@@ -31,6 +31,8 @@ export interface TcCard {
   regionLabel: string;
   variants: string[];
   image: string | null;
+  /** A TCGcollector-gyűjteményben angolul meglévő variánsok (csak a set-könyvjelző adja). */
+  ownedVariants?: string[];
 }
 
 export interface TcPokedex {
@@ -207,7 +209,9 @@ const setPayloadSchema = z.object({
   v: z.literal(1),
   setId: z.number().int().positive(),
   setName: z.string().min(1).max(200),
-  cards: payloadSchema.shape.cards,
+  cards: z
+    .array(payloadSchema.shape.cards.element.extend({ owned: z.array(z.string()).optional() }))
+    .max(20000),
 });
 
 /** A set-könyvjelző által kimásolt szöveg. Hibás vagy idegen szövegnél `TcParseError`. */
@@ -234,6 +238,7 @@ export function parseSetPayload(text: string): TcSet {
     regionLabel: c.region,
     variants: [...new Set(c.variants.map(clean).filter(Boolean))],
     image: isTcImage(c.image),
+    ownedVariants: [...new Set((c.owned ?? []).map(clean).filter(Boolean))],
   }));
   return {
     setId: p.setId,
@@ -244,6 +249,6 @@ export function parseSetPayload(text: string): TcSet {
 }
 
 /** A set-oldali „GMS” könyvjelző kódja (a böngészőben fut, a TCGcollector set-oldalán). */
-export const SET_BOOKMARKLET_SOURCE = `(()=>{const s=window.tcgcollector&&window.tcgcollector.appState;const m=location.pathname.match(/\\/sets\\/(\\d+)/);if(!s||!s.cardIds||!m){alert('GMS: ezt a TCGcollector egyik set-oldalán használd (Sets, pl. tcgcollector.com/sets/11641/prismatic-evolutions).');return}const R={};for(const r of s.tcgRegionDtos||[])R[r.id]=r.shortName;const T=s.idToCardVariantTypeDtoMap||{};const V=s.cardIdToCardVariantTypeIdsMap||{};const G=s.cardIdToTcgRegionIdMap||{};const h=document.querySelector('h1');const cards=s.cardIds.map(id=>{const el=document.querySelector('[data-card-id="'+id+'"]');const a=el&&el.querySelector('a[title]');const img=el&&el.querySelector('img.card-image-grid-item-image');return{id:id,title:a?a.title:'',region:R[G[id]]||'',variants:(V[id]||[]).map(v=>T[v]&&T[v].name).filter(Boolean),image:img?img.src:null}});const txt=JSON.stringify({gms:'${SET_PAYLOAD_KIND}',v:1,setId:Number(m[1]),setName:h?h.textContent.trim().replace(/\\s+/g,' '):'',cards:cards});const ok=()=>alert('GMS: '+cards.length+' lap kimásolva. Menj vissza az appba, és illeszd be (Cmd+V).');navigator.clipboard.writeText(txt).then(ok,()=>prompt('GMS: másold ki ezt a szöveget (Cmd+C), és illeszd be az appba:',txt))})()`;
+export const SET_BOOKMARKLET_SOURCE = `(()=>{const s=window.tcgcollector&&window.tcgcollector.appState;const m=location.pathname.match(/\\/sets\\/(\\d+)/);if(!s||!s.cardIds||!m){alert('GMS: ezt a TCGcollector egyik set-oldalán használd (Sets, pl. tcgcollector.com/sets/11641/prismatic-evolutions).');return}const R={};for(const r of s.tcgRegionDtos||[])R[r.id]=r.shortName;const T=s.idToCardVariantTypeDtoMap||{};const V=s.cardIdToCardVariantTypeIdsMap||{};const G=s.cardIdToTcgRegionIdMap||{};const O=s.cardIdToCardCollectionCardDtoMap||{};const h=document.querySelector('h1');const cards=s.cardIds.map(id=>{const el=document.querySelector('[data-card-id="'+id+'"]');const a=el&&el.querySelector('a[title]');const img=el&&el.querySelector('img.card-image-grid-item-image');return{id:id,title:a?a.title:'',region:R[G[id]]||'',variants:(V[id]||[]).map(v=>T[v]&&T[v].name).filter(Boolean),owned:((O[id]&&O[id].entries)||[]).filter(e=>e.cardLanguageId===1&&e.cardCount>0).map(e=>T[e.cardVariantTypeId]&&T[e.cardVariantTypeId].name).filter(Boolean),image:img?img.src:null}});const txt=JSON.stringify({gms:'${SET_PAYLOAD_KIND}',v:1,setId:Number(m[1]),setName:h?h.textContent.trim().replace(/\\s+/g,' '):'',cards:cards});const ok=()=>alert('GMS: '+cards.length+' lap kimásolva. Menj vissza az appba, és illeszd be (Cmd+V).');navigator.clipboard.writeText(txt).then(ok,()=>prompt('GMS: másold ki ezt a szöveget (Cmd+C), és illeszd be az appba:',txt))})()`;
 
 export const setBookmarkletHref = () => `javascript:${encodeURIComponent(SET_BOOKMARKLET_SOURCE)}`;

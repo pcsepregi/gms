@@ -166,6 +166,7 @@ describe('MS setek (T-MS-UI-03)', () => {
           cards: 180,
           variants: 460,
           rows: 460,
+          ownedRows: 212,
           newFinishes: ['Jumbo Size'],
           skippedCards: 0,
           intl: true,
@@ -194,6 +195,7 @@ describe('MS setek (T-MS-UI-03)', () => {
       '180 TCGcollector-lap, 460 variáns, összesen 460 sor az MS-ben.',
     );
     expect(preview).toHaveTextContent('Jumbo Size');
+    expect(preview).toHaveTextContent('Ebből 212 sor megvan a TCGcollector-gyűjteményedben');
     expect(screen.getByRole('button', { name: 'Felvétel indítása' })).toBeEnabled();
   });
 });
