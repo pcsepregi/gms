@@ -307,6 +307,40 @@ describe('keresés és szűrés (S-12 … S-16)', () => {
   });
 });
 
+describe('szöveges export (S-69)', () => {
+  it('a szűrt lista a látható sorrendben a vágólapra kerül, a szűrők a fejlécben', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderCards('/kartyak?nyelv=DE&allapot=hianyzik');
+    await waitFor(() => expect(shownCards()).toHaveLength(1));
+    fireEvent.click(screen.getByRole('button', { name: 'Másolás szövegként' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const text = writeText.mock.calls[0]![0] as string;
+    expect(text).toContain('1 kártya, ebből 1 hiányzik');
+    expect(text).toContain('Szűrők: Nyelv: Német; Állapot: Hiányzik');
+    expect(text).toContain('- Alfa | Első set (ES) | 1/10 | Reverse Holo | Német | Hiányzik');
+    expect(text).not.toContain('Béta');
+    expect(await screen.findByText('Vágólapra másolva: 1 kártya')).toBeInTheDocument();
+  });
+
+  it('a TXT gomb fájlt tölt le a szűrőkből képzett névvel', async () => {
+    const createObjectURL = vi.fn(() => 'blob:x');
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
+    const names: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+    renderCards('/kartyak?allapot=hianyzik');
+    await waitFor(() => expect(shownCards()).toHaveLength(2));
+    fireEvent.click(screen.getByRole('button', { name: 'TXT' }));
+    expect(names[0]).toMatch(/^GMS-hianylista-\d{4}-\d{2}-\d{2}\.txt$/u);
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    click.mockRestore();
+  });
+});
+
 describe('részletek panel (S-10/EF4)', () => {
   it('kártyára kattintva megnyílik, a szűrők megmaradnak, Esc bezárja', async () => {
     renderCards('/kartyak?nyelv=EN');

@@ -7,3 +7,4 @@ export * from './card-query.js';
 export * from './stats.js';
 export * from './release-dates.js';
 export * from './binder.js';
+export * from './text-export.js';

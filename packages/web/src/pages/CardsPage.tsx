@@ -3,9 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router';
 import {
   NO_SET_CODE,
   filterCards,
+  formatCardsText,
   hasActiveFilters,
   queryCards,
   setCodeKey,
+  textFileName,
   type Card,
   type CardQuery,
   type ImageFilter,
@@ -13,7 +15,7 @@ import {
   type SortKey,
 } from '@gms/shared';
 import { useCards } from '../api/queries';
-import { downloadExport } from '../lib/download';
+import { downloadExport, downloadTextFile } from '../lib/download';
 import { CardDetails } from '../components/CardDetails';
 import { CardForm } from '../components/CardForm';
 import { Panel } from '../components/Panel';
@@ -147,12 +149,39 @@ function exportName(q: CardQuery): string {
   return parts.join(' ') || 'lista';
 }
 
-function ExportMenu({ ids, name, disabled }: { ids: number[]; name: string; disabled: boolean }) {
+function ExportMenu({
+  cards,
+  name,
+  filters,
+  disabled,
+}: {
+  cards: Card[];
+  name: string;
+  filters: string[];
+  disabled: boolean;
+}) {
   const toast = useToast();
+  const ids = cards.map((c) => c.id);
   const run = (format: 'xlsx' | 'csv') =>
     downloadExport({ format, ids, name }).catch(() =>
       toast({ message: hu.cards.exportFailed, tone: 'error' }),
     );
+  // Szöveges export (S-69): a képernyőn látható kártyák, a látható sorrendben.
+  const text = () => {
+    const date = new Date();
+    const p = (n: number) => String(n).padStart(2, '0');
+    const stamp = `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+    return { body: formatCardsText(cards, { date: stamp, filters }), stamp };
+  };
+  const copyText = () =>
+    navigator.clipboard
+      .writeText(text().body)
+      .then(() => toast({ message: hu.cards.textCopied(cards.length) }))
+      .catch(() => toast({ message: hu.cards.textCopyFailed, tone: 'error' }));
+  const downloadText = () => {
+    const { body, stamp } = text();
+    downloadTextFile(textFileName(name, stamp), body);
+  };
   return (
     <div className="export-buttons" role="group" aria-label={hu.cards.export}>
       <button type="button" className="btn" disabled={disabled} onClick={() => run('xlsx')}>
@@ -160,6 +189,12 @@ function ExportMenu({ ids, name, disabled }: { ids: number[]; name: string; disa
       </button>
       <button type="button" className="btn" disabled={disabled} onClick={() => run('csv')}>
         {hu.cards.exportCsv}
+      </button>
+      <button type="button" className="btn" disabled={disabled} onClick={copyText}>
+        {hu.cards.exportCopyText}
+      </button>
+      <button type="button" className="btn" disabled={disabled} onClick={downloadText}>
+        {hu.cards.exportTxt}
       </button>
     </div>
   );
@@ -285,8 +320,9 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
         </p>
         <div className="toolbar-end">
           <ExportMenu
-            ids={shown.map((c) => c.id)}
+            cards={shown}
             name={exportName(query)}
+            filters={chips.map((c) => c.label)}
             disabled={shown.length === 0}
           />
           <Link className="btn" to="/pokemon/uj">

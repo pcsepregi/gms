@@ -21,3 +21,15 @@ export async function downloadExport(opts: {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Szöveg letöltése fájlként (a böngészőben generálva, szerver nélkül). */
+export function downloadTextFile(fileName: string, body: string): void {
+  const url = URL.createObjectURL(new Blob([body], { type: 'text/plain;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

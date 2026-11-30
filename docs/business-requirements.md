@@ -25,6 +25,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | „Úton” állapot | K-11 | #20 |
 | Új Pokémon felvétele a TCGcollectorból, Pokémon törlése | K-10, K-13 | #21 |
 | Binder nézet, Pokémon-választó külön binderrel | K-12 | #22, #23 |
+| Szűrt lista szöveges exportja (vágólapra másolás, TXT) | K-08 | Ez a PR |
 
 ---
 
@@ -172,6 +173,7 @@ Ugyanaz a Pokémon + set + kártyaszám + finish + nyelv kombináció csak egysz
 ### K-08 Export
 - A teljes gyűjtemény exportálható Excel-be (és/vagy CSV-be).
 - Az aktuálisan szűrt lista (pl. a hiánylista egy nyelvre) is exportálható, hogy például egy kereskedőnek el lehessen küldeni.
+- A szűrt lista szövegként is exportálható: egy gombbal vágólapra másolható, vagy `.txt` fájlként letölthető. A szöveg soronként egy kártya, oszlopigazítás nélkül, hogy levélben és chatben se essen szét.
 
 ### K-09 Napi mentés OneDrive-ra
 - Az app naponta automatikusan menti a teljes adatbázist (és a képeket) a Macen csatolt OneDrive "GMS" mappájába.

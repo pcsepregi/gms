@@ -254,7 +254,7 @@ Minden végpont JSON-t ad és vár. Hibaformátum: `{ "error": { "code": "DUPLIC
 | POST | `/api/pokemon/import` | Felvétel indítása a háttérben (`202`); egyszerre egy, különben `409 BUSY` |
 | GET | `/api/pokemon/import/status` | A futó / utolsó felvétel állapota |
 | POST | `/api/pokemon/delete` | `{ pokemon, confirm: "TÖRÖLHETŐ" }` – előbb mentés, csak sikeres mentés után töröl (K-13) |
-| GET | `/api/export?format=xlsx\|csv&ids=…` | Export; `ids` nélkül a teljes gyűjtemény (10.) |
+| GET | `/api/export?format=xlsx\|csv&ids=…` | Export; `ids` nélkül a teljes gyűjtemény (10.); a szöveges export kliensoldali, nincs végpontja |
 | GET | `/api/backup/status` | Utolsó mentés ideje, állapota, cél mappa |
 | POST | `/api/backup/run` | Azonnali mentés |
 | GET | `/api/import/summary` | Az import összesítője (`app_meta.import_summary`); `404 NOT_IMPORTED`, ha még nem volt import |
@@ -422,6 +422,7 @@ A telepítést és frissítést a projekt végzi a Macen (Remote Control munkame
 - **Szűrt export:** a kliens a látható kártyák azonosítóit küldi (`ids` paraméter, POST-tal ha hosszú), a szerver a megadott rendezéssel írja ki. Ez a "hiánylista egy kereskedőnek" eset.
 - Fájlnév: `GMS-export-ÉÉÉÉ-HH-NN.xlsx`, szűrt esetben `GMS-hianylista-nemet-ÉÉÉÉ-HH-NN.xlsx` jellegű, a szűrőkből képezve.
 - Az XLSX első sora rögzített fejléc, automatikus szűrővel, mint az eredeti Excelben.
+- **Szöveges export (S-69):** a kliens állítja elő a böngészőben, szerver nélkül (`shared/src/text-export.ts`, `formatCardsText`). A bemenet a lista látható kártyái a látható sorrendben, a szűrők felirata ugyanaz, mint a szűrőcímkéké. Fejléc (dátum, darabszámok, szűrők), üres sor, majd soronként egy kártya ` | ` elválasztóval, kitöltés nélkül. „Másolás szövegként”: `navigator.clipboard.writeText`; „TXT”: `Blob` letöltés, fájlnév `GMS-<szűrők>-ÉÉÉÉ-HH-NN.txt` (`textFileName`).
 
 ## 11. Napi mentés OneDrive-ra (K-09)
 
@@ -497,3 +498,4 @@ Nyitott kérdés Pali felé nincs; minden döntés az üzleti igényből levezet
 | #21 | Új Pokémon a TCGcollectorból, Pokémon törlése | K-10, K-13 / S-63, S-65 | 13., [Új Pokémon](new-pokemon.md) |
 | #22 | Binder nézet (`packages/shared/src/binder.ts`, `release-dates.ts`) | K-12 / S-67 | [Binder](binder.md) |
 | #23 | Binder: a Pokémon-választó külön bindert épít | K-12 / S-67 | [Binder](binder.md) |
+| (ez a PR) | Szűrt lista szöveges exportja: vágólapra másolás és TXT | K-08 / S-69 | 10. |
