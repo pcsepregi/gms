@@ -59,6 +59,7 @@ Prioritás: **M** = kötelező az első kiadáshoz, **K** = kívánatos, de az e
 | S-66 | Egységes Pokémon- és setnevek | K-15 | Bővítés (#13) | M |
 | S-67 | Binder nézet | K-12 | Bővítés (#22, #23) | M |
 | S-68 | Böngésző-ikon és fülcím | K-14 | Bővítés (#18) | K |
+| S-69 | Szűrt lista szöveges exportja | K-08 | Bővítés | M |
 
 ---
 
@@ -457,3 +458,15 @@ Mint gyűjtő, szeretném a böngészőfülön és a könyvjelzők között kön
 EF:
 1. A fülön saját rajzú, Ultra Ball stílusú ikon látszik (SVG, 32 px-es PNG és Apple touch ikon).
 2. A fül címe az alkalmazás neve (`config.json` `appTitle`, alapból a gyűjtemény neve).
+
+### S-69 Szűrt lista szöveges exportja
+Mint gyűjtő, szeretném az épp látható, szűrt listát szépen másolható szövegként kimenteni, hogy levélbe vagy chatbe illesztve ne essen szét.
+
+EF:
+1. A lista Export csoportjában „Másolás szövegként” (vágólapra) és „TXT” (fájl letöltése) gomb van.
+2. A szöveg pontosan a látható kártyákat tartalmazza, a látható (szűrt, keresett, rendezett) sorrendben.
+3. Fejléc: dátum, a kártyák száma (ebből hiányzik, úton), és ha van szűrő, a szűrők felsorolása.
+4. Soronként egy kártya: `- Pokémon | Set (kód) | szám | nyomási változat | nyelv | állapot | megjegyzés`; a megjegyzés csak ha van, sortörés nélkül. Állapot: Megvan, Úton vagy Hiányzik.
+5. A formátum nem használ szóközös oszlopigazítást, így proporcionális betűtípusban is olvasható marad.
+6. A vágólapra másolás után értesítés jelenik meg; ha a másolás nem sikerül, hibaüzenet, és a TXT letöltés továbbra is használható.
+7. A TXT fájlneve a szűrőkből készül (pl. `GMS-hianylista-de-2026-11-30.txt`).
