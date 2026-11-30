@@ -33,6 +33,10 @@ A kezdeti setek: Scarlet & Violet (alapsor), Shrouded Fable, Journey Together, D
 
 Az „Új set” oldal alján a felvett setek listája törlés gombbal. Két megerősítés: Igen / Nem, majd a `TÖRÖLHETŐ` szó beírása. A törlés előtt mentés készül a szokásos helyre (OneDrive GMS mappa); ha a mentés nem sikerül, semmi nem törlődik. Sikeres mentés után a set lapjai és képei törlődnek; a GMS-hez nem nyúl.
 
+## Set-logó
+
+A set logóját az app a TCGcollector set-oldalának `og:image` képéből szedi le (átlátszó PNG, eltárolva átlátszó WebP-ként, legfeljebb 480 px szélesen, `msset<set azonosító>-<hash>.webp` néven a képek mappájában). Új set felvételekor a lapképek után automatikusan letöltődik; ha nem sikerül, a set felvétele ettől még sikeres, és a logó utólag pótolható: `POST /api/ms/sets/logos` (a logó nélküli setekre, setenként egy kérés). A logó az Áttekintés szintkártyáin a set neve helyett látszik (sötét témában világos alapon), a név az alternatív szöveg. A set törlésekor a logó is törlődik.
+
 ## Mentés és export
 
 - A napi mentés SQLite másolata az MS-t is tartalmazza (ugyanabban az adatbázisban van); az XLSX mellett `gms-ms-ÉÉÉÉ-HH-NN.xlsx` készül az MS lapjairól.
@@ -50,7 +54,7 @@ Az MS-ben minden set háromféle teljességi szinten követhető. Ez a setre ér
 - **Master szint:** a Base szint, plusz a secret rare-ek (a kártyaszám a set létszámán túl van, pl. 199/198). Promó setnél (pl. SV Promos) nincs külön Base: minden lap a Master szint része.
 - **Grand Master szint:** a Master szint, plusz minden más variáns (stamp, Cosmos Holo stb.), vagyis az MS minden sora.
 
-Minden sor pontosan egy szintet kap, a szintek egymásra épülnek. Az MS Áttekintés „Szintek” blokkja közvetlenül a főkör alatt setenként egy kártyát mutat, benne a Base, a Master és a Grand Master szint gyűrűjével (megvan / összes, %); a gyűrűre kattintva az adott set adott szintjének hiányzó lapjai jelennek meg. A főkör jelmagyarázata a „Megvan” és a „Hiányzik” színt is tartalmazza.
+Minden sor pontosan egy szintet kap, a szintek egymásra épülnek. Az MS Áttekintés „Szintek” blokkja közvetlenül a főkör alatt setenként egy kártyát mutat (a kártya fejlécében a set logója áll, logó nélkül a set neve), benne a Base, a Master és a Grand Master szint gyűrűjével (megvan / összes, %); a gyűrűre kattintva az adott set adott szintjének hiányzó lapjai jelennek meg. A főkör jelmagyarázata a „Megvan” és a „Hiányzik” színt is tartalmazza.
 
 Az MS Kártyák nézetben a „Szint” szűrő: Base, Master (Base-szel együtt), Grand Master (mind), **csak Master-extra** (a Masterben van, de a Baseben nincs) és **csak Grand-extra** (a Grand Masterben van, de a Masterben nincs). A táblázatban „Szint” oszlop, a részleteknél „Szint” sor van.
 

@@ -60,6 +60,7 @@ import {
   planSetImport,
   previewOfSet,
   refreshMsImage,
+  fillMissingSetLogos,
 } from './masterset.js';
 import {
   bookmarkletHref,
@@ -518,6 +519,14 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   });
 
   app.get('/api/ms/sets/import/status', async () => setJob.current);
+
+  // A logó nélküli setek logójának pótlása (a set-oldal og:image képe, egy kérés / set).
+  app.post('/api/ms/sets/logos', async (_req, reply) => {
+    if (setJob.isRunning()) {
+      return sendError(reply, 409, 'BUSY', 'Egy set felvétele még folyamatban van.');
+    }
+    return fillMissingSetLogos(db, config.imagesDir, msHttp, (m, x) => app.log.warn(x, m));
+  });
 
   app.post<{ Body: { id?: unknown; confirm?: unknown } | null }>(
     '/api/ms/sets/delete',

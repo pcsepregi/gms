@@ -47,6 +47,7 @@ const MS_STATS: Stats = {
     {
       key: 'Prismatic Evolutions',
       label: 'Prismatic Evolutions',
+      logoUrl: null,
       base: { owned: 1, all: 3 },
       master: { owned: 1, all: 3 },
       grand: { owned: 1, all: 3 },
@@ -171,9 +172,18 @@ describe('MS szintek (T-MS-TIER-03)', () => {
             {
               key: 'Prismatic Evolutions',
               label: 'Prismatic Evolutions',
+              logoUrl: '/api/images/msset11641-aaaaaaaa.webp',
               base: { owned: 1, all: 1 },
               master: { owned: 1, all: 2 },
               grand: { owned: 1, all: 3 },
+            },
+            {
+              key: 'Shrouded Fable',
+              label: 'Shrouded Fable',
+              logoUrl: null,
+              base: { owned: 0, all: 1 },
+              master: { owned: 0, all: 1 },
+              grand: { owned: 0, all: 1 },
             },
           ],
         },
@@ -183,8 +193,18 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     renderWithProviders(<App />, '/ms');
     const section = (await screen.findByRole('heading', { name: 'Szintek' })).closest('section')!;
     const sets = within(section).getAllByTestId('tier-set');
-    expect(sets).toHaveLength(1);
-    expect(sets[0]).toHaveTextContent('Prismatic Evolutions');
+    expect(sets).toHaveLength(2);
+    // A logóval rendelkező setnél a név helyett a logó áll (a név az alt szöveg).
+    expect(within(sets[0]!).getByRole('img', { name: 'Prismatic Evolutions' })).toHaveAttribute(
+      'src',
+      '/api/images/msset11641-aaaaaaaa.webp',
+    );
+    expect(within(sets[0]!).queryByText('Prismatic Evolutions')).toBeNull();
+    // Logó nélkül a név látszik.
+    expect(within(sets[1]!).getByText('Shrouded Fable')).toBeInTheDocument();
+    expect(within(sets[1]!).queryByRole('img')).toBeNull();
+    // A magyarázó szöveg nincs az Áttekintésen.
+    expect(within(section).queryByText(/Setenként a Base szint/u)).toBeNull();
     expect(within(sets[0]!).getByTestId('tier-base')).toHaveTextContent('1 / 1');
     expect(within(sets[0]!).getByTestId('tier-base')).toHaveTextContent('100%');
     expect(within(sets[0]!).getByTestId('tier-master')).toHaveTextContent('1 / 2');

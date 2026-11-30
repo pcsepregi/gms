@@ -2186,6 +2186,33 @@ h3 {
   font-weight: 600;
 }
 
+/* A set logója: átlátszó PNG, sötét témában világos alapon, hogy olvasható maradjon. */
+.tier-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  padding: calc(var(--space) * 1.5);
+  border-radius: var(--radius);
+  background: var(--logo-bg, transparent);
+}
+
+.tier-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+:root[data-theme='dark'] {
+  --logo-bg: rgba(255, 255, 255, 0.92);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --logo-bg: rgba(255, 255, 255, 0.92);
+  }
+}
+
 .tier-donuts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

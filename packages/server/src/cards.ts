@@ -225,5 +225,17 @@ export function getStats(db: Db, col: Collection = GMS): Stats {
         .all() as { id: number; owned_changed_at: string }[]
     ).map((r) => [r.id, r.owned_changed_at]),
   );
-  return computeStats(listCards(db, col), changed);
+  const stats = computeStats(listCards(db, col), changed);
+  if (col.id === 'ms') {
+    const logos = new Map(
+      (
+        db.prepare('SELECT name, logo_file FROM ms_set WHERE logo_file IS NOT NULL').all() as {
+          name: string;
+          logo_file: string;
+        }[]
+      ).map((r) => [r.name, `/api/images/${encodeURIComponent(r.logo_file)}`]),
+    );
+    for (const s of stats.bySetTier) s.logoUrl = logos.get(s.label) ?? null;
+  }
+  return stats;
 }

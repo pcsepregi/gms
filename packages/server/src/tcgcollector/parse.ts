@@ -186,6 +186,16 @@ export function parseCardPage(html: string): TcCardPage {
   };
 }
 
+/**
+ * A set oldalának logója: az `og:image` meta. Csak a TCGcollector képtárából fogadja el;
+ * ha nincs, vagy más host, `null`.
+ */
+export function parseSetLogo(html: string): string | null {
+  const tag = /<meta\b[^>]*\bproperty=["']og:image["'][^>]*>/iu.exec(html)?.[0];
+  const content = tag ? /\bcontent=["']([^"']*)["']/iu.exec(tag)?.[1] : undefined;
+  return isTcImage(content?.replaceAll('&amp;', '&'));
+}
+
 /** A „GMS” könyvjelző kódja (a böngészőben fut, a TCGcollector Pokémon-oldalán). */
 export const BOOKMARKLET_SOURCE = `(()=>{const s=window.tcgcollector&&window.tcgcollector.appState;const m=location.pathname.match(/\\/pokedex\\/(\\d+)/);if(!s||!s.cardIds||!m){alert('GMS: ezt a TCGcollector egyik Pokémon-oldalán használd (Pokédex, pl. tcgcollector.com/pokedex/25).');return}const R={};for(const r of s.tcgRegionDtos||[])R[r.id]=r.shortName;const T=s.idToCardVariantTypeDtoMap||{};const V=s.cardIdToCardVariantTypeIdsMap||{};const G=s.cardIdToTcgRegionIdMap||{};const cards=s.cardIds.map(id=>{const el=document.querySelector('[data-card-id="'+id+'"]');const a=el&&el.querySelector('a[title]');const img=el&&el.querySelector('img.card-image-grid-item-image');return{id:id,title:a?a.title:'',region:R[G[id]]||'',variants:(V[id]||[]).map(v=>T[v]&&T[v].name).filter(Boolean),image:img?img.src:null}});const txt=JSON.stringify({gms:'${PAYLOAD_KIND}',v:1,dex:Number(m[1]),allRegions:s.tcgRegionId===null,cards:cards});const ok=()=>alert('GMS: '+cards.length+' lap kimásolva. Menj vissza az appba, és illeszd be (Cmd+V).');navigator.clipboard.writeText(txt).then(ok,()=>prompt('GMS: másold ki ezt a szöveget (Cmd+C), és illeszd be az appba:',txt))})()`;
 

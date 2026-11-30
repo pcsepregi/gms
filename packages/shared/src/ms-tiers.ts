@@ -75,6 +75,8 @@ export interface TierTotals {
 export interface SetTierStat extends TierTotals {
   key: string;
   label: string;
+  /** A set logója (az MS statisztikánál a szerver tölti ki), különben `null`. */
+  logoUrl: string | null;
 }
 
 export function tierTotals(

@@ -42,7 +42,6 @@ export const hu = {
     finishes: 'Nyomási változatok',
     tiers: {
       heading: 'Szintek',
-      hint: 'Setenként a Base szint, a Master szint és a Grand Master szint haladása. Ezek az MS-ben a setekre értelmezett szintek, nem a GMS Grand Master funkciója.',
       base: 'Base szint',
       master: 'Master szint',
       grand: 'Grand Master szint',
