@@ -53,6 +53,17 @@ test('MS kártyák: a GMS-től külön lista, szűrés és megvan jelölés', as
   await expect(page.getByTestId('hero-owned')).toHaveText('2');
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
+
+  // A közös tesztadatbázis miatt visszaállítjuk az eredeti állapotot (a webkit futás is ezt várja).
+  const cards = (await (await page.request.get('/api/ms/cards')).json()) as {
+    id: number;
+    pokemon: string;
+  }[];
+  const umbreon = cards.find((c) => c.pokemon === 'Umbreon ex')!;
+  const reset = await page.request.put(`/api/ms/cards/${umbreon.id}/owned`, {
+    data: { owned: false },
+  });
+  expect(reset.ok()).toBe(true);
 });
 
 test('MS setek: könyvjelző, beillesztés, előnézet (a felvételt nem indítja el), felvett setek', async ({
