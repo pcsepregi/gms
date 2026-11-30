@@ -308,6 +308,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-MS-TIER-01 | U | S-77/EF1 | Szint számítás | Base / Master / Grand szabály, promó, nyomási változat Grand jelölése, kumulatív haladás, szűrők és URL | `shared/test/ms-tiers.test.ts` |
 | T-MS-TIER-02 | A | S-77/EF2,5 | Szintek az API-ban | Áttekintés szintenként; a nyomási változat Grand jelölése átrendez; új változat alapértelmezése (trigger); 404 ismeretlen változatra; a 005 migráció a meglévőkre is alapértelmezést állít | `server/test/masterset.test.ts`, `server/test/migrate.test.ts` |
 | T-MS-TIER-03 | C | S-77/EF2-6 | Szintek a felületen | „Szintek” blokk setenként három gyűrűvel, hiányzó lapokra mutató link; a főkör jelmagyarázatában „Megvan”; szint szűrő chippel és táblázat oszloppal; GMS-ben nincs szint szűrő; Beállításokban átállítható | `web/test/ms.test.tsx`, `web/test/editing.test.tsx` |
+| T-MS-LOGO-01 | U, A | S-77/EF2, EF7 | Set-logó | `og:image` elfogadása csak a TCGcollector képtárából; felvételkor letöltés és eltárolás (átlátszó, max. 480 px), kiszolgálás, statisztika és setlista URL, törléskor törlés; logó hiányában a felvétel sikeres, a pótlás (`/api/ms/sets/logos`) letölti | `server/test/masterset.test.ts` |
 | ET-16 | Mac | S-74 | Az első valódi set felvétele a Macen | A hat kezdő set felvehető a „GMS set” könyvjelzővel; a képek letöltődnek | kézi |
 
 ## 5. Telepítési és éles ellenőrzőlista (ET)
@@ -407,4 +408,4 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-74 | T-MS-01, T-MS-02, T-MS-03, T-MS-05, T-MS-UI-03, T-MS-E2E-01, ET-16 |
 | S-75 | T-MS-08, T-MS-UI-03 |
 | S-76 | T-MS-09 |
-| S-77 | T-MS-TIER-01, T-MS-TIER-02, T-MS-TIER-03 |
+| S-77 | T-MS-TIER-01, T-MS-TIER-02, T-MS-TIER-03, T-MS-LOGO-01 |

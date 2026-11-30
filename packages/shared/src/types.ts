@@ -181,4 +181,6 @@ export interface SetSummary {
   code: string | null;
   cards: number;
   owned: number;
+  /** Az eltárolt set-logó (`/api/images/…`), ha letöltődött. */
+  logoUrl: string | null;
 }

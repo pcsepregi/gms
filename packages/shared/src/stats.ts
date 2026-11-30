@@ -140,7 +140,7 @@ export function computeStats(
     else setCards.set(c.setName, [c]);
   }
   const bySetTier: SetTierStat[] = [...setCards]
-    .map(([name, list]) => ({ key: name, label: name, ...tierTotals(list) }))
+    .map(([name, list]) => ({ key: name, label: name, logoUrl: null, ...tierTotals(list) }))
     .sort((a, b) => collator.compare(a.label, b.label));
 
   return {

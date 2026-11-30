@@ -48,6 +48,30 @@ export async function storeImage(
   }
 }
 
+/**
+ * Set-logó (MS): átlátszóságot megtartó WebP, legfeljebb 480 px széles; bélyegkép nincs.
+ * Fájlnév: `msset<set azonosító>-<hash>.webp`. Érvénytelen kép esetén `null`.
+ */
+export async function storeSetLogo(
+  imagesDir: string,
+  tcSetId: number,
+  bytes: Buffer,
+): Promise<string | null> {
+  try {
+    const main = await sharp(bytes)
+      .resize({ width: 480, height: 240, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 90, alphaQuality: 100 })
+      .toBuffer();
+    const hash = crypto.createHash('sha1').update(main).digest('hex').slice(0, 8);
+    const file = `msset${tcSetId}-${hash}.webp`;
+    fs.mkdirSync(imagesDir, { recursive: true });
+    writeAtomic(path.join(imagesDir, file), main);
+    return file;
+  } catch {
+    return null;
+  }
+}
+
 export const thumbName = (file: string) => file.replace(/\.webp$/u, '-thumb.webp');
 
 function writeAtomic(target: string, data: Buffer): void {
@@ -63,4 +87,4 @@ export function removeImageFiles(imagesDir: string, file: string | null): void {
 }
 
 /** A kiszolgálható fájlnevek alakja (útvonal-bejárás ellen, T-IMG-08). */
-export const IMAGE_FILE_RE = /^(?:ms)?\d+-[0-9a-f]{8}(?:-thumb)?\.webp$/u;
+export const IMAGE_FILE_RE = /^(?:msset|ms)?\d+-[0-9a-f]{8}(?:-thumb)?\.webp$/u;

@@ -21,17 +21,18 @@ describe('migrációk (T-MIG-01, T-MIG-02)', () => {
     const r = migrate(db, MIGRATIONS_DIR);
     expect(r).toMatchObject({
       from: 0,
-      to: 5,
+      to: 6,
       applied: [
         '001_init.sql',
         '002_on_the_way.sql',
         '003_tcgcollector.sql',
         '004_masterset.sql',
         '005_ms_tiers.sql',
+        '006_ms_set_logo.sql',
       ],
       backupFile: null,
     });
-    expect(schemaVersion(db)).toBe(5);
+    expect(schemaVersion(db)).toBe(6);
     const tables = (
       db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all() as {
         name: string;
@@ -136,7 +137,9 @@ describe('migrációk (T-MIG-01, T-MIG-02)', () => {
 
   it('az 5. migráció a meglévő nyomási változatokra az MS szint alapértelmezést állítja', () => {
     const files: Record<string, string> = {};
-    for (const n of fs.readdirSync(MIGRATIONS_DIR).filter((f) => !f.startsWith('005_'))) {
+    for (const n of fs
+      .readdirSync(MIGRATIONS_DIR)
+      .filter((f) => !f.startsWith('005_') && !f.startsWith('006_'))) {
       files[n] = fs.readFileSync(path.join(MIGRATIONS_DIR, n), 'utf8');
     }
     const db = openDb(path.join(tempDir(), 'gms.sqlite'));

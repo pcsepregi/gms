@@ -8,6 +8,7 @@ import { importExcel } from '../src/import/run.js';
 import type { Http } from '../src/images/http.js';
 import { NetworkError } from '../src/images/http.js';
 import {
+  parseSetLogo,
   parseSetPayload,
   SET_BOOKMARKLET_SOURCE,
   setBookmarkletHref,
@@ -519,5 +520,72 @@ describe('MS: Base / Master / Grand Master szintek (T-MS-TIER-02)', () => {
     const rev = await post(ctx.app, '/api/finishes', { name: 'Energy Reverse Holo' });
     expect(rev.json()).toMatchObject({ msGrand: false });
     expect((await patch(ctx.app, '/api/finishes/99999', { msGrand: true })).statusCode).toBe(404);
+  });
+});
+
+describe('MS: set-logó (T-MS-LOGO-01)', () => {
+  const LOGO_URL = `${IMG}logo.png`;
+  const setPage = (url: string) =>
+    `<html><head><meta property="og:image" content="${url}" /></head></html>`;
+
+  it('a set-oldal og:image képét fogadja el, csak a TCGcollector képtárából', () => {
+    expect(parseSetLogo(setPage(LOGO_URL))).toBe(LOGO_URL);
+    expect(parseSetLogo(setPage('https://evil.example/logo.png'))).toBeNull();
+    expect(parseSetLogo('<html></html>')).toBeNull();
+    expect(parseSetLogo(setPage('http://static.tcgcollector.com/a.png'))).toBeNull();
+  });
+
+  async function logoPng(): Promise<Buffer> {
+    return sharp({
+      create: { width: 600, height: 200, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    })
+      .png()
+      .toBuffer();
+  }
+
+  it('felvételkor letölti és eltárolja; a statisztika és a setlista adja; törléskor törlődik', async () => {
+    const routes = {
+      ...(await fullRoutes()),
+      'https://www.tcgcollector.com/sets/11641': setPage(LOGO_URL),
+      [LOGO_URL]: await logoPng(),
+    };
+    const ctx = await setup(routes, { backupBeforeDelete: async () => ({ file: 'x' }) });
+    expect((await importSet(ctx)).state).toBe('done');
+    const sets = (await get(ctx.app, '/api/ms/sets')) as { logoUrl: string | null }[];
+    expect(sets[0]!.logoUrl).toMatch(/^\/api\/images\/msset11641-[0-9a-f]{8}\.webp$/u);
+    const file = decodeURIComponent(sets[0]!.logoUrl!.split('/').pop()!);
+    expect(fs.existsSync(path.join(ctx.config.imagesDir, file))).toBe(true);
+    const meta = await sharp(path.join(ctx.config.imagesDir, file)).metadata();
+    expect(meta.width).toBe(480); // legfeljebb 480 px széles
+    expect(meta.hasAlpha).toBe(true);
+    const served = await ctx.app.inject({ url: sets[0]!.logoUrl!, headers: LOCAL_HEADERS });
+    expect(served.statusCode).toBe(200);
+    expect(served.headers['content-type']).toBe('image/webp');
+
+    const stats = (await get(ctx.app, '/api/ms/stats')) as Stats;
+    expect(stats.bySetTier[0]!.logoUrl).toBe(sets[0]!.logoUrl);
+
+    const del = await post(ctx.app, '/api/ms/sets/delete', { id: 1, confirm: 'TÖRÖLHETŐ' });
+    expect(del.statusCode).toBe(200);
+    expect(fs.existsSync(path.join(ctx.config.imagesDir, file))).toBe(false);
+  });
+
+  it('logó hiányában a set felvétele sikeres, a pótlás később pótolja', async () => {
+    const routes: Record<string, unknown> = { ...(await fullRoutes()) };
+    const ctx = await setup(routes);
+    expect((await importSet(ctx)).state).toBe('done');
+    expect(((await get(ctx.app, '/api/ms/sets')) as { logoUrl: string | null }[])[0]!.logoUrl).toBe(
+      null,
+    );
+    const none = await post(ctx.app, '/api/ms/sets/logos', {});
+    expect(none.json()).toEqual({ updated: [], missing: ['Prismatic Evolutions'] });
+
+    // A logó később elérhetővé válik: a pótlás letölti, a következő hívás már nem keresi.
+    routes['https://www.tcgcollector.com/sets/11641'] = setPage(LOGO_URL);
+    routes[LOGO_URL] = await logoPng();
+    const filled = await post(ctx.app, '/api/ms/sets/logos', {});
+    expect(filled.json()).toEqual({ updated: ['Prismatic Evolutions'], missing: [] });
+    const again = await post(ctx.app, '/api/ms/sets/logos', {});
+    expect(again.json()).toEqual({ updated: [], missing: [] });
   });
 });

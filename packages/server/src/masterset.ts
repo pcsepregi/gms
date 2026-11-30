@@ -10,10 +10,11 @@ import type { Db } from './db/open.js';
 import { MS } from './collection.js';
 import { EditError, refreshDisplayIds } from './editing.js';
 import { NetworkError, type Http } from './images/http.js';
-import { removeImageFiles, storeImage } from './images/store.js';
+import { removeImageFiles, storeImage, storeSetLogo } from './images/store.js';
 import {
   cardPageUrl,
   parseCardPage,
+  parseSetLogo,
   parseSetPayload,
   setPageUrl,
   TcParseError,
@@ -51,13 +52,17 @@ export function listSets(db: Db): SetSummary[] {
   return (
     db
       .prepare(
-        `SELECT s.id, s.name, s.code,
+        `SELECT s.id, s.name, s.code, s.logo_file,
                 (SELECT COUNT(*) FROM ms_card c WHERE c.set_name = s.name) AS cards,
                 (SELECT COALESCE(SUM(c.owned), 0) FROM ms_card c WHERE c.set_name = s.name) AS owned
          FROM ms_set s ORDER BY s.imported_at, s.id`,
       )
-      .all() as SetSummary[]
-  ).map((r) => ({ ...r, owned: Number(r.owned) }));
+      .all() as (Omit<SetSummary, 'logoUrl'> & { logo_file: string | null })[]
+  ).map(({ logo_file, ...r }) => ({
+    ...r,
+    owned: Number(r.owned),
+    logoUrl: logo_file ? `/api/images/${encodeURIComponent(logo_file)}` : null,
+  }));
 }
 
 export function buildSetPlan(db: Db, set: TcSet): SetPlan {
@@ -375,8 +380,59 @@ export class SetImportJob {
       }
       this.status.done++;
     }
+    // A logó hiánya nem hiba: a set felvétele ettől még sikeres, a logó később pótolható.
+    await refreshSetLogo(db, this.o.imagesDir, this.o.http, plan.tcSetId, this.o.log).catch(
+      () => false,
+    );
     this.status = { ...this.status, state: 'done', phase: null };
   }
+}
+
+/**
+ * A set logójának letöltése a TCGcollector set-oldaláról (`og:image`). Igaz, ha új logó került
+ * a setre. Hálózati vagy képhiba esetén a meglévő logó marad, és hamis a válasz.
+ */
+export async function refreshSetLogo(
+  db: Db,
+  imagesDir: string,
+  http: Http,
+  tcSetId: number,
+  log?: (msg: string, extra?: object) => void,
+): Promise<boolean> {
+  const row = db.prepare('SELECT logo_file FROM ms_set WHERE tc_id = ?').get(tcSetId) as
+    { logo_file: string | null } | undefined;
+  if (!row) return false;
+  try {
+    const html = await http.text(setPageUrl(tcSetId), 8 * 1024 * 1024);
+    const url = html ? parseSetLogo(html) : null;
+    const bytes = url ? await http.bytes(url) : null;
+    const file = bytes ? await storeSetLogo(imagesDir, tcSetId, bytes) : null;
+    if (!file) return false;
+    db.prepare('UPDATE ms_set SET logo_file = ? WHERE tc_id = ?').run(file, tcSetId);
+    if (row.logo_file && row.logo_file !== file) removeImageFiles(imagesDir, row.logo_file);
+    return true;
+  } catch (err) {
+    log?.('set logó hiba', { tcSetId, error: (err as Error).message });
+    return false;
+  }
+}
+
+/** A logó nélküli setek logójának pótlása (egy kérés / set, a http kis tempóban küld). */
+export async function fillMissingSetLogos(
+  db: Db,
+  imagesDir: string,
+  http: Http,
+  log?: (msg: string, extra?: object) => void,
+): Promise<{ updated: string[]; missing: string[] }> {
+  const sets = db
+    .prepare('SELECT tc_id, name FROM ms_set WHERE logo_file IS NULL ORDER BY id')
+    .all() as { tc_id: number; name: string }[];
+  const updated: string[] = [];
+  const missing: string[] = [];
+  for (const s of sets) {
+    ((await refreshSetLogo(db, imagesDir, http, s.tc_id, log)) ? updated : missing).push(s.name);
+  }
+  return { updated, missing };
 }
 
 /**
@@ -468,6 +524,13 @@ export async function deleteSet(
         image_file: string | null;
       }[]
     ).map((r) => r.image_file);
+    files.push(
+      (
+        db.prepare('SELECT logo_file FROM ms_set WHERE id = ?').get(set.id) as {
+          logo_file: string | null;
+        }
+      ).logo_file,
+    );
     const deleted = db.prepare('DELETE FROM ms_card WHERE set_name = ?').run(set.name).changes;
     db.prepare('DELETE FROM ms_set WHERE id = ?').run(set.id);
     refreshDisplayIds(db, MS);

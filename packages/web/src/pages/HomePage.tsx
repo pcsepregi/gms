@@ -147,7 +147,15 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
     <ul className="tier-sets">
       {sets.map((s) => (
         <li key={s.key} className="tier-set" data-testid="tier-set">
-          <h3 className="tier-set-name">{s.label}</h3>
+          <h3 className="tier-set-name">
+            {s.logoUrl ? (
+              <span className="tier-logo">
+                <img src={s.logoUrl} alt={s.label} loading="lazy" />
+              </span>
+            ) : (
+              s.label
+            )}
+          </h3>
           <ul className="tier-donuts">
             {TIER_ROWS.map((k) => {
               const p: TierProgress = s[k];
@@ -289,7 +297,6 @@ export function HomePage() {
             {ms && (
               <section className="dash-card dash-wide" aria-labelledby="dash-tiers">
                 <h2 id="dash-tiers">{t.tiers.heading}</h2>
-                <p className="muted small">{t.tiers.hint}</p>
                 <SetTiers sets={s.bySetTier} />
               </section>
             )}
