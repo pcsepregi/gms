@@ -243,7 +243,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-FAC-01 | C | S-18/EF1-2 | Egymásra ható szűrők | A lehetőségek a többi szűrőhöz igazodnak, a kiválasztott érték megmarad | `web/test/cards.test.tsx` |
 | T-OTW-01 | A | S-25/EF1,4,5 | `PUT /on-the-way`, majd `PUT /owned` | Idempotens; a statisztika és az export látja; a megvan törli; megvan lapra 400 | `server/test/owned.test.ts` |
 | T-OTW-02 | A | S-25/EF4 | Szerkesztésből megvanra állított lap | Elveszti az úton jelölést, egyébként megmarad | `server/test/owned.test.ts` |
-| T-OTW-03 | U | S-25/EF2-3 | Önálló úton szűrő (`onTheWay`, `uton=1`) | Az úton lévők a hiányzók része; az úton szűrő csak őket adja, az állapotszűrővel ÉS kapcsolatban; a régi `allapot=uton` ugyanezt jelenti | `shared/test/card-query.test.ts` |
+| T-OTW-03 | U | S-25/EF2-3 | Háromállású úton szűrő (`onTheWay`: mind / csak / nem, `uton=igen/nem`) | Az úton lévők a hiányzók része; a „csak úton” csak őket, a „nem úton” az összes többit adja, az állapotszűrővel ÉS kapcsolatban; a régi `allapot=uton` és `uton=1` „csak úton” | `shared/test/card-query.test.ts` |
 | T-OTW-04 | C | S-25/EF1-3 | Jelölés rácsról, panelről, táblázatból | A megvan törli, az Úton szűrő és a darabszám követi; megvan lapnál a panelen nincs kapcsoló | `web/test/cards.test.tsx` |
 | T-OTW-05 | E | S-25 | Jelölés a rácson, Úton szűrő, visszavonás | Működik böngészőben | `e2e/cards.spec.ts` |
 | T-OTW-06 | A | S-25/EF5 | Migrációk üres adatbázison | A `002_on_the_way` és `003_tcgcollector` is lefut (a meglévő adatbázis migrációját és a `pre-migration` másolatot a T-MIG-01 fedi) | `server/test/migrate.test.ts` |
@@ -280,7 +280,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-BND-06 | U | S-67 | Dátumtábla keresése | Kód kötőjel és kis-nagybetű nélkül, utána setnév, végül más régió; ismeretlenre `null` | `shared/test/binder.test.ts` |
 | T-BND-07 | E | S-67/EF1,3,7-9 | Binder oldal böngészőben | 3 × 4 oldal, lapozás, oldalszám; a nemzetközi blokk elöl; a Pokémon-választó külön bindert épít; nyelvszűrő a valódi oldalszámmal; axe | `e2e/binder.spec.ts` |
 | T-FAV-01 | E | S-68 | Böngésző-ikon és fülcím | Az ikon linkjei és a fülcím az `appTitle` | `e2e/dashboard.spec.ts` |
-| T-TXT-01 | U | S-69/EF3-5,7 | Szöveg előállítása | Fejléc (dátum, darabszámok, szűrők), soronként egy kártya ` | ` elválasztóval, setkód nélkül nincs zárójel, a megjegyzés egy sorban; a sorrend a bemeneté; biztonságos fájlnév | `shared/test/text-export.test.ts` |
+| T-TXT-01 | U | S-69/EF3-5,7 | Szöveg előállítása | Fejléc (dátum, darabszámok, szűrők), soronként egy kártya ` | ` elválasztóval, setkód nélkül nincs zárójel, a megjegyzés nincs benne; a sorrend a bemeneté; biztonságos fájlnév | `shared/test/text-export.test.ts` |
 | T-TXT-02 | C | S-69/EF1-2,6 | „Másolás szövegként” és „TXT” a felületen | A vágólapra csak a szűrt, látható kártyák kerülnek, a szűrők a fejlécben; értesítés; a TXT a szűrőkből képzett néven töltődik le | `web/test/cards.test.tsx` |
 | T-SRT-04 | U | S-70/EF1-2,4 | Táblázat-oszlopok szerinti rendezés | Megvan, úton, setkód, finish, megjegyzés mindkét irányban; URL-kulcsok oda-vissza | `shared/test/card-query.test.ts` |
 | T-SRT-05 | C | S-70/EF2-3 | Fejlécre kattintás | Növekvő, majd csökkenő, másik oszlop újra növekvő; `aria-sort`; az URL követi | `web/test/cards.test.tsx` |

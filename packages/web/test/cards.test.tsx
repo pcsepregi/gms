@@ -448,15 +448,20 @@ describe('jelölés (S-20)', () => {
     expect(count()).toBe('4 kártya, ebből 2 hiányzik (1 úton)');
 
     // Önálló jelölőnégyzet, az állapotszűrő (Mind / Megvan / Hiányzik) mellett.
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Úton' }));
-    expect(location()).toBe('/kartyak?uton=1');
+    const select = screen.getByRole('combobox', { name: 'Úton' });
+    expect(select).toHaveValue('all');
+    fireEvent.change(select, { target: { value: 'only' } });
+    expect(location()).toBe('/kartyak?uton=igen');
     expect(count()).toBe('1 kártya, ebből 1 hiányzik (1 úton)');
     fireEvent.click(screen.getByRole('button', { name: 'Hiányzik' }));
-    expect(location()).toBe('/kartyak?allapot=hianyzik&uton=1');
+    expect(location()).toBe('/kartyak?allapot=hianyzik&uton=igen');
     fireEvent.click(screen.getByRole('button', { name: 'Megvan' }));
     expect(count()).toBe('0 kártya');
     fireEvent.click(screen.getByRole('button', { name: 'Mind' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Úton' }));
+    fireEvent.change(select, { target: { value: 'not' } });
+    expect(location()).toBe('/kartyak?uton=nem');
+    expect(count()).toBe('3 kártya, ebből 1 hiányzik');
+    fireEvent.change(select, { target: { value: 'all' } });
     expect(location()).toBe('/kartyak');
 
     // Táblázat: az oszlop jelölője követi, megvan lapnál letiltott.

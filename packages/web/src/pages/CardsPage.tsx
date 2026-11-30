@@ -18,6 +18,7 @@ import { useCards } from '../api/queries';
 import { downloadExport, downloadTextFile } from '../lib/download';
 import { CardDetails } from '../components/CardDetails';
 import { CardForm } from '../components/CardForm';
+import { OnTheWaySelect } from '../components/OnTheWaySelect';
 import { Panel } from '../components/Panel';
 import { useToast } from '../components/Toasts';
 import { CardGrid } from '../components/CardGrid';
@@ -152,7 +153,8 @@ function exportName(q: CardQuery): string {
   const parts: string[] = [];
   if (q.owned === 'missing') parts.push('hianylista');
   if (q.owned === 'owned') parts.push('megvan');
-  if (q.onTheWay) parts.push('uton');
+  if (q.onTheWay === 'only') parts.push('uton');
+  if (q.onTheWay === 'not') parts.push('nem-uton');
   if (q.languages.length === 1) parts.push(q.languages[0]!.toLowerCase());
   if (q.pokemon.length === 1) parts.push(q.pokemon[0]!);
   if (q.sets.length === 1) parts.push(q.sets[0]!);
@@ -314,8 +316,14 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
           },
         ]
       : []),
-    ...(query.onTheWay
-      ? [{ key: 'ow', label: t.onTheWayFilter, remove: { onTheWay: false } }]
+    ...(query.onTheWay !== 'all'
+      ? [
+          {
+            key: 'ow',
+            label: `${t.onTheWayFilter.label}: ${t.onTheWayFilter[query.onTheWay]}`,
+            remove: { onTheWay: 'all' as const },
+          },
+        ]
       : []),
     ...query.image.map((v) => ({
       key: `i:${v}`,
@@ -459,14 +467,7 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
               </button>
             ))}
           </div>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={query.onTheWay}
-              onChange={(e) => update({ onTheWay: e.target.checked })}
-            />
-            <span>{t.onTheWayFilter}</span>
-          </label>
+          <OnTheWaySelect value={query.onTheWay} onChange={(onTheWay) => update({ onTheWay })} />
         </div>
 
         {chips.length > 0 && (

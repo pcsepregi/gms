@@ -83,7 +83,12 @@ export const hu = {
       owned: 'Megvan',
       missing: 'Hiányzik',
     },
-    onTheWayFilter: 'Úton',
+    onTheWayFilter: {
+      label: 'Úton',
+      all: 'mind',
+      only: 'csak úton',
+      not: 'nem úton',
+    },
     image: {
       fallback: 'Csak tartalék kép',
       none: 'Nincs kép',

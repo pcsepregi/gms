@@ -321,7 +321,7 @@ A megvalósított működés, a lefedettség és az ismert korlátok: [Kártyak�
 | `/pokemon/uj` | Új Pokémon felvétele a TCGcollectorból, lásd [Új Pokémon](new-pokemon.md) |
 | `/beallitasok` | Mentés állapota, kézi mentés, import összesítő, képállapot, finish-szótár, Pokémon törlése, verzió |
 
-URL-paraméterek a kártyalistán: `q`, `pokemon`, `nyelv`, `set`, `setkod`, `finish`, `allapot` (`megvan` / `hianyzik`), `uton` (`1`: csak az úton lévők; a régi `allapot=uton` ugyanezt jelenti), `kep` (`tartalek` / `nincs`), `rendezes` (`set` / `szam` / `nyelv` / `pokemon` / `modositva` / `megvan` / `uton` / `setkod` / `finish` / `megjegyzes`), `irany`.
+URL-paraméterek a kártyalistán: `q`, `pokemon`, `nyelv`, `set`, `setkod`, `finish`, `allapot` (`megvan` / `hianyzik`), `uton` (`igen`: csak az úton lévők, `nem`: a többi; a régi `uton=1` és `allapot=uton` az `igen`-nel egyezik), `kep` (`tartalek` / `nincs`), `rendezes` (`set` / `szam` / `nyelv` / `pokemon` / `modositva` / `megvan` / `uton` / `setkod` / `finish` / `megjegyzes`), `irany`.
 
 A szűrők URL-ben tárolása miatt a dashboard bármely eleméből egy linkkel lehet a szűrt listára ugrani (K-02), és a böngésző vissza gombja is működik.
 
@@ -357,7 +357,7 @@ A kör- és sávdiagramok saját SVG komponensek (`components/Donut.tsx`; a `con
 - **Hiányzó lapok** a rácsban szürkeárnyalatosak, 50%-os átlátszósággal, és "Hiányzik" címkét kapnak; a megvan lapok teljes színesek. A táblázatban az első oszlop egy jelölőnégyzet.
 - **Jelölés:** a rácsban a kártyán lévő gomb, a táblázatban a jelölőnégyzet, a részletek panelen kapcsoló. Optimista frissítés: azonnal átvált, a szerverhiba esetén visszaáll és hibaüzenetet ad. 5 másodpercig "Visszavonás" lehetőség jelenik meg egy alsó értesítésben.
 - **Keresés:** egy mező a lista tetején, `/` billentyűre fókuszál. Gépelés közben (60 ms késleltetéssel) szűr. A keresés a kártya összes szöveges mezőjére (Pokémon, set, setkód, kártyaszám, finish, nyelv magyarul és angolul, megjegyzés, azonosító) kiterjed. Normalizálás: kis-/nagybetű, ékezetek (`német` = `nemet`), és a kártyaszámnál a vezető nullák (`7` megtalálja a `007/SV-P`-t). Több szó esetén mindegyiknek egyeznie kell (ÉS).
-- **Szűrők:** Pokémon (több választható), nyelv (több), set (kereshető lista, több), setkód (több, a kód mellett a setnév), finish (több), állapot (mind / megvan / hiányzik), „Úton” jelölőnégyzet (ÉS kapcsolat az állapottal), képállapot (csak tartalék / nincs kép, a karbantartáshoz). A szűrők **egymásra hatnak** (fazettás szűrés): egy szűrő lehetőségeit és darabszámait a többi aktív szűrő és a keresés eredményéből számoljuk, a saját értékét kihagyva; a kiválasztott érték 0 találattal is megmarad.
+- **Szűrők:** Pokémon (több választható), nyelv (több), set (kereshető lista, több), setkód (több, a kód mellett a setnév), finish (több), állapot (mind / megvan / hiányzik), „Úton” legördülő (mind / csak úton / nem úton, ÉS kapcsolat az állapottal), képállapot (csak tartalék / nincs kép, a karbantartáshoz). A szűrők **egymásra hatnak** (fazettás szűrés): egy szűrő lehetőségeit és darabszámait a többi aktív szűrő és a keresés eredményéből számoljuk, a saját értékét kihagyva; a kiválasztott érték 0 találattal is megmarad.
 - **Megjelenítés:** a nyelv teljes magyar névvel (`language.name_hu`), a setkód a kártyaszám előtt; a táblázat oszlopai: megvan, úton, kép, Pokémon, set, setkód, szám, finish, nyelv, megjegyzés. Kép nélküli lapnál szürke, stilizált figura (`components/PlaceholderArt.tsx`, Pokémon név nélkül a forrásban).
 - **Táblázat rendezése (S-70):** az oszlopfej gomb; az első kattintás növekvő, ugyanarra az oszlopra újra kattintva irányváltás. Ugyanaz a `rendezes`/`irany` URL-állapot, mint a Rendezés mezőé; `aria-sort` jelzi az aktív oszlopot.
 - **Úton:** hiányzó lapon külön gomb / jelölőnégyzet / kapcsoló, „Úton” címke; a darabszám „… hiányzik (N úton)”. Az aktív szűrők a keresőmező alatt címkékként (chip) látszanak, egyenként és együtt is törölhetők.
@@ -423,7 +423,7 @@ A telepítést és frissítést a projekt végzi a Macen (Remote Control munkame
 - **Szűrt export:** a kliens a látható kártyák azonosítóit küldi (`ids` paraméter, POST-tal ha hosszú), a szerver a megadott rendezéssel írja ki. Ez a "hiánylista egy kereskedőnek" eset.
 - Fájlnév: `GMS-export-ÉÉÉÉ-HH-NN.xlsx`, szűrt esetben `GMS-hianylista-nemet-ÉÉÉÉ-HH-NN.xlsx` jellegű, a szűrőkből képezve.
 - Az XLSX első sora rögzített fejléc, automatikus szűrővel, mint az eredeti Excelben.
-- **Szöveges export (S-69):** a kliens állítja elő a böngészőben, szerver nélkül (`shared/src/text-export.ts`, `formatCardsText`). A bemenet a lista látható kártyái a látható sorrendben, a szűrők felirata ugyanaz, mint a szűrőcímkéké. Fejléc (dátum, darabszámok, szűrők), üres sor, majd soronként egy kártya ` | ` elválasztóval, kitöltés nélkül. „Másolás szövegként”: `navigator.clipboard.writeText`; „TXT”: `Blob` letöltés, fájlnév `GMS-<szűrők>-ÉÉÉÉ-HH-NN.txt` (`textFileName`).
+- **Szöveges export (S-69):** a kliens állítja elő a böngészőben, szerver nélkül (`shared/src/text-export.ts`, `formatCardsText`). A bemenet a lista látható kártyái a látható sorrendben, a szűrők felirata ugyanaz, mint a szűrőcímkéké. Fejléc (dátum, darabszámok, szűrők), üres sor, majd soronként egy kártya ` | ` elválasztóval, kitöltés nélkül, a megjegyzés nélkül. „Másolás szövegként”: `navigator.clipboard.writeText`; „TXT”: `Blob` letöltés, fájlnév `GMS-<szűrők>-ÉÉÉÉ-HH-NN.txt` (`textFileName`).
 
 ## 11. Napi mentés OneDrive-ra (K-09)
 
@@ -500,4 +500,4 @@ Nyitott kérdés Pali felé nincs; minden döntés az üzleti igényből levezet
 | #22 | Binder nézet (`packages/shared/src/binder.ts`, `release-dates.ts`) | K-12 / S-67 | [Binder](binder.md) |
 | #23 | Binder: a Pokémon-választó külön bindert épít | K-12 / S-67 | [Binder](binder.md) |
 | #26 | Szűrt lista szöveges exportja: vágólapra másolás és TXT | K-08 / S-69 | 10. |
-| (ez a PR) | Önálló „Úton” szűrő (`uton=1`); táblázatfej szerinti rendezés | K-04, K-11 / S-25, S-70 | 8.3 |
+| #27, #28 | Önálló „Úton” szűrő (`uton=igen/nem`, legördülő); táblázatfej szerinti rendezés; a szöveges exportban nincs megjegyzés | K-04, K-11 / S-25, S-69, S-70 | 8.3, 10. |

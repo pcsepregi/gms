@@ -118,23 +118,29 @@ describe('szűrés (S-13)', () => {
     const missing = makeCard({ owned: false });
     const way = makeCard({ owned: false, onTheWay: true });
     const all = [owned, missing, way];
-    expect(ids(filterCards(all, q({ onTheWay: true })))).toEqual([way.id]);
+    expect(ids(filterCards(all, q({ onTheWay: 'only' })))).toEqual([way.id]);
+    expect(ids(filterCards(all, q({ onTheWay: 'not' })))).toEqual([owned.id, missing.id]);
+    expect(ids(filterCards(all, q({ onTheWay: 'all' })))).toEqual([owned.id, missing.id, way.id]);
     expect(ids(filterCards(all, q({ owned: 'missing' })))).toEqual([missing.id, way.id]);
-    // Független az állapotszűrőtől (ÉS kapcsolat): Hiányzik + Úton, illetve Megvan + Úton.
-    expect(ids(filterCards(all, q({ owned: 'missing', onTheWay: true })))).toEqual([way.id]);
-    expect(ids(filterCards(all, q({ owned: 'owned', onTheWay: true })))).toEqual([]);
-    expect(queryToParams(q({ onTheWay: true })).get('uton')).toBe('1');
-    expect(queryToParams(q({ onTheWay: true })).has('allapot')).toBe(false);
-    expect(queryFromParams(new URLSearchParams('uton=1&allapot=hianyzik'))).toMatchObject({
-      onTheWay: true,
+    // Független az állapotszűrőtől (ÉS kapcsolat).
+    expect(ids(filterCards(all, q({ owned: 'missing', onTheWay: 'only' })))).toEqual([way.id]);
+    expect(ids(filterCards(all, q({ owned: 'missing', onTheWay: 'not' })))).toEqual([missing.id]);
+    expect(ids(filterCards(all, q({ owned: 'owned', onTheWay: 'only' })))).toEqual([]);
+    expect(queryToParams(q({ onTheWay: 'only' })).get('uton')).toBe('igen');
+    expect(queryToParams(q({ onTheWay: 'not' })).get('uton')).toBe('nem');
+    expect(queryToParams(q({})).has('uton')).toBe(false);
+    expect(queryFromParams(new URLSearchParams('uton=nem&allapot=hianyzik'))).toMatchObject({
+      onTheWay: 'not',
       owned: 'missing',
     });
-    // Régi hivatkozás: allapot=uton ma úton jelölőnégyzet.
-    expect(queryFromParams(new URLSearchParams('allapot=uton'))).toMatchObject({
-      onTheWay: true,
-      owned: 'all',
-    });
-    expect(hasActiveFilters(q({ onTheWay: true }))).toBe(true);
+    // Régi hivatkozások: uton=1 és allapot=uton ma „csak úton”.
+    for (const old of ['uton=1', 'allapot=uton', 'uton=igen']) {
+      expect(queryFromParams(new URLSearchParams(old))).toMatchObject({
+        onTheWay: 'only',
+        owned: 'all',
+      });
+    }
+    expect(hasActiveFilters(q({ onTheWay: 'not' }))).toBe(true);
   });
 
   it('setkód szűrő: több kód VAGY kapcsolatban, a kód nélküli lapok külön értéken', () => {

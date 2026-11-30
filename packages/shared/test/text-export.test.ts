@@ -23,12 +23,13 @@ describe('szöveges export (S-69)', () => {
     );
   });
 
-  it('setkód nélkül nincs zárójel; a megjegyzés egy sorba kerül a végére', () => {
-    const c = makeCard({ setCode: null, owned: true, note: 'Első sor\n  második   sor' });
+  it('setkód nélkül nincs zárójel; a megjegyzés nem kerül a szövegbe', () => {
+    const c = makeCard({ setCode: null, owned: true, note: 'Titkos megjegyzés\nmásodik sor' });
     const line = cardTextLine(c);
     expect(line).not.toContain('(');
     expect(line).not.toContain('\n');
-    expect(line.endsWith('| Megvan | Első sor második sor')).toBe(true);
+    expect(line).not.toContain('megjegyzés');
+    expect(line.endsWith('| Megvan')).toBe(true);
   });
 
   it('fejléc: dátum, darabszámok, szűrők; a kártyák a kapott sorrendben', () => {
