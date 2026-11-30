@@ -471,3 +471,53 @@ describe('MS: set törlése (T-MS-10)', () => {
     expect(ctx.db.prepare('SELECT COUNT(*) n FROM ms_card').get()).toEqual({ n: 5 });
   });
 });
+
+describe('MS: Base / Master / Grand Master szintek (T-MS-TIER-02)', () => {
+  const patch = (app: Ctx['app'], url: string, body: unknown) =>
+    app.inject({ method: 'PATCH', url, headers: LOCAL_HEADERS, payload: body as object });
+
+  it('az áttekintés szintenként számol; a nyomási változat Grand jelölése átrendezi', async () => {
+    const ctx = await setup(await fullRoutes());
+    await importSet(ctx);
+    const first = (await get(ctx.app, '/api/ms/stats')) as Stats;
+    // 001/131 × 3 variáns + 075/131 Normal Holo: mind számozott lap, alap variánsok → Base
+    expect(first.tiers).toEqual({
+      base: { owned: 2, all: 5 },
+      master: { owned: 2, all: 5 },
+      grand: { owned: 2, all: 5 },
+    });
+    expect(first.bySetTier).toHaveLength(1);
+
+    const lookups = (await get(ctx.app, '/api/ms/lookups')) as {
+      finishes: { id: number; name: string; msGrand: boolean }[];
+    };
+    const ball = lookups.finishes.find((f) => f.name === 'Poké Ball Reverse Holo')!;
+    expect(ball.msGrand).toBe(false); // az új változat alapértelmezése (trigger)
+    const res = await patch(ctx.app, `/api/finishes/${ball.id}`, { msGrand: true });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ msGrand: true });
+
+    const second = (await get(ctx.app, '/api/ms/stats')) as Stats;
+    expect(second.tiers).toEqual({
+      base: { owned: 1, all: 4 },
+      master: { owned: 1, all: 4 },
+      grand: { owned: 2, all: 5 },
+    });
+    const cards = (await get(ctx.app, '/api/ms/cards')) as Card[];
+    expect(cards.find((c) => c.finish.name === 'Poké Ball Reverse Holo')!.finish.msGrand).toBe(
+      true,
+    );
+  });
+
+  it('új, ismeretlen nyomási változat alapból Grand Master szintű, a leírás módosítása nem érinti', async () => {
+    const ctx = await setup();
+    const created = await post(ctx.app, '/api/finishes', { name: 'Galaxy Holo' });
+    expect(created.json()).toMatchObject({ msGrand: true });
+    const id = created.json().id as number;
+    const res = await patch(ctx.app, `/api/finishes/${id}`, { description: 'Új.' });
+    expect(res.json()).toMatchObject({ msGrand: true, description: 'Új.' });
+    const rev = await post(ctx.app, '/api/finishes', { name: 'Energy Reverse Holo' });
+    expect(rev.json()).toMatchObject({ msGrand: false });
+    expect((await patch(ctx.app, '/api/finishes/99999', { msGrand: true })).statusCode).toBe(404);
+  });
+});

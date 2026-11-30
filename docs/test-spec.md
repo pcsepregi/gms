@@ -287,7 +287,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-SRT-05 | C | S-70/EF2-3 | Fejlécre kattintás | Növekvő, majd csökkenő, másik oszlop újra növekvő; `aria-sort`; az URL követi | `web/test/cards.test.tsx` |
 | T-TXT-03 | E | S-69/EF1,7 | TXT letöltés böngészőben | Letöltődik, a fájlnév `GMS-hianylista-ÉÉÉÉ-HH-NN.txt` | `e2e/export.spec.ts` |
 
-### 4.12 MS (Masterset) (S-72 … S-76)
+### 4.12 MS (Masterset) (S-72 … S-77)
 
 | ID | Szint | Story | Eset | Elvárt eredmény | Hol |
 |---|---|---|---|---|---|
@@ -305,6 +305,9 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-MS-UI-02 | C | S-73/EF1-3 | MS Kártyák | MS API, „Kártya neve” szűrő, nincs nyelv szűrő, „Új set” gomb, a jelölés az MS végpontra megy | `web/test/ms.test.tsx` |
 | T-MS-UI-03 | C | S-74, S-75 | Setek oldal | Könyvjelző, setlista link, előnézet beillesztés után, felvett setek listája | `web/test/ms.test.tsx` |
 | T-MS-E2E-01 | E | S-72…S-74 | MS böngészőben | Áttekintés, külön lista (a GMS-ben nincs MS lap), jelölés, set előnézet, axe | `e2e/ms.spec.ts` |
+| T-MS-TIER-01 | U | S-77/EF1 | Szint számítás | Base / Master / Grand szabály, promó, nyomási változat Grand jelölése, kumulatív haladás, szűrők és URL | `shared/test/ms-tiers.test.ts` |
+| T-MS-TIER-02 | A | S-77/EF2,5 | Szintek az API-ban | Áttekintés szintenként; a nyomási változat Grand jelölése átrendez; új változat alapértelmezése (trigger); 404 ismeretlen változatra; a 005 migráció a meglévőkre is alapértelmezést állít | `server/test/masterset.test.ts`, `server/test/migrate.test.ts` |
+| T-MS-TIER-03 | C | S-77/EF2-6 | Szintek a felületen | „Szintek” blokk setenként, hiányzó lapokra mutató link; szint szűrő chippel és táblázat oszloppal; GMS-ben nincs szint szűrő; Beállításokban átállítható | `web/test/ms.test.tsx`, `web/test/editing.test.tsx` |
 | ET-16 | Mac | S-74 | Az első valódi set felvétele a Macen | A hat kezdő set felvehető a „GMS set” könyvjelzővel; a képek letöltődnek | kézi |
 
 ## 5. Telepítési és éles ellenőrzőlista (ET)
@@ -404,3 +407,4 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-74 | T-MS-01, T-MS-02, T-MS-03, T-MS-05, T-MS-UI-03, T-MS-E2E-01, ET-16 |
 | S-75 | T-MS-08, T-MS-UI-03 |
 | S-76 | T-MS-09 |
+| S-77 | T-MS-TIER-01, T-MS-TIER-02, T-MS-TIER-03 |

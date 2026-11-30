@@ -21,11 +21,17 @@ describe('migrációk (T-MIG-01, T-MIG-02)', () => {
     const r = migrate(db, MIGRATIONS_DIR);
     expect(r).toMatchObject({
       from: 0,
-      to: 4,
-      applied: ['001_init.sql', '002_on_the_way.sql', '003_tcgcollector.sql', '004_masterset.sql'],
+      to: 5,
+      applied: [
+        '001_init.sql',
+        '002_on_the_way.sql',
+        '003_tcgcollector.sql',
+        '004_masterset.sql',
+        '005_ms_tiers.sql',
+      ],
       backupFile: null,
     });
-    expect(schemaVersion(db)).toBe(4);
+    expect(schemaVersion(db)).toBe(5);
     const tables = (
       db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all() as {
         name: string;
@@ -125,6 +131,31 @@ describe('migrációk (T-MIG-01, T-MIG-02)', () => {
         )
         .run(),
     ).toThrow(/FOREIGN KEY/u);
+    db.close();
+  });
+
+  it('az 5. migráció a meglévő nyomási változatokra az MS szint alapértelmezést állítja', () => {
+    const files: Record<string, string> = {};
+    for (const n of fs.readdirSync(MIGRATIONS_DIR).filter((f) => !f.startsWith('005_'))) {
+      files[n] = fs.readFileSync(path.join(MIGRATIONS_DIR, n), 'utf8');
+    }
+    const db = openDb(path.join(tempDir(), 'gms.sqlite'));
+    migrate(db, migrationsDir(files));
+    const add = db.prepare(
+      'INSERT INTO finish (name, description, sort_order) VALUES (?, NULL, ?)',
+    );
+    ['Normal', 'Reverse Holo', 'Cosmos Holo', 'Stamped – EB Games (Reverse Holo)'].forEach((n, i) =>
+      add.run(n, 100 + i),
+    );
+    migrate(db, MIGRATIONS_DIR);
+    const grand = (n: string) =>
+      (db.prepare('SELECT ms_grand g FROM finish WHERE name = ?').get(n) as { g: number }).g;
+    expect([
+      grand('Normal'),
+      grand('Reverse Holo'),
+      grand('Cosmos Holo'),
+      grand('Stamped – EB Games (Reverse Holo)'),
+    ]).toEqual([0, 0, 1, 1]);
     db.close();
   });
 });

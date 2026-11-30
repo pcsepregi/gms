@@ -20,6 +20,7 @@ import { downloadExport, downloadTextFile } from '../lib/download';
 import { CardDetails } from '../components/CardDetails';
 import { CardForm } from '../components/CardForm';
 import { OnTheWaySelect } from '../components/OnTheWaySelect';
+import { TierSelect } from '../components/TierSelect';
 import { Panel } from '../components/Panel';
 import { useToast } from '../components/Toasts';
 import { CardGrid } from '../components/CardGrid';
@@ -156,6 +157,7 @@ function exportName(q: CardQuery): string {
   if (q.owned === 'owned') parts.push('megvan');
   if (q.onTheWay === 'only') parts.push('uton');
   if (q.onTheWay === 'not') parts.push('nem-uton');
+  if (q.tier !== 'all') parts.push(`szint-${q.tier}`);
   if (q.languages.length === 1) parts.push(q.languages[0]!.toLowerCase());
   if (q.pokemon.length === 1) parts.push(q.pokemon[0]!);
   if (q.sets.length === 1) parts.push(q.sets[0]!);
@@ -328,6 +330,15 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
           },
         ]
       : []),
+    ...(query.tier !== 'all'
+      ? [
+          {
+            key: 'tier',
+            label: `${t.tier.label}: ${t.tier[query.tier]}`,
+            remove: { tier: 'all' as const },
+          },
+        ]
+      : []),
     ...query.image.map((v) => ({
       key: `i:${v}`,
       label: `${t.filters.image}: ${t.image[v]}`,
@@ -473,6 +484,7 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
             ))}
           </div>
           <OnTheWaySelect value={query.onTheWay} onChange={(onTheWay) => update({ onTheWay })} />
+          {collection.ms && <TierSelect value={query.tier} onChange={(tier) => update({ tier })} />}
         </div>
 
         {chips.length > 0 && (

@@ -257,6 +257,7 @@ interface FinishRow {
   name: string;
   description: string | null;
   sort_order: number;
+  ms_grand: number;
 }
 
 const toFinish = (r: FinishRow): Finish => ({
@@ -264,6 +265,7 @@ const toFinish = (r: FinishRow): Finish => ({
   name: r.name,
   description: r.description,
   sortOrder: r.sort_order,
+  msGrand: r.ms_grand === 1,
 });
 
 /** Új nyomási változat (S-64/EF2). Kis-/nagybetűtől független névegyezésnél `409`. */
@@ -292,14 +294,19 @@ export function createFinish(db: Db, input: unknown): Finish {
   })();
 }
 
-/** Nyomási változat leírásának módosítása (S-64/EF1). */
+/** Nyomási változat leírásának és MS szintjének (Grand Master szintű-e) módosítása (S-64/EF1, S-77). */
 export function updateFinish(db: Db, id: number, input: unknown): Finish {
   const parsed = finishPatchSchema.safeParse(input);
   if (!parsed.success) throw validationError(fieldErrors(parsed.error, input));
-  const res = db
-    .prepare('UPDATE finish SET description = ? WHERE id = ?')
-    .run(parsed.data.description, id);
-  if (!res.changes) throw new EditError(404, 'NOT_FOUND', 'A nyomási változat nem található.');
+  const { description, msGrand } = parsed.data;
+  const exists = db.prepare('SELECT 1 FROM finish WHERE id = ?').get(id);
+  if (!exists) throw new EditError(404, 'NOT_FOUND', 'A nyomási változat nem található.');
+  if (description !== undefined) {
+    db.prepare('UPDATE finish SET description = ? WHERE id = ?').run(description, id);
+  }
+  if (msGrand !== undefined) {
+    db.prepare('UPDATE finish SET ms_grand = ? WHERE id = ?').run(msGrand ? 1 : 0, id);
+  }
   return toFinish(db.prepare('SELECT * FROM finish WHERE id = ?').get(id) as FinishRow);
 }
 

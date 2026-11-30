@@ -8,7 +8,7 @@ Az MS a GMS mellett egy **második, teljesen különálló gyűjtemény**: azokn
 - **MS Áttekintés** (`/ms`): megvan / összes, kördiagram, setenkénti haladás, majdnem kész setek, finish szerinti bontás, véletlen kártyák sávja, legutóbb megszerzett lapok. Nincs nyelv- és Pokémon-blokk.
 - **MS Kártyák** (`/ms/kartyak`): rács és táblázat, keresés, szűrők (kártya neve, set, setkód, nyomási változat, kép, megvan, úton), rendezés, részletek, szerkesztés, törlés, saját kép, export (XLSX, CSV, szöveg). Nincs nyelv; a „Pokémon” helyett „Kártya neve” szerepel.
 - **Új set** (`/ms/setek`, az MS Kártyák „Új set” gombjáról): set felvétele a TCGcollectorról, és a felvett setek listája törléssel.
-- A Binder és a Beállítások a GMS-ről szól, az MS-t nem érinti.
+- A Binder a GMS-ről szól, az MS-t nem érinti. A Beállítások nyomási változat listája közös a két gyűjteményben (itt állítható az MS szint, lásd „Szintek”).
 
 ## Set felvétele
 
@@ -21,7 +21,7 @@ Szabályok:
 
 - Minden lap **minden variánsa külön sor**, a megjegyzésben `Forrás: <TCGcollector lap linkje>`.
 - **Gyűjtemény átvétele:** a könyvjelző a bejelentkezett TCGcollector-fiókod gyűjteményéből is kiolvassa, melyik lap melyik variánsa van meg nálad (csak az angol példányok számítanak, a darabszám nem). Ezek „megvan” állapotban kerülnek be, a többi „nincs meg”; az előnézet mutatja az arányt. Ha nem vagy bejelentkezve, minden sor „nincs meg”. Az átvett lapok nem kerülnek a „legutóbb megszerzett” listára.
-- A variánsnevek a GMS meglévő nyomási változataira képződnek (`VARIANT_ALIASES`), ami nem egyezik, az új nyomási változat lesz a TCGcollector nevével. A nyomási változatok listája közös a két gyűjteményben.
+- A variánsnevek a TCGcollector nevével kerülnek be (lásd „Variánsnevek” lent). A nyomási változatok listája közös a két gyűjteményben.
 - A kártya neve a TCGcollector lapcíméből jön (lehet Pokémon, Trainer vagy Energy).
 - Már felvett setet az app nem vesz fel újra. Törlés után újra felvehető.
 - Hálózati hiba esetén semmi nem kerül be.
@@ -41,6 +41,20 @@ Az „Új set” oldal alján a felvett setek listája törlés gombbal. Két me
 ## Műszaki háttér
 
 [Technikai specifikáció 18. fejezet](technical-spec.md), tesztek: [Tesztspecifikáció 4.12](test-spec.md).
+
+## Szintek: Base szint, Master szint, Grand Master szint
+
+Az MS-ben minden set háromféle teljességi szinten követhető. Ez a setre értelmezett MS-fogalom, **nem azonos** a GMS „Grand Master set” funkciójával (az a Pokémon összes lapja).
+
+- **Base szint:** a set számozott lapjai (pl. SVI 1–198) az „alap” variánsaikban: Normal / Non-holo / Normal Holo, Reverse Holo, Poké Ball és Master Ball reverse holo, és az újabb setek többi ball reverse holója.
+- **Master szint:** a Base szint, plusz a secret rare-ek (a kártyaszám a set létszámán túl van, pl. 199/198). Promó setnél (pl. SV Promos) nincs külön Base: minden lap a Master szint része.
+- **Grand Master szint:** a Master szint, plusz minden más variáns (stamp, Cosmos Holo stb.), vagyis az MS minden sora.
+
+Minden sor pontosan egy szintet kap, a szintek egymásra épülnek. Az MS Áttekintés „Szintek” blokkja összesen és setenként mutatja a három szint haladását (megvan / összes, %), a sávra kattintva az adott szint hiányzó lapjai jelennek meg.
+
+Az MS Kártyák nézetben a „Szint” szűrő: Base, Master (Base-szel együtt), Grand Master (mind), **csak Master-extra** (a Masterben van, de a Baseben nincs) és **csak Grand-extra** (a Grand Masterben van, de a Masterben nincs). A táblázatban „Szint” oszlop, a részleteknél „Szint” sor van.
+
+Hogy mely nyomási változatok tartoznak csak a Grand Master szintbe, a **Beállítások → Nyomási változatok** listában az „MS szint” oszlopban állítható („Base / Master” vagy „Csak Grand Master”). Alapértelmezés: az alap fajták (fent) Base / Master, minden más csak Grand Master; az új nyomási változat is ezt kapja. A módosítás azonnal érvényes, nem kell újra importálni.
 
 ## Variánsnevek (nyomási változatok)
 

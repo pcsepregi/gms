@@ -62,6 +62,7 @@ Prioritás: **M** = kötelező az első kiadáshoz, **K** = kívánatos, de az e
 | S-71 | Fejléc: logó, név és verzió | K-16 | Bővítés (#29) | K |
 | S-69 | Szűrt lista szöveges exportja | K-08 | Bővítés (#26) | M |
 | S-70 | Táblázat rendezése az oszlopfejlécre kattintva | K-04 | Bővítés | M |
+| S-77 | MS szintek: Base szint, Master szint, Grand Master szint | K-18 | Bővítés | M |
 
 ---
 
@@ -536,6 +537,17 @@ EF:
 2. Két lépéses megerősítés: Igen / Nem, majd a `TÖRÖLHETŐ` szó beírása.
 3. Törlés előtt mentés készül a szokásos helyre; ha az nem sikerül, semmi nem törlődik, és a hiba oka látszik.
 4. Sikeres mentés után a set minden lapja és képe törlődik; a GMS lapjai érintetlenek maradnak; a set újra felvehető.
+
+### S-77 MS szintek: Base szint, Master szint, Grand Master szint
+Mint gyűjtő, szeretném egy set haladását Base, Master és Grand Master szinten is látni, és a szintek szerint szűrni a lapokat.
+
+EF:
+1. Minden MS sor egy szintet kap (K-18 szabálya): Base (számozott lap alap variánsa), Master-extra (secret rare, promó), Grand-extra (minden más variáns).
+2. Az MS Áttekintésen „Szintek” blokk: összesen és setenként három haladássáv (megvan / összes, %); a sáv a szint hiányzó lapjaira szűrt MS listára visz.
+3. Az MS Kártyák nézetben „Szint” szűrő: mind, Base, Master (Base-szel együtt), Grand Master (mind), csak Master-extra, csak Grand-extra; aktív szűrő chipként látszik, URL-ben `szint=`.
+4. A táblázatban „Szint” oszlop, a részleteknél „Szint” sor.
+5. A Beállítások nyomási változatok listájában változatonként átállítható: „Base / Master” vagy „Csak Grand Master”; a szintek azonnal újraszámolódnak.
+6. A GMS Grand Master set funkciója és a GMS nézetei változatlanok, a szint szűrő csak az MS-ben jelenik meg.
 
 ### S-76 MS a mentésben és az exportban
 Mint gyűjtő, szeretném, hogy az MS adatai is a napi mentésben legyenek.

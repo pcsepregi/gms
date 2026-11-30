@@ -31,6 +31,7 @@ interface CardRow {
   finish_id: number;
   finish_name: string;
   finish_description: string | null;
+  finish_ms_grand: number;
   language_id: number;
   language_name: string;
   language_name_hu: string;
@@ -41,7 +42,7 @@ interface CardRow {
 const cardSelect = (col: Collection) => `
   SELECT c.id, c.display_id, c.owned, c.on_the_way, c.pokemon, c.set_name, c.set_code, c.card_number, c.note,
          c.image_file, c.image_status, c.image_lang_id, il.name_hu AS image_lang_name_hu, c.created_at, c.updated_at,
-         f.id AS finish_id, f.name AS finish_name, f.description AS finish_description,
+         f.id AS finish_id, f.name AS finish_name, f.description AS finish_description, f.ms_grand AS finish_ms_grand,
          l.id AS language_id, l.name AS language_name, l.name_hu AS language_name_hu,
          l.short_code AS language_short_code, l.sort_order AS language_sort_order
   FROM ${col.table} c
@@ -60,7 +61,12 @@ function toCard(r: CardRow): Card {
     setName: r.set_name,
     setCode: r.set_code,
     cardNumber: r.card_number,
-    finish: { id: r.finish_id, name: r.finish_name, description: r.finish_description },
+    finish: {
+      id: r.finish_id,
+      name: r.finish_name,
+      description: r.finish_description,
+      msGrand: r.finish_ms_grand === 1,
+    },
     language: {
       id: r.language_id,
       name: r.language_name,
@@ -117,13 +123,22 @@ export function getLookups(db: Db, col: Collection = GMS): Lookups {
   }));
   const finishes = (
     db
-      .prepare('SELECT id, name, description, sort_order FROM finish ORDER BY sort_order, id')
-      .all() as { id: number; name: string; description: string | null; sort_order: number }[]
+      .prepare(
+        'SELECT id, name, description, sort_order, ms_grand FROM finish ORDER BY sort_order, id',
+      )
+      .all() as {
+      id: number;
+      name: string;
+      description: string | null;
+      sort_order: number;
+      ms_grand: number;
+    }[]
   ).map((f): Finish => ({
     id: f.id,
     name: f.name,
     description: f.description,
     sortOrder: f.sort_order,
+    msGrand: f.ms_grand === 1,
   }));
   const pokemon = (
     db

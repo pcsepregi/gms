@@ -3,6 +3,7 @@
  * a kártyákon számolja, a tesztek egy független számolással vetik össze.
  */
 import type { Card } from './types.js';
+import { tierTotals, type SetTierStat, type TierTotals } from './ms-tiers.js';
 
 export interface StatGroup {
   /** Szűrésre használt érték (nyelvnél a rövid kód, a többinél a név). */
@@ -33,6 +34,9 @@ export interface Stats {
   byFinish: StatGroup[];
   closest: ClosestGroup[];
   recent: Card[];
+  /** MS szintek (Base / Master / Grand Master): összesen és setenként. */
+  tiers: TierTotals;
+  bySetTier: SetTierStat[];
 }
 
 export const CLOSEST_LIMIT = 6;
@@ -129,7 +133,19 @@ export function computeStats(
     })
     .slice(0, RECENT_LIMIT);
 
+  const setCards = new Map<string, Card[]>();
+  for (const c of cards) {
+    const l = setCards.get(c.setName);
+    if (l) l.push(c);
+    else setCards.set(c.setName, [c]);
+  }
+  const bySetTier: SetTierStat[] = [...setCards]
+    .map(([name, list]) => ({ key: name, label: name, ...tierTotals(list) }))
+    .sort((a, b) => collator.compare(a.label, b.label));
+
   return {
+    tiers: tierTotals(cards),
+    bySetTier,
     total: {
       owned: cards.filter((c) => c.owned).length,
       all: cards.length,

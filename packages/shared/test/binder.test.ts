@@ -71,7 +71,7 @@ describe('binderOrder', () => {
   it('nyomási változatonként külön csoport, a finish sorrend szerint', () => {
     const normal = makeCard({ language: 'DE', setCode: 'SVI', cardNumber: '1/1' });
     const reverse = { ...makeCard({ language: 'EN', setCode: 'SVI', cardNumber: '1/1' }) };
-    reverse.finish = { id: 2, name: 'Reverse Holo', description: null };
+    reverse.finish = { id: 2, name: 'Reverse Holo', description: null, msGrand: false };
     const en = makeCard({ language: 'EN', setCode: 'SVI', cardNumber: '1/1' });
     const order = binderOrder([reverse, normal, en], {
       finishOrder: new Map([

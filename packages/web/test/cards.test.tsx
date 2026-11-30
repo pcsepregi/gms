@@ -28,7 +28,7 @@ function card(
     setName: 'Első set',
     setCode: 'ES',
     cardNumber: '1/10',
-    finish: { id: 1, name: finish, description: null },
+    finish: { id: 1, name: finish, description: null, msGrand: false },
     language,
     note: '',
     image: { status: 'pending', url: null, thumbUrl: null, languageId: null, languageNameHu: null },

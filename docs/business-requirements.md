@@ -29,6 +29,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | Szűrt lista szöveges exportja (vágólapra másolás, TXT) | K-08 | #26 |
 | Önálló „Úton” szűrő (legördülő); a táblázat oszlopfejlécre kattintva rendezhető | K-04, K-11 | #27, #28 |
 | MS (Masterset): angol set-masterset-ek külön gyűjteményként, „MS Áttekintés” és „MS Kártyák” menü | K-17 | #31 |
+| MS szintek: Base szint, Master szint, Grand Master szint setenként; szint szűrő, Beállításokban szerkeszthető Grand Master lista | K-18 | ms-szintek PR |
 
 ---
 
@@ -242,6 +243,17 @@ Részletek: [MS (Masterset)](masterset.md).
 - Kezdeti setek: Scarlet & Violet (alapsor), Shrouded Fable, Journey Together, Destined Rivals, Prismatic Evolutions, Scarlet & Violet Promos; további setek később ugyanígy.
 - A napi mentés és az export az MS-t is tartalmazza (külön `gms-ms-…` XLSX fájl a mentésben, az SQLite másolatban pedig a teljes MS).
 - Később: a Binder nézet az MS-hez (most a Binder csak a GMS lapjait mutatja).
+
+### K-18 MS szintek: Base szint, Master szint, Grand Master szint
+Részletek: [MS (Masterset)](masterset.md), „Szintek” fejezet.
+- Az MS-ben minden set háromféle teljességi szinten követhető. A nevük: **Base szint**, **Master szint**, **Grand Master szint**. Ez az MS-en belüli, setekre értelmezett fogalom, **nem azonos** a GMS „Grand Master set” funkciójával (az a Pokémon összes lapja); a kettő külön marad.
+- **Base szint:** a set számozott lapjainak (pl. SVI 1–198) „alap” variánsai: Normal / Non-holo / Normal Holo, Reverse Holo, Poké Ball és Master Ball reverse holo, és az újabb setek többi ball reverse holója.
+- **Master szint:** a Base szint, plusz a secret rare-ek (a kártyaszám a set létszámán túl van, pl. 199/198). A secret rare-eknek nincs másik variánsuk. Promó setnél (nincs létszám, pl. SV Promos) nincs külön Base: minden lap a Master szint része.
+- **Grand Master szint:** a Master szint, plusz az összes többi variáns (stampek, Cosmos Holo stb.), tehát az MS minden sora.
+- Minden lap-variáns sor pontosan egy szintet kap (Base, Master-extra vagy Grand-extra), ez látszik a táblázatban és a részleteknél. A szintek egymásra épülnek.
+- Az MS Áttekintésen külön haladás (megvan / összes, %) van a három szintre, összesen és setenként.
+- Az MS Kártyák nézetben szint szűrő: Base, Master, Grand Master, csak Master-extra (a Masterben van, de a Baseben nincs), csak Grand-extra (a Grand Masterben van, de a Masterben nincs).
+- Hogy mely nyomási változatok csak a Grand Master szintbe tartoznak, a Beállítások nyomási változatok listájában módosítható; az alapértelmezés a fenti szabály, az új nyomási változat is ezt kapja.
 
 ## 7. Nem funkcionális követelmények
 

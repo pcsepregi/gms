@@ -18,7 +18,7 @@ function card(id: number, image: Partial<Card['image']>): Card {
     setName: 'Set',
     setCode: 'S',
     cardNumber: `${id}/10`,
-    finish: { id: 1, name: 'Normal', description: null },
+    finish: { id: 1, name: 'Normal', description: null, msGrand: false },
     language: lang,
     note: '',
     image: {
