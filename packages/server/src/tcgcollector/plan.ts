@@ -75,7 +75,10 @@ export function languagesByCode(db: Db): Map<string, LangRow> {
 }
 
 /** Variánsnév → nyomási változat (meglévő id, vagy `null` és a felveendő név). */
-export function finishResolver(db: Db): (variant: string) => { id: number | null; name: string } {
+export function finishResolver(
+  db: Db,
+  useAliases = true,
+): (variant: string) => { id: number | null; name: string } {
   const finishes = db.prepare('SELECT id, name FROM finish').all() as {
     id: number;
     name: string;
@@ -84,7 +87,7 @@ export function finishResolver(db: Db): (variant: string) => { id: number | null
   return (variant) => {
     const direct = byKey.get(keyText(variant));
     if (direct) return direct;
-    const alias = VARIANT_ALIASES[keyText(variant)];
+    const alias = useAliases ? VARIANT_ALIASES[keyText(variant)] : undefined;
     const aliased = alias ? byKey.get(keyText(alias)) : undefined;
     return aliased ?? { id: null, name: variant };
   };

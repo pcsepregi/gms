@@ -187,7 +187,8 @@ describe('MS: set felvétele (T-MS-02…05)', () => {
       ownedRows: 2,
       skippedCards: 0,
       intl: true,
-      newFinishes: ['Poké Ball Reverse Holo'],
+      // az MS a TCGcollector variántípusait követi (nincs GMS-es átnevezés)
+      newFinishes: ['Poké Ball Reverse Holo', 'Normal Holo'],
     });
     expect((ok.json() as SetImportPreview).estimatedSeconds).toBeGreaterThan(0);
     expect(db.prepare('SELECT COUNT(*) n FROM ms_card').get()).toEqual({ n: 0 });
@@ -232,9 +233,9 @@ describe('MS: set felvétele (T-MS-02…05)', () => {
     ).toEqual(['Exeggcute:Poké Ball Reverse Holo', 'Exeggcute:Reverse Holo']);
     expect(cards.filter((c) => c.owned)).toHaveLength(2);
     expect(cards.map((c) => c.finish.name).sort()).toEqual([
-      'Holo',
       'Normal',
       'Normal',
+      'Normal Holo',
       'Poké Ball Reverse Holo',
       'Reverse Holo',
     ]);
@@ -341,6 +342,7 @@ describe('MS: set felvétele (T-MS-02…05)', () => {
     const preview = await post(ctx.app, '/api/ms/sets/preview', { data: payload(cards) });
     expect((preview.json() as SetImportPreview).newFinishes).toEqual([
       'Prismatic Evolutions Stamp, Jumbo Size',
+      'Normal Holo',
     ]);
     const status = await importSet(ctx, cards);
     expect(status.created).toBe(2);

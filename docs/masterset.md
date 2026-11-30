@@ -41,3 +41,7 @@ Az „Új set” oldal alján a felvett setek listája törlés gombbal. Két me
 ## Műszaki háttér
 
 [Technikai specifikáció 18. fejezet](technical-spec.md), tesztek: [Tesztspecifikáció 4.12](test-spec.md).
+
+## Variánsnevek (nyomási változatok)
+
+Az MS a TCGcollector variántípusait változtatás nélkül használja (pl. „Normal Holo”, „Non-holo”, „Reverse Holo”, „Cosmos Holo”). A GMS-ben használt átnevezések (pl. „Normal Holo” → „Holo”, „Non-holo” → „Normal”) csak a GMS importjára vonatkoznak. Az azonos nevű, már meglévő nyomási változat közös marad, a többi új változatként jön létre.
