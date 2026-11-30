@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { NavLink, Route, Routes } from 'react-router';
 import { useHealth } from './api/queries';
 import { useBackupStatus } from './api/backup';
+import { Logo } from './components/Logo';
 import { ToastProvider } from './components/Toasts';
 import { hu } from './i18n/hu';
 import { BinderPage } from './pages/BinderPage';
@@ -31,7 +32,10 @@ export function App() {
         </div>
       )}
       <header className="app-header">
-        <span className="app-title">{title}</span>
+        <span className="app-title">
+          <Logo />
+          <span>{hu.brand(health.data?.version)}</span>
+        </span>
         <nav>
           <NavLink to="/" end>
             {hu.nav.home}

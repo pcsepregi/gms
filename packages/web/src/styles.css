@@ -140,7 +140,16 @@ select {
 }
 
 .app-title {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space) * 2);
   font-weight: 600;
+}
+
+.app-logo {
+  width: 28px;
+  height: 28px;
+  flex: none;
 }
 
 .app-header nav {

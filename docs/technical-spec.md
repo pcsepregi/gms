@@ -499,5 +499,6 @@ Nyitott kérdés Pali felé nincs; minden döntés az üzleti igényből levezet
 | #21 | Új Pokémon a TCGcollectorból, Pokémon törlése | K-10, K-13 / S-63, S-65 | 13., [Új Pokémon](new-pokemon.md) |
 | #22 | Binder nézet (`packages/shared/src/binder.ts`, `release-dates.ts`) | K-12 / S-67 | [Binder](binder.md) |
 | #23 | Binder: a Pokémon-választó külön bindert épít | K-12 / S-67 | [Binder](binder.md) |
+| #29 | Fejléc: `Logo` komponens (SVG, `currentColor` + `--accent`), „GMS @ Pallr v<verzió>” a `/api/health` verziójából (`hu.brand`), „GMS Áttekintés” / „GMS Kártyák” menü | K-16 / S-71 | 8.5 |
 | #26 | Szűrt lista szöveges exportja: vágólapra másolás és TXT | K-08 / S-69 | 10. |
 | #27, #28 | Önálló „Úton” szűrő (`uton=igen/nem`, legördülő); táblázatfej szerinti rendezés; a szöveges exportban nincs megjegyzés | K-04, K-11 / S-25, S-69, S-70 | 8.3, 10. |

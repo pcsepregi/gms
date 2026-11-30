@@ -2,9 +2,11 @@
 export const hu = {
   /** Tartalék cím, amíg a szerver nem adja meg a config.json szerintit. */
   appTitle: 'GMS',
+  /** A fejléc felirata; a verzió a szerver csomagjából jön. */
+  brand: (version?: string) => (version ? `GMS @ Pallr v${version}` : 'GMS @ Pallr'),
   nav: {
-    home: 'Áttekintés',
-    cards: 'Kártyák',
+    home: 'GMS Áttekintés',
+    cards: 'GMS Kártyák',
     binder: 'Binder',
     settings: 'Beállítások',
   },

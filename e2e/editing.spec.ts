@@ -88,7 +88,7 @@ test('T-CRD-01, T-EXT-01 (S-21, S-63): új kártya új Pokémonnal; a listában,
   )!;
   expect(created.image.status).toBe('pending');
 
-  await page.getByRole('link', { name: 'Áttekintés' }).click();
+  await page.getByRole('link', { name: 'GMS Áttekintés' }).click();
   await expect(page.getByText('22 / 44 kártya megvan')).toBeVisible();
 });
 
@@ -175,7 +175,7 @@ test('T-DEL-02, T-DEL-01 (S-24): Mégse esetén nincs változás, megerősítés
   await expect(page).toHaveURL(/\/kartyak\?q=teszt$/u);
   await expect(page.getByText('Törölve: Teszt Törlés 1/1 (EN)')).toBeVisible();
   await expect(page.getByTestId('card')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Áttekintés' }).click();
+  await page.getByRole('link', { name: 'GMS Áttekintés' }).click();
   await expect(page.getByText('22 / 43 kártya megvan')).toBeVisible();
 });
 
