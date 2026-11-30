@@ -321,7 +321,7 @@ A megvalósított működés, a lefedettség és az ismert korlátok: [Kártyak�
 | `/pokemon/uj` | Új Pokémon felvétele a TCGcollectorból, lásd [Új Pokémon](new-pokemon.md) |
 | `/beallitasok` | Mentés állapota, kézi mentés, import összesítő, képállapot, finish-szótár, Pokémon törlése, verzió |
 
-URL-paraméterek a kártyalistán: `q`, `pokemon`, `nyelv`, `set`, `setkod`, `finish`, `allapot` (`megvan` / `hianyzik` / `uton`), `kep` (`tartalek` / `nincs`), `rendezes`, `irany`.
+URL-paraméterek a kártyalistán: `q`, `pokemon`, `nyelv`, `set`, `setkod`, `finish`, `allapot` (`megvan` / `hianyzik`), `uton` (`1`: csak az úton lévők; a régi `allapot=uton` ugyanezt jelenti), `kep` (`tartalek` / `nincs`), `rendezes` (`set` / `szam` / `nyelv` / `pokemon` / `modositva` / `megvan` / `uton` / `setkod` / `finish` / `megjegyzes`), `irany`.
 
 A szűrők URL-ben tárolása miatt a dashboard bármely eleméből egy linkkel lehet a szűrt listára ugrani (K-02), és a böngésző vissza gombja is működik.
 
@@ -357,8 +357,9 @@ A kör- és sávdiagramok saját SVG komponensek (`components/Donut.tsx`; a `con
 - **Hiányzó lapok** a rácsban szürkeárnyalatosak, 50%-os átlátszósággal, és "Hiányzik" címkét kapnak; a megvan lapok teljes színesek. A táblázatban az első oszlop egy jelölőnégyzet.
 - **Jelölés:** a rácsban a kártyán lévő gomb, a táblázatban a jelölőnégyzet, a részletek panelen kapcsoló. Optimista frissítés: azonnal átvált, a szerverhiba esetén visszaáll és hibaüzenetet ad. 5 másodpercig "Visszavonás" lehetőség jelenik meg egy alsó értesítésben.
 - **Keresés:** egy mező a lista tetején, `/` billentyűre fókuszál. Gépelés közben (60 ms késleltetéssel) szűr. A keresés a kártya összes szöveges mezőjére (Pokémon, set, setkód, kártyaszám, finish, nyelv magyarul és angolul, megjegyzés, azonosító) kiterjed. Normalizálás: kis-/nagybetű, ékezetek (`német` = `nemet`), és a kártyaszámnál a vezető nullák (`7` megtalálja a `007/SV-P`-t). Több szó esetén mindegyiknek egyeznie kell (ÉS).
-- **Szűrők:** Pokémon (több választható), nyelv (több), set (kereshető lista, több), setkód (több, a kód mellett a setnév), finish (több), állapot (mind / megvan / hiányzik / úton), képállapot (csak tartalék / nincs kép, a karbantartáshoz). A szűrők **egymásra hatnak** (fazettás szűrés): egy szűrő lehetőségeit és darabszámait a többi aktív szűrő és a keresés eredményéből számoljuk, a saját értékét kihagyva; a kiválasztott érték 0 találattal is megmarad.
+- **Szűrők:** Pokémon (több választható), nyelv (több), set (kereshető lista, több), setkód (több, a kód mellett a setnév), finish (több), állapot (mind / megvan / hiányzik), „Úton” jelölőnégyzet (ÉS kapcsolat az állapottal), képállapot (csak tartalék / nincs kép, a karbantartáshoz). A szűrők **egymásra hatnak** (fazettás szűrés): egy szűrő lehetőségeit és darabszámait a többi aktív szűrő és a keresés eredményéből számoljuk, a saját értékét kihagyva; a kiválasztott érték 0 találattal is megmarad.
 - **Megjelenítés:** a nyelv teljes magyar névvel (`language.name_hu`), a setkód a kártyaszám előtt; a táblázat oszlopai: megvan, úton, kép, Pokémon, set, setkód, szám, finish, nyelv, megjegyzés. Kép nélküli lapnál szürke, stilizált figura (`components/PlaceholderArt.tsx`, Pokémon név nélkül a forrásban).
+- **Táblázat rendezése (S-70):** az oszlopfej gomb; az első kattintás növekvő, ugyanarra az oszlopra újra kattintva irányváltás. Ugyanaz a `rendezes`/`irany` URL-állapot, mint a Rendezés mezőé; `aria-sort` jelzi az aktív oszlopot.
 - **Úton:** hiányzó lapon külön gomb / jelölőnégyzet / kapcsoló, „Úton” címke; a darabszám „… hiányzik (N úton)”. Az aktív szűrők a keresőmező alatt címkékként (chip) látszanak, egyenként és együtt is törölhetők.
 - **Rendezés:** set, kártyaszám (számszerűen, a `/` előtti rész szerint), nyelv (a 4.3 sorrend szerint), Pokémon, utoljára módosítva.
 - **Teljesítmény:** a teljes lista a kliensen van (≈400 sor), a szűrés és rendezés memóriában fut, egy körben < 5 ms. A rácsban a képek `loading="lazy"`-vel töltődnek; 2000 sor felett virtualizált lista kapcsol be (a jövőbeli bővítéshez).
@@ -498,4 +499,5 @@ Nyitott kérdés Pali felé nincs; minden döntés az üzleti igényből levezet
 | #21 | Új Pokémon a TCGcollectorból, Pokémon törlése | K-10, K-13 / S-63, S-65 | 13., [Új Pokémon](new-pokemon.md) |
 | #22 | Binder nézet (`packages/shared/src/binder.ts`, `release-dates.ts`) | K-12 / S-67 | [Binder](binder.md) |
 | #23 | Binder: a Pokémon-választó külön bindert épít | K-12 / S-67 | [Binder](binder.md) |
-| (ez a PR) | Szűrt lista szöveges exportja: vágólapra másolás és TXT | K-08 / S-69 | 10. |
+| #26 | Szűrt lista szöveges exportja: vágólapra másolás és TXT | K-08 / S-69 | 10. |
+| (ez a PR) | Önálló „Úton” szűrő (`uton=1`); táblázatfej szerinti rendezés | K-04, K-11 / S-25, S-70 | 8.3 |

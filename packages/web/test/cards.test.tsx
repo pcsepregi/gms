@@ -307,6 +307,25 @@ describe('keresés és szűrés (S-12 … S-16)', () => {
   });
 });
 
+describe('táblázat rendezése a fejlécre kattintva (S-70)', () => {
+  it('első kattintás növekvő, a második irányt vált, másik oszlop újra növekvő', async () => {
+    renderCards('/kartyak');
+    await waitFor(() => expect(shownCards()).toHaveLength(4));
+    fireEvent.click(screen.getByRole('button', { name: 'Táblázat' }));
+    const header = (name: string) => screen.getByRole('columnheader', { name });
+    fireEvent.click(screen.getByRole('button', { name: 'Rendezés: Pokémon' }));
+    expect(location()).toBe('/kartyak?rendezes=pokemon');
+    expect(header('Pokémon')).toHaveAttribute('aria-sort', 'ascending');
+    fireEvent.click(screen.getByRole('button', { name: 'Rendezés: Pokémon' }));
+    expect(location()).toBe('/kartyak?rendezes=pokemon&irany=csokkeno');
+    expect(header('Pokémon')).toHaveAttribute('aria-sort', 'descending');
+    expect(within(shownCards()[0]!).getByText('Béta')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Rendezés: Setkód' }));
+    expect(location()).toBe('/kartyak?rendezes=setkod');
+    expect(header('Pokémon')).not.toHaveAttribute('aria-sort');
+  });
+});
+
 describe('szöveges export (S-69)', () => {
   it('a szűrt lista a látható sorrendben a vágólapra kerül, a szűrők a fejlécben', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
@@ -428,10 +447,17 @@ describe('jelölés (S-20)', () => {
     expect(within(tile).getByText('Úton', { selector: '.tile-missing' })).toBeInTheDocument();
     expect(count()).toBe('4 kártya, ebből 2 hiányzik (1 úton)');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Úton' }));
-    expect(location()).toBe('/kartyak?allapot=uton');
+    // Önálló jelölőnégyzet, az állapotszűrő (Mind / Megvan / Hiányzik) mellett.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Úton' }));
+    expect(location()).toBe('/kartyak?uton=1');
     expect(count()).toBe('1 kártya, ebből 1 hiányzik (1 úton)');
+    fireEvent.click(screen.getByRole('button', { name: 'Hiányzik' }));
+    expect(location()).toBe('/kartyak?allapot=hianyzik&uton=1');
+    fireEvent.click(screen.getByRole('button', { name: 'Megvan' }));
+    expect(count()).toBe('0 kártya');
     fireEvent.click(screen.getByRole('button', { name: 'Mind' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Úton' }));
+    expect(location()).toBe('/kartyak');
 
     // Táblázat: az oszlop jelölője követi, megvan lapnál letiltott.
     fireEvent.click(screen.getByRole('button', { name: 'Táblázat' }));

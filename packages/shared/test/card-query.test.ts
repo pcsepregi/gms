@@ -118,11 +118,23 @@ describe('szűrés (S-13)', () => {
     const missing = makeCard({ owned: false });
     const way = makeCard({ owned: false, onTheWay: true });
     const all = [owned, missing, way];
-    expect(ids(filterCards(all, q({ owned: 'onTheWay' })))).toEqual([way.id]);
+    expect(ids(filterCards(all, q({ onTheWay: true })))).toEqual([way.id]);
     expect(ids(filterCards(all, q({ owned: 'missing' })))).toEqual([missing.id, way.id]);
-    expect(queryToParams(q({ owned: 'onTheWay' })).get('allapot')).toBe('uton');
-    expect(queryFromParams(new URLSearchParams('allapot=uton')).owned).toBe('onTheWay');
-    expect(hasActiveFilters(q({ owned: 'onTheWay' }))).toBe(true);
+    // Független az állapotszűrőtől (ÉS kapcsolat): Hiányzik + Úton, illetve Megvan + Úton.
+    expect(ids(filterCards(all, q({ owned: 'missing', onTheWay: true })))).toEqual([way.id]);
+    expect(ids(filterCards(all, q({ owned: 'owned', onTheWay: true })))).toEqual([]);
+    expect(queryToParams(q({ onTheWay: true })).get('uton')).toBe('1');
+    expect(queryToParams(q({ onTheWay: true })).has('allapot')).toBe(false);
+    expect(queryFromParams(new URLSearchParams('uton=1&allapot=hianyzik'))).toMatchObject({
+      onTheWay: true,
+      owned: 'missing',
+    });
+    // Régi hivatkozás: allapot=uton ma úton jelölőnégyzet.
+    expect(queryFromParams(new URLSearchParams('allapot=uton'))).toMatchObject({
+      onTheWay: true,
+      owned: 'all',
+    });
+    expect(hasActiveFilters(q({ onTheWay: true }))).toBe(true);
   });
 
   it('setkód szűrő: több kód VAGY kapcsolatban, a kód nélküli lapok külön értéken', () => {
@@ -177,6 +189,27 @@ describe('rendezés (S-15)', () => {
     ]);
   });
 
+  it('S-70: a táblázat oszlopai szerinti rendezés mindkét irányban, URL-kulcsokkal', () => {
+    const a = makeCard({ owned: true, setCode: 'ZZ', finish: 'Normal', note: 'b' });
+    const b = makeCard({ owned: false, onTheWay: true, setCode: null, finish: 'Holo', note: '' });
+    const c = makeCard({ owned: false, setCode: 'AA', finish: 'Reverse Holo', note: 'a' });
+    const all = [a, b, c];
+    const order = (key: SortKey, dir: 'asc' | 'desc') => ids(sortCards(all, key, dir));
+    expect(order('owned', 'asc')).toEqual([b.id, c.id, a.id]);
+    expect(order('owned', 'desc')).toEqual([a.id, b.id, c.id]);
+    expect(order('onTheWay', 'desc')[0]).toBe(b.id);
+    expect(order('setCode', 'asc')).toEqual([b.id, c.id, a.id]);
+    expect(order('setCode', 'desc')).toEqual([a.id, c.id, b.id]);
+    expect(order('finish', 'asc')).toEqual([b.id, a.id, c.id]);
+    expect(order('note', 'asc')).toEqual([b.id, c.id, a.id]);
+    for (const key of ['owned', 'onTheWay', 'setCode', 'finish', 'note'] as const) {
+      expect(queryFromParams(queryToParams(q({ sort: key, dir: 'desc' })))).toMatchObject({
+        sort: key,
+        dir: 'desc',
+      });
+    }
+  });
+
   it('T-SRT-03 (S-15/EF1): minden mező mindkét irányban, stabil sorrend', () => {
     const cards = [
       makeCard({
@@ -202,7 +235,7 @@ describe('rendezés (S-15)', () => {
       }),
     ];
     const [beta, alpha, agas] = cards.map((c) => c.id);
-    const expected: Record<SortKey, number[]> = {
+    const expected: Partial<Record<SortKey, number[]>> = {
       set: [agas!, alpha!, beta!],
       number: [alpha!, beta!, agas!],
       language: [agas!, beta!, alpha!],

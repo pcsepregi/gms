@@ -231,7 +231,7 @@ Jelölés: azonosító · szint · leírás · elvárt eredmény. A story oszlop
 | T-PRF-04 | E | Első betöltés a dashboardig (helyi szerver) | < 1 s |
 | T-PRF-05 | E | Jelölés kattintástól a látható változásig | < 100 ms |
 
-### 4.11 Bővítések az első kiadás után (S-17, S-18, S-25, S-34, S-44, S-45, S-63 … S-69)
+### 4.11 Bővítések az első kiadás után (S-17, S-18, S-25, S-34, S-44, S-45, S-63 … S-70)
 
 A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ellentétben nem mindegyik nevében szerepel a T- azonosító; a „Hol” oszlop alapján kereshetők).
 
@@ -243,7 +243,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-FAC-01 | C | S-18/EF1-2 | Egymásra ható szűrők | A lehetőségek a többi szűrőhöz igazodnak, a kiválasztott érték megmarad | `web/test/cards.test.tsx` |
 | T-OTW-01 | A | S-25/EF1,4,5 | `PUT /on-the-way`, majd `PUT /owned` | Idempotens; a statisztika és az export látja; a megvan törli; megvan lapra 400 | `server/test/owned.test.ts` |
 | T-OTW-02 | A | S-25/EF4 | Szerkesztésből megvanra állított lap | Elveszti az úton jelölést, egyébként megmarad | `server/test/owned.test.ts` |
-| T-OTW-03 | U | S-25/EF2-3 | Állapotszűrő `onTheWay` | Az úton lévők a hiányzók része; az „úton” szűrő csak őket adja | `shared/test/card-query.test.ts` |
+| T-OTW-03 | U | S-25/EF2-3 | Önálló úton szűrő (`onTheWay`, `uton=1`) | Az úton lévők a hiányzók része; az úton szűrő csak őket adja, az állapotszűrővel ÉS kapcsolatban; a régi `allapot=uton` ugyanezt jelenti | `shared/test/card-query.test.ts` |
 | T-OTW-04 | C | S-25/EF1-3 | Jelölés rácsról, panelről, táblázatból | A megvan törli, az Úton szűrő és a darabszám követi; megvan lapnál a panelen nincs kapcsoló | `web/test/cards.test.tsx` |
 | T-OTW-05 | E | S-25 | Jelölés a rácson, Úton szűrő, visszavonás | Működik böngészőben | `e2e/cards.spec.ts` |
 | T-OTW-06 | A | S-25/EF5 | Migrációk üres adatbázison | A `002_on_the_way` és `003_tcgcollector` is lefut (a meglévő adatbázis migrációját és a `pre-migration` másolatot a T-MIG-01 fedi) | `server/test/migrate.test.ts` |
@@ -282,6 +282,8 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-FAV-01 | E | S-68 | Böngésző-ikon és fülcím | Az ikon linkjei és a fülcím az `appTitle` | `e2e/dashboard.spec.ts` |
 | T-TXT-01 | U | S-69/EF3-5,7 | Szöveg előállítása | Fejléc (dátum, darabszámok, szűrők), soronként egy kártya ` | ` elválasztóval, setkód nélkül nincs zárójel, a megjegyzés egy sorban; a sorrend a bemeneté; biztonságos fájlnév | `shared/test/text-export.test.ts` |
 | T-TXT-02 | C | S-69/EF1-2,6 | „Másolás szövegként” és „TXT” a felületen | A vágólapra csak a szűrt, látható kártyák kerülnek, a szűrők a fejlécben; értesítés; a TXT a szűrőkből képzett néven töltődik le | `web/test/cards.test.tsx` |
+| T-SRT-04 | U | S-70/EF1-2,4 | Táblázat-oszlopok szerinti rendezés | Megvan, úton, setkód, finish, megjegyzés mindkét irányban; URL-kulcsok oda-vissza | `shared/test/card-query.test.ts` |
+| T-SRT-05 | C | S-70/EF2-3 | Fejlécre kattintás | Növekvő, majd csökkenő, másik oszlop újra növekvő; `aria-sort`; az URL követi | `web/test/cards.test.tsx` |
 | T-TXT-03 | E | S-69/EF1,7 | TXT letöltés böngészőben | Letöltődik, a fájlnév `GMS-hianylista-ÉÉÉÉ-HH-NN.txt` | `e2e/export.spec.ts` |
 
 ## 5. Telepítési és éles ellenőrzőlista (ET)
@@ -374,3 +376,4 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-67 | T-BND-01…07, ET-15 |
 | S-68 | T-FAV-01 |
 | S-69 | T-TXT-01…03 |
+| S-70 | T-SRT-04, T-SRT-05 |

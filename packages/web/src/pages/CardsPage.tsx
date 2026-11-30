@@ -31,8 +31,19 @@ import { useViewMode } from '../hooks/useViewMode';
 import { hu } from '../i18n/hu';
 
 const t = hu.cards;
-const SORT_KEYS: SortKey[] = ['set', 'number', 'language', 'pokemon', 'updated'];
-const OWNED: OwnedFilter[] = ['all', 'owned', 'missing', 'onTheWay'];
+const SORT_KEYS: SortKey[] = [
+  'set',
+  'number',
+  'language',
+  'pokemon',
+  'updated',
+  'owned',
+  'onTheWay',
+  'setCode',
+  'finish',
+  'note',
+];
+const OWNED: OwnedFilter[] = ['all', 'owned', 'missing'];
 const IMAGE: ImageFilter[] = ['fallback', 'none'];
 
 function countBy<T>(items: readonly Card[], key: (c: Card) => T) {
@@ -141,7 +152,7 @@ function exportName(q: CardQuery): string {
   const parts: string[] = [];
   if (q.owned === 'missing') parts.push('hianylista');
   if (q.owned === 'owned') parts.push('megvan');
-  if (q.owned === 'onTheWay') parts.push('uton');
+  if (q.onTheWay) parts.push('uton');
   if (q.languages.length === 1) parts.push(q.languages[0]!.toLowerCase());
   if (q.pokemon.length === 1) parts.push(q.pokemon[0]!);
   if (q.sets.length === 1) parts.push(q.sets[0]!);
@@ -303,6 +314,9 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
           },
         ]
       : []),
+    ...(query.onTheWay
+      ? [{ key: 'ow', label: t.onTheWayFilter, remove: { onTheWay: false } }]
+      : []),
     ...query.image.map((v) => ({
       key: `i:${v}`,
       label: `${t.filters.image}: ${t.image[v]}`,
@@ -445,6 +459,14 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
               </button>
             ))}
           </div>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={query.onTheWay}
+              onChange={(e) => update({ onTheWay: e.target.checked })}
+            />
+            <span>{t.onTheWayFilter}</span>
+          </label>
         </div>
 
         {chips.length > 0 && (
@@ -494,6 +516,16 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
         ) : (
           <CardTable
             cards={shown}
+            sort={query.sort}
+            dir={query.dir}
+            onSort={(key) =>
+              update(
+                key === query.sort
+                  ? { dir: query.dir === 'asc' ? 'desc' : 'asc' }
+                  : { sort: key, dir: 'asc' },
+                { replace: true },
+              )
+            }
             linkSearch={linkSearch}
             onToggle={toggle}
             onToggleOnTheWay={toggleOnTheWay}
