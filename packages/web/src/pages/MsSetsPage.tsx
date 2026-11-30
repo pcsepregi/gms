@@ -44,6 +44,7 @@ function PreviewView({ preview }: { preview: SetImportPreview }) {
     <div className="stack" data-testid="set-preview">
       <h3>{t.previewHeading(preview.setName)}</h3>
       <p>{t.previewSummary(preview.cards, preview.variants, preview.rows)}</p>
+      <p>{preview.ownedRows > 0 ? t.previewOwned(preview.ownedRows) : t.previewOwnedNone}</p>
       {preview.newFinishes.length > 0 && <p>{t.newFinishes(preview.newFinishes.join(', '))}</p>}
       {preview.skippedCards > 0 && <p className="muted">{t.skipped(preview.skippedCards)}</p>}
       <p className="muted">{t.estimate(minutes)}</p>

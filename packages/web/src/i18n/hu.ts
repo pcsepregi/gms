@@ -364,6 +364,10 @@ export const hu = {
     previewHeading: (name: string) => `Ezt veszem fel: ${name}`,
     previewSummary: (cards: number, variants: number, rows: number) =>
       `${cards} TCGcollector-lap, ${variants} variáns, összesen ${rows} sor az MS-ben.`,
+    previewOwned: (n: number) =>
+      `Ebből ${n} sor megvan a TCGcollector-gyűjteményedben (angolul), ezek „megvan” állapotban kerülnek be.`,
+    previewOwnedNone:
+      'A TCGcollector-gyűjteményedben ebből a setből nem látszik lap (vagy nem vagy bejelentkezve a TCGcollectoron), ezért minden sor „nincs meg” állapotban kerül be.',
     newFinishes: (list: string) => `Új nyomási változatok: ${list}`,
     skipped: (n: number) => `${n} lapot kihagyok (nem nemzetközi régió vagy hiányos adat).`,
     estimate: (min: number) => `Becsült idő: kb. ${min} perc.`,

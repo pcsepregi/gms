@@ -293,7 +293,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 |---|---|---|---|---|---|
 | T-MS-01 | U | S-74/EF2-3 | Set-könyvjelző szövege | Set, lapok, régió, variánsok; nem nemzetközi régió jelölve; hibás és Pokémon-könyvjelzős szöveg elutasítva; a könyvjelző érvényes JavaScript | `server/test/masterset.test.ts` |
 | T-MS-02 | A | S-74/EF2-3,6 | Előnézet | Összesítés, új nyomási változatok, becsült idő; hibák 400-zal; semmi nem kerül be | `server/test/masterset.test.ts` |
-| T-MS-03 | A | S-74/EF4-5, S-72/EF5 | Felvétel | Szettkód, sorok variánsonként, `ms…` képek, a GMS lapjai, keresési listái és számai változatlanok | `server/test/masterset.test.ts` |
+| T-MS-03 | A | S-74/EF4-5, S-72/EF5 | Felvétel | Szettkód, sorok variánsonként, a TCGcollector-gyűjteményben meglévő variánsok „megvan” állapotban (előnézet: `ownedRows`), `ms…` képek, a GMS lapjai, keresési listái és számai változatlanok | `server/test/masterset.test.ts` |
 | T-MS-04 | A | S-73/EF4,6 | Azonos nevű lap a két gyűjteményben | Külön sor, külön megvan; MS-ben duplikátum 409 | `server/test/masterset.test.ts` |
 | T-MS-05 | A | S-74/EF6-7 | Már felvett set; hálózati hiba | 409; hiba esetén semmi nem kerül be | `server/test/masterset.test.ts` |
 | T-MS-06 | A | S-73/EF3,5, S-72/EF5 | Jelölés, szerkesztés, törlés, statisztika, export | Az MS végpontjai csak az MS-t érintik; `MS-export…` fájlnév; képfájl törlődik | `server/test/masterset.test.ts` |

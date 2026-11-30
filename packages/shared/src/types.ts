@@ -163,6 +163,8 @@ export interface SetImportPreview {
   variants: number;
   /** Ennyi sor kerül az appba (lap × nyomási változat). */
   rows: number;
+  /** Ebből ennyi van meg a TCGcollector-gyűjteményben (angolul), ezek „megvan” állapotban kerülnek be. */
+  ownedRows: number;
   newFinishes: string[];
   skippedCards: number;
   /** Az oldalon a nemzetközi (angol) régió volt-e kiválasztva. */

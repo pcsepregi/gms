@@ -34,6 +34,7 @@ const SET_CARDS = [
     title: 'Exeggcute (Prismatic Evolutions 001/131)',
     region: 'Intl',
     variants: ['Normal', 'Reverse Holo', 'Poké Ball Reverse Holo'],
+    owned: ['Reverse Holo', 'Poké Ball Reverse Holo'],
     image: `${IMG}201.webp`,
   },
   {
@@ -140,6 +141,8 @@ describe('MS: set-könyvjelző beolvasása (T-MS-01)', () => {
     const set = parseSetPayload(payload(SET_CARDS));
     expect(set).toMatchObject({ setId: 11641, setName: 'Prismatic Evolutions', intl: true });
     expect(set.cards).toHaveLength(3);
+    expect(set.cards[0]!.ownedVariants).toEqual(['Reverse Holo', 'Poké Ball Reverse Holo']);
+    expect(set.cards[1]!.ownedVariants).toEqual([]);
     expect(set.cards[0]).toMatchObject({
       name: 'Exeggcute',
       setName: 'Prismatic Evolutions',
@@ -181,6 +184,7 @@ describe('MS: set felvétele (T-MS-02…05)', () => {
       cards: 3,
       variants: 5,
       rows: 5, // 3 + 1 + 1 (a variáns nélküli lap „Normal”)
+      ownedRows: 2,
       skippedCards: 0,
       intl: true,
       newFinishes: ['Poké Ball Reverse Holo'],
@@ -213,12 +217,20 @@ describe('MS: set felvétele (T-MS-02…05)', () => {
 
     const sets = (await get(ctx.app, '/api/ms/sets')) as SetSummary[];
     expect(sets).toEqual([
-      expect.objectContaining({ name: 'Prismatic Evolutions', code: 'PRE', cards: 5, owned: 0 }),
+      expect.objectContaining({ name: 'Prismatic Evolutions', code: 'PRE', cards: 5, owned: 2 }),
     ]);
 
     const cards = (await get(ctx.app, '/api/ms/cards')) as Card[];
     expect(cards).toHaveLength(5);
-    expect(cards.every((c) => c.language.shortCode === 'EN' && !c.owned)).toBe(true);
+    expect(cards.every((c) => c.language.shortCode === 'EN')).toBe(true);
+    // A TCGcollector-gyűjteményben meglévő variánsok „megvan” állapotban jönnek be, a többi nem.
+    expect(
+      cards
+        .filter((c) => c.owned)
+        .map((c) => `${c.pokemon}:${c.finish.name}`)
+        .sort(),
+    ).toEqual(['Exeggcute:Poké Ball Reverse Holo', 'Exeggcute:Reverse Holo']);
+    expect(cards.filter((c) => c.owned)).toHaveLength(2);
     expect(cards.map((c) => c.finish.name).sort()).toEqual([
       'Holo',
       'Normal',
@@ -354,9 +366,9 @@ describe('MS: kártyák kezelése (T-MS-06…09)', () => {
     expect(blocked.statusCode).toBe(400);
 
     const stats = (await get(ctx.app, '/api/ms/stats')) as Stats;
-    expect(stats.total).toEqual({ owned: 1, all: 5, onTheWay: 0 });
+    expect(stats.total).toEqual({ owned: 3, all: 5, onTheWay: 0 });
     expect(stats.bySet).toEqual([
-      expect.objectContaining({ key: 'Prismatic Evolutions', owned: 1, all: 5 }),
+      expect.objectContaining({ key: 'Prismatic Evolutions', owned: 3, all: 5 }),
     ]);
     // A GMS statisztikája nem változik az MS-től.
     const gmsStats = (await get(ctx.app, '/api/stats')) as Stats;

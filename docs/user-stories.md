@@ -522,7 +522,8 @@ EF:
 2. A set oldalán a könyvjelzőre kattintva a lapok listája a vágólapra kerül; beillesztés után az app azonnal előnézetet mutat (lapok, variánsok, sorok, új nyomási változatok, becsült idő), és semmit nem ír az adatbázisba.
 3. Csak a nemzetközi (angol) lapok vehetők fel; más régió esetén érthető hibaüzenet.
 4. A „Felvétel indítása” után a háttérben minden lap saját oldala (szettkód, nagy kép) és a képek letöltődnek (kb. 1 kérés/másodperc), a folyamatjelző mutatja a lépést; közben az app használható.
-5. Minden lap minden variánsa külön sor, „nincs meg” állapotban, a megjegyzésben `Forrás: <TCGcollector lap linkje>`; az ismeretlen variánsnév új nyomási változat lesz.
+5. Minden lap minden variánsa külön sor, a megjegyzésben `Forrás: <TCGcollector lap linkje>`; az ismeretlen variánsnév új nyomási változat lesz.
+5a. A set felvételekor az app a TCGcollector-gyűjteményedből is átveszi, melyik lap melyik variánsa van meg (csak az angol példányok számítanak): ezek „megvan” állapotban kerülnek be, a többi „nincs meg”. Az előnézet mutatja, hány sor lesz „megvan”. Ha nem vagy bejelentkezve a TCGcollectoron, minden sor „nincs meg”.
 6. Már felvett setet az app nem vesz fel újra (409, „Ez a set már szerepel az MS-ben”).
 7. Hálózati hiba esetén semmi nem kerül be, és a hiba oka látszik.
 8. A felvételi ablak kész állapotában az új lapok megnyithatók az MS listában a set szűrőjével.

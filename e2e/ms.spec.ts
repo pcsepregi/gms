@@ -12,6 +12,7 @@ const SET_PASTE = JSON.stringify({
       title: 'Bulbasaur (Teszt Set 001/010)',
       region: 'Intl',
       variants: ['Normal', 'Reverse Holo'],
+      owned: ['Reverse Holo'],
       image: null,
     },
     {
@@ -81,6 +82,7 @@ test('MS setek: könyvjelző, beillesztés, előnézet (a felvételt nem indítj
   await paste.fill(SET_PASTE);
   const preview = page.getByTestId('set-preview');
   await expect(preview).toContainText('2 TCGcollector-lap, 3 variáns, összesen 3 sor az MS-ben');
+  await expect(preview).toContainText('Ebből 1 sor megvan a TCGcollector-gyűjteményedben');
   await expect(page.getByRole('button', { name: 'Felvétel indítása' })).toBeEnabled();
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);

@@ -30,6 +30,8 @@ export interface SetPlanRow {
   tcId: number;
   finishName: string;
   finishId: number | null;
+  /** A TCGcollector-gyűjteményben megvan-e ez a variáns (angolul). */
+  owned: boolean;
 }
 
 export interface SetPlan {
@@ -103,7 +105,12 @@ export function buildSetPlan(db: Db, set: TcSet): SetPlan {
       }
       keys.add(key);
       if (finish.id === null) newFinishes.add(finish.name);
-      rows.push({ tcId: card.id, finishName: finish.name, finishId: finish.id });
+      rows.push({
+        tcId: card.id,
+        finishName: finish.name,
+        finishId: finish.id,
+        owned: (card.ownedVariants ?? []).some((o) => keyText(o) === keyText(variant)),
+      });
     }
   }
   return {
@@ -167,6 +174,7 @@ export function previewOfSet(plan: SetPlan): SetImportPreview {
     cards: plan.cards.length,
     variants: plan.variantCount,
     rows: plan.rows.length,
+    ownedRows: plan.rows.filter((r) => r.owned).length,
     newFinishes: plan.newFinishes,
     skippedCards: plan.skippedCards,
     intl: plan.intl,
@@ -292,7 +300,7 @@ export class SetImportJob {
         `INSERT OR IGNORE INTO ms_card (owned, pokemon, set_name, set_code, card_number, finish_id,
                                         language_id, note, display_id, image_status, created_at,
                                         updated_at, natural_key)
-         VALUES (0, @name, @setName, @setCode, @cardNumber, @finishId, @languageId, @note, '',
+         VALUES (@owned, @name, @setName, @setCode, @cardNumber, @finishId, @languageId, @note, '',
                  'pending', @ts, @ts, @key)`,
       );
       const byId = new Map(plan.cards.map((c) => [c.id, c]));
@@ -318,6 +326,7 @@ export class SetImportJob {
           cardNumber: card.cardNumber,
           finishId,
           languageId: plan.languageId,
+          owned: row.owned ? 1 : 0,
           note: `Forrás: ${cardPageUrl(card.id)}`,
           ts,
           key: MS.keyPrefix + naturalKey(fields),

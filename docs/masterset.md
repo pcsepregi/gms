@@ -19,7 +19,8 @@ Az MS a GMS mellett egy **második, teljesen különálló gyűjtemény**: azokn
 
 Szabályok:
 
-- Minden lap **minden variánsa külön sor**, „nincs meg” állapotban, a megjegyzésben `Forrás: <TCGcollector lap linkje>`.
+- Minden lap **minden variánsa külön sor**, a megjegyzésben `Forrás: <TCGcollector lap linkje>`.
+- **Gyűjtemény átvétele:** a könyvjelző a bejelentkezett TCGcollector-fiókod gyűjteményéből is kiolvassa, melyik lap melyik variánsa van meg nálad (csak az angol példányok számítanak, a darabszám nem). Ezek „megvan” állapotban kerülnek be, a többi „nincs meg”; az előnézet mutatja az arányt. Ha nem vagy bejelentkezve, minden sor „nincs meg”. Az átvett lapok nem kerülnek a „legutóbb megszerzett” listára.
 - A variánsnevek a GMS meglévő nyomási változataira képződnek (`VARIANT_ALIASES`), ami nem egyezik, az új nyomási változat lesz a TCGcollector nevével. A nyomási változatok listája közös a két gyűjteményben.
 - A kártya neve a TCGcollector lapcíméből jön (lehet Pokémon, Trainer vagy Energy).
 - Már felvett setet az app nem vesz fel újra. Törlés után újra felvehető.
