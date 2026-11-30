@@ -11,10 +11,9 @@ export function textStatus(card: Pick<Card, 'owned' | 'onTheWay'>): string {
   return card.onTheWay ? 'Úton' : 'Hiányzik';
 }
 
-/** Egy kártya egy sora; a megjegyzés sortörései szóközre cserélődnek, hogy a sor egyben maradjon. */
+/** Egy kártya egy sora; a megjegyzés szándékosan nincs benne (S-69/EF4). */
 export function cardTextLine(card: Card): string {
   const set = card.setCode ? `${card.setName} (${card.setCode})` : card.setName;
-  const note = card.note.replace(/\s+/gu, ' ').trim();
   const parts = [
     card.pokemon,
     set,
@@ -23,7 +22,6 @@ export function cardTextLine(card: Card): string {
     card.language.nameHu,
     textStatus(card),
   ];
-  if (note) parts.push(note);
   return `- ${parts.join(' | ')}`;
 }
 

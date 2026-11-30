@@ -75,6 +75,8 @@ export function setCodeKey(card: Pick<Card, 'setCode'>): string {
 
 /** `missing`: nincs meg (az úton lévők is). Az „úton” külön, független szűrő (`CardQuery.onTheWay`). */
 export type OwnedFilter = 'all' | 'owned' | 'missing';
+/** Úton szűrő: `only` csak a megrendelt, még meg nem érkezett lapok, `not` az összes többi. */
+export type OnTheWayFilter = 'all' | 'only' | 'not';
 export type ImageFilter = 'fallback' | 'none';
 export type SortKey =
   | 'set'
@@ -99,8 +101,8 @@ export interface CardQuery {
   setCodes: string[];
   finishes: string[];
   owned: OwnedFilter;
-  /** Csak a megrendelt, még meg nem érkezett lapok; az állapotszűrővel együtt (ÉS) érvényes. */
-  onTheWay: boolean;
+  /** Az állapotszűrőtől független (ÉS kapcsolat): Hiányzik + Csak úton = a megrendelt lapok. */
+  onTheWay: OnTheWayFilter;
   image: ImageFilter[];
   sort: SortKey;
   dir: SortDir;
@@ -114,7 +116,7 @@ export const DEFAULT_QUERY: CardQuery = {
   setCodes: [],
   finishes: [],
   owned: 'all',
-  onTheWay: false,
+  onTheWay: 'all',
   image: [],
   sort: 'set',
   dir: 'asc',
@@ -130,7 +132,7 @@ export function hasActiveFilters(q: CardQuery): boolean {
     q.setCodes.length > 0 ||
     q.finishes.length > 0 ||
     q.owned !== 'all' ||
-    q.onTheWay ||
+    q.onTheWay !== 'all' ||
     q.image.length > 0
   );
 }
@@ -156,7 +158,7 @@ export function filterCards(cards: readonly Card[], q: CardQuery): Card[] {
   return cards.filter(
     (c) =>
       matchesOwned(c, q.owned) &&
-      (!q.onTheWay || c.onTheWay) &&
+      (q.onTheWay === 'all' || c.onTheWay === (q.onTheWay === 'only')) &&
       (!pokemon || pokemon.has(c.pokemon)) &&
       (!languages || languages.has(c.language.shortCode)) &&
       (!sets || sets.has(c.setName)) &&
@@ -270,7 +272,7 @@ export function queryCards(cards: readonly Card[], q: CardQuery): Card[] {
 }
 
 // ---------------------------------------------------------------------------
-// URL (S-16): `/kartyak?q=…&nyelv=DE,FR&allapot=hianyzik&uton=1&pokemon=…&set=…&setkod=SVI,PAF&finish=…`
+// URL (S-16): `/kartyak?q=…&nyelv=DE,FR&allapot=hianyzik&uton=igen&pokemon=…&set=…&setkod=SVI,PAF&finish=…`
 // ---------------------------------------------------------------------------
 
 const OWNED_PARAM: Record<OwnedFilter, string | null> = {
@@ -310,6 +312,14 @@ function list(params: URLSearchParams, name: string, splitComma = false): string
   return [...new Set(values.map((v) => v.trim()).filter(Boolean))];
 }
 
+/** `uton=igen|nem`; a korábbi `uton=1` és `allapot=uton` hivatkozások „csak úton”-t jelentenek. */
+function onTheWayFromParams(params: URLSearchParams): OnTheWayFilter {
+  const v = params.get('uton');
+  if (v === 'nem') return 'not';
+  if (v === 'igen' || v === '1' || params.get('allapot') === 'uton') return 'only';
+  return 'all';
+}
+
 export function queryFromParams(params: URLSearchParams): CardQuery {
   const image = list(params, 'kep', true)
     .map((v) => IMAGE_FROM.get(v))
@@ -323,7 +333,7 @@ export function queryFromParams(params: URLSearchParams): CardQuery {
     finishes: list(params, 'finish'),
     // Régi hivatkozás: `allapot=uton` ma `uton=1` (az állapotszűrő nélkül).
     owned: OWNED_FROM.get(params.get('allapot') ?? '') ?? 'all',
-    onTheWay: params.get('uton') === '1' || params.get('allapot') === 'uton',
+    onTheWay: onTheWayFromParams(params),
     image,
     sort: SORT_FROM.get(params.get('rendezes') ?? '') ?? DEFAULT_QUERY.sort,
     dir: params.get('irany') === 'csokkeno' ? 'desc' : 'asc',
@@ -340,7 +350,7 @@ export function queryToParams(q: CardQuery): URLSearchParams {
   for (const v of q.finishes) p.append('finish', v);
   const owned = OWNED_PARAM[q.owned];
   if (owned) p.set('allapot', owned);
-  if (q.onTheWay) p.set('uton', '1');
+  if (q.onTheWay !== 'all') p.set('uton', q.onTheWay === 'only' ? 'igen' : 'nem');
   if (q.image.length) p.set('kep', q.image.map((v) => IMAGE_PARAM[v]).join(','));
   if (q.sort !== DEFAULT_QUERY.sort) p.set('rendezes', SORT_PARAM[q.sort]);
   if (q.dir === 'desc') p.set('irany', 'csokkeno');

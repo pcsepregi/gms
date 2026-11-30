@@ -121,7 +121,7 @@ EF:
 Mint gyűjtő, szeretném feltételek szerint szűrni a listát, hogy például csak a hiányzó német és francia reverse holókat lássam.
 
 EF:
-1. Szűrhető: Pokémon, nyelv, set, setkód, finish (mindegyikből több is választható), állapot (mind / megvan / hiányzik), külön „Úton” jelölőnégyzet, képállapot (tartalék / nincs kép).
+1. Szűrhető: Pokémon, nyelv, set, setkód, finish (mindegyikből több is választható), állapot (mind / megvan / hiányzik), külön „Úton” legördülő (mind / csak úton / nem úton), képállapot (tartalék / nincs kép).
 2. A különböző szűrők ÉS, egy szűrőn belül a választott értékek VAGY kapcsolatban vannak.
 3. A szűrők a kereséssel együtt is működnek.
 4. A találatok száma látszik: "N kártya, ebből M hiányzik".
@@ -184,7 +184,7 @@ Mint gyűjtő, szeretném a megrendelt, de még meg nem érkezett lapokat megjel
 EF:
 1. Hiányzó lapon a rácsban, a táblázatban és a részletek panelen egy kattintással „Úton”-ra állítható és visszaállítható; megvan lapon a jelölés nem érhető el.
 2. Az úton lévő lap „Úton” címkét kap, a hiányzók közé számít, de a darabszám külön mutatja („42 kártya, ebből 30 hiányzik (3 úton)”), az áttekintő is („…hiányzik, ebből 3 úton”).
-3. Az „Úton” önálló jelölőnégyzet a szűrők között (`uton=1`), az állapotszűrő (mind / megvan / hiányzik) mellett, attól függetlenül: pl. Hiányzik + Úton csak a megrendelt lapokat adja. A régi `allapot=uton` hivatkozás ugyanezt jelenti.
+3. Az „Úton” önálló, háromállású legördülő a szűrők között: mind (alapérték) / csak úton (`uton=igen`) / nem úton (`uton=nem`). Az állapotszűrő (mind / megvan / hiányzik) mellett, attól függetlenül működik: pl. Hiányzik + Csak úton a megrendelt lapokat adja, Hiányzik + Nem úton a még meg sem rendeltet. A régi `allapot=uton` és `uton=1` hivatkozás „csak úton”-t jelent.
 4. A lap „megvan”-ra állításakor (a listából vagy szerkesztéskor) az úton jelölés magától törlődik.
 5. A jelölés tartósan mentődik (adatbázis `on_the_way` oszlop), az exportban „Úton” oszlop van a „Megvan” után, a napi mentés is tartalmazza.
 
@@ -468,7 +468,7 @@ EF:
 1. A lista Export csoportjában „Másolás szövegként” (vágólapra) és „TXT” (fájl letöltése) gomb van.
 2. A szöveg pontosan a látható kártyákat tartalmazza, a látható (szűrt, keresett, rendezett) sorrendben.
 3. Fejléc: dátum, a kártyák száma (ebből hiányzik, úton), és ha van szűrő, a szűrők felsorolása.
-4. Soronként egy kártya: `- Pokémon | Set (kód) | szám | nyomási változat | nyelv | állapot | megjegyzés`; a megjegyzés csak ha van, sortörés nélkül. Állapot: Megvan, Úton vagy Hiányzik.
+4. Soronként egy kártya: `- Pokémon | Set (kód) | szám | nyomási változat | nyelv | állapot`. A megjegyzés szándékosan nem kerül bele. Állapot: Megvan, Úton vagy Hiányzik.
 5. A formátum nem használ szóközös oszlopigazítást, így proporcionális betűtípusban is olvasható marad.
 6. A vágólapra másolás után értesítés jelenik meg; ha a másolás nem sikerül, hibaüzenet, és a TXT letöltés továbbra is használható.
 7. A TXT fájlneve a szűrőkből készül (pl. `GMS-hianylista-de-2026-11-30.txt`).

@@ -15,6 +15,7 @@ import {
 import { useCards, useLookups } from '../api/queries';
 import { CardImage } from '../components/CardImage';
 import { FilterMenu, type FilterOption } from '../components/FilterMenu';
+import { OnTheWaySelect } from '../components/OnTheWaySelect';
 import { ChevronIcon } from '../components/icons';
 import { hu } from '../i18n/hu';
 
@@ -147,7 +148,9 @@ export function BinderPage() {
     [query.pokemon, query.languages, query.owned, query.onTheWay],
   );
   const filtering =
-    binderQuery.languages.length > 0 || binderQuery.owned !== 'all' || binderQuery.onTheWay;
+    binderQuery.languages.length > 0 ||
+    binderQuery.owned !== 'all' ||
+    binderQuery.onTheWay !== 'all';
   const matching = useMemo(
     () => new Set(filterCards(binderCards, binderQuery).map((c) => c.id)),
     [binderCards, binderQuery],
@@ -312,14 +315,7 @@ export function BinderPage() {
               </button>
             ))}
           </div>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={query.onTheWay}
-              onChange={(e) => update({ onTheWay: e.target.checked })}
-            />
-            <span>{hu.cards.onTheWayFilter}</span>
-          </label>
+          <OnTheWaySelect value={query.onTheWay} onChange={(onTheWay) => update({ onTheWay })} />
           <label className="check binder-option" title={t.newPagePerBlockHint}>
             <input
               type="checkbox"
@@ -333,7 +329,7 @@ export function BinderPage() {
               type="button"
               className="link-button"
               onClick={() =>
-                update({ pokemon: [], languages: [], owned: 'all', onTheWay: false }, 1)
+                update({ pokemon: [], languages: [], owned: 'all', onTheWay: 'all' }, 1)
               }
             >
               {t.clearFilters}
