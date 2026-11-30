@@ -182,16 +182,23 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     });
     renderWithProviders(<App />, '/ms');
     const section = (await screen.findByRole('heading', { name: 'Szintek' })).closest('section')!;
-    const rows = within(section).getAllByTestId('tier-master');
-    expect(rows).toHaveLength(2); // összesen + a set
-    expect(rows[0]).toHaveTextContent('1 / 2');
-    expect(within(section).getAllByTestId('tier-grand')[0]).toHaveTextContent('1 / 3');
-    expect(within(section).getAllByTestId('tier-base')[1]).toHaveTextContent('100%');
-    const href = rows[1]!.getAttribute('href')!;
+    const sets = within(section).getAllByTestId('tier-set');
+    expect(sets).toHaveLength(1);
+    expect(sets[0]).toHaveTextContent('Prismatic Evolutions');
+    expect(within(sets[0]!).getByTestId('tier-base')).toHaveTextContent('1 / 1');
+    expect(within(sets[0]!).getByTestId('tier-base')).toHaveTextContent('100%');
+    expect(within(sets[0]!).getByTestId('tier-master')).toHaveTextContent('1 / 2');
+    expect(within(sets[0]!).getByTestId('tier-master')).toHaveTextContent('50%');
+    expect(within(sets[0]!).getByTestId('tier-grand')).toHaveTextContent('1 / 3');
+    const href = within(sets[0]!).getByTestId('tier-master').getAttribute('href')!;
     expect(href).toMatch(/^\/ms\/kartyak\?/u);
     expect(href).toContain('szint=master');
     expect(href).toContain('allapot=hianyzik');
     expect(href).toContain('set=Prismatic+Evolutions');
+    // A főkör jelmagyarázatában a „Megvan” szín is szerepel.
+    const legend = screen.getByRole('list', { name: 'Jelmagyarázat' });
+    expect(within(legend).getByText('Megvan')).toBeInTheDocument();
+    expect(within(legend).getByText('Hiányzik')).toBeInTheDocument();
   });
 
   it('a Kártyák nézetben szint szerint szűrhető, a táblázat mutatja a szintet', async () => {

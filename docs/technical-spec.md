@@ -527,4 +527,4 @@ Az MS lapjai Base, Master vagy Grand Master szintűek; részletek: [MS (Masterse
 - **Szűrő** (`card-query.ts`): `CardQuery.tier` (`all|base|master|grand|masterExtra|grandExtra`), URL: `szint=base|master|grand|master-extra|grand-extra`. A `master` kumulatív (Base is), a `grand` mindent tartalmaz, az `…Extra` változatok csak a szint saját többletét.
 - **Statisztika** (`stats.ts`): `Stats.tiers` (összes) és `Stats.bySetTier` (setenként) három, kumulatív haladással (`base ⊆ master ⊆ grand`). A GMS statisztikában is megvannak, de a felület csak az MS-ben mutatja.
 - **API:** `Finish.msGrand` a lookupokban és a kártyák `finish` mezőjében; `PATCH /api/finishes/:id` `{ description?, msGrand? }` (mind opcionális).
-- **Frontend:** `TierSelect` szűrő (csak MS), „Szint” oszlop és részletsor, „Szintek” blokk az MS Áttekintésen, „MS szint” oszlop a Beállítások nyomási változat listájában.
+- **Frontend:** `TierSelect` szűrő (csak MS), „Szint” oszlop és részletsor, „Szintek” blokk az MS Áttekintésen (`SetTiers`: setenként három `Donut`, a főkör alatt; a főkör jelmagyarázata az MS-ben a „Megvan” színt is mutatja), „MS szint” oszlop a Beállítások nyomási változat listájában.

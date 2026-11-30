@@ -2164,17 +2164,62 @@ h3 {
   height: 14px;
 }
 
-/* MS szintek az áttekintésen: setenként három haladássáv */
+/* MS szintek az áttekintésen: setenként egy kártya, benne három gyűrű */
 .tier-sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: calc(var(--space) * 3);
+  margin: calc(var(--space) * 3) 0 0;
+  padding: 0;
   list-style: none;
+}
+
+.tier-set {
+  padding: calc(var(--space) * 3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.tier-set-name {
+  margin: 0 0 calc(var(--space) * 2);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tier-donuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--space) * 2);
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  gap: var(--space-4, 1rem);
+  list-style: none;
 }
-.tier-set h3,
-.dash-card h3 {
-  font-size: 0.95rem;
-  margin: 0.75rem 0 0.25rem;
+
+.tier-item {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--space) * 1);
+  padding: calc(var(--space) * 1.5);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tier-item:hover {
+  background: var(--surface-2);
+}
+
+.tier-label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.tier-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
 }

@@ -543,7 +543,7 @@ Mint gyűjtő, szeretném egy set haladását Base, Master és Grand Master szin
 
 EF:
 1. Minden MS sor egy szintet kap (K-18 szabálya): Base (számozott lap alap variánsa), Master-extra (secret rare, promó), Grand-extra (minden más variáns).
-2. Az MS Áttekintésen „Szintek” blokk: összesen és setenként három haladássáv (megvan / összes, %); a sáv a szint hiányzó lapjaira szűrt MS listára visz.
+2. Az MS Áttekintésen a főkör alatt „Szintek” blokk: setenként egy kártya három gyűrűvel (Base, Master, Grand Master; megvan / összes, %); a gyűrű az adott set adott szintjének hiányzó lapjaira szűrt MS listára visz. A főkör jelmagyarázatában a „Megvan” szín is szerepel.
 3. Az MS Kártyák nézetben „Szint” szűrő: mind, Base, Master (Base-szel együtt), Grand Master (mind), csak Master-extra, csak Grand-extra; aktív szűrő chipként látszik, URL-ben `szint=`.
 4. A táblázatban „Szint” oszlop, a részleteknél „Szint” sor.
 5. A Beállítások nyomási változatok listájában változatonként átállítható: „Base / Master” vagy „Csak Grand Master”; a szintek azonnal újraszámolódnak.

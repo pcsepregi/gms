@@ -307,7 +307,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-MS-E2E-01 | E | S-72…S-74 | MS böngészőben | Áttekintés, külön lista (a GMS-ben nincs MS lap), jelölés, set előnézet, axe | `e2e/ms.spec.ts` |
 | T-MS-TIER-01 | U | S-77/EF1 | Szint számítás | Base / Master / Grand szabály, promó, nyomási változat Grand jelölése, kumulatív haladás, szűrők és URL | `shared/test/ms-tiers.test.ts` |
 | T-MS-TIER-02 | A | S-77/EF2,5 | Szintek az API-ban | Áttekintés szintenként; a nyomási változat Grand jelölése átrendez; új változat alapértelmezése (trigger); 404 ismeretlen változatra; a 005 migráció a meglévőkre is alapértelmezést állít | `server/test/masterset.test.ts`, `server/test/migrate.test.ts` |
-| T-MS-TIER-03 | C | S-77/EF2-6 | Szintek a felületen | „Szintek” blokk setenként, hiányzó lapokra mutató link; szint szűrő chippel és táblázat oszloppal; GMS-ben nincs szint szűrő; Beállításokban átállítható | `web/test/ms.test.tsx`, `web/test/editing.test.tsx` |
+| T-MS-TIER-03 | C | S-77/EF2-6 | Szintek a felületen | „Szintek” blokk setenként három gyűrűvel, hiányzó lapokra mutató link; a főkör jelmagyarázatában „Megvan”; szint szűrő chippel és táblázat oszloppal; GMS-ben nincs szint szűrő; Beállításokban átállítható | `web/test/ms.test.tsx`, `web/test/editing.test.tsx` |
 | ET-16 | Mac | S-74 | Az első valódi set felvétele a Macen | A hat kezdő set felvehető a „GMS set” könyvjelzővel; a képek letöltődnek | kézi |
 
 ## 5. Telepítési és éles ellenőrzőlista (ET)

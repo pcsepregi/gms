@@ -251,7 +251,7 @@ Részletek: [MS (Masterset)](masterset.md), „Szintek” fejezet.
 - **Master szint:** a Base szint, plusz a secret rare-ek (a kártyaszám a set létszámán túl van, pl. 199/198). A secret rare-eknek nincs másik variánsuk. Promó setnél (nincs létszám, pl. SV Promos) nincs külön Base: minden lap a Master szint része.
 - **Grand Master szint:** a Master szint, plusz az összes többi variáns (stampek, Cosmos Holo stb.), tehát az MS minden sora.
 - Minden lap-variáns sor pontosan egy szintet kap (Base, Master-extra vagy Grand-extra), ez látszik a táblázatban és a részleteknél. A szintek egymásra épülnek.
-- Az MS Áttekintésen külön haladás (megvan / összes, %) van a három szintre, összesen és setenként.
+- Az MS Áttekintésen a főkör alatt setenként egy widget mutatja a három szint haladását gyűrűdiagramon (megvan / összes, %).
 - Az MS Kártyák nézetben szint szűrő: Base, Master, Grand Master, csak Master-extra (a Masterben van, de a Baseben nincs), csak Grand-extra (a Grand Masterben van, de a Masterben nincs).
 - Hogy mely nyomási változatok csak a Grand Master szintbe tartoznak, a Beállítások nyomási változatok listájában módosítható; az alapértelmezés a fenti szabály, az új nyomási változat is ezt kapja.
 
