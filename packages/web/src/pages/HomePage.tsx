@@ -135,44 +135,11 @@ function LanguageDonuts({
 const TIER_ROWS = ['base', 'master', 'grand'] as const;
 
 /** A szint hiányzó lapjaira szűrt lista (a szint szűrője kumulatív: master = Base + Master-extra). */
-function tierLink(base: string, tier: TierFilter, setName?: string): string {
-  return missingLink(base, { tier, ...(setName ? { sets: [setName] } : {}) });
+function tierLink(base: string, tier: TierFilter, setName: string): string {
+  return missingLink(base, { tier, sets: [setName] });
 }
 
-function TierBars({
-  progress,
-  to,
-}: {
-  progress: Record<(typeof TIER_ROWS)[number], TierProgress>;
-  to: (tier: TierFilter) => string;
-}) {
-  const t = hu.home.tiers;
-  return (
-    <ul className="bar-list">
-      {TIER_ROWS.map((k) => (
-        <li key={k}>
-          <Link
-            className="bar-row"
-            to={to(k)}
-            data-complete={progress[k].owned === progress[k].all}
-            data-testid={`tier-${k}`}
-          >
-            <span className="bar-name">{t[k]}</span>
-            <span className="bar-count num">
-              {progress[k].owned} / {progress[k].all}
-            </span>
-            <span className="bar-percent num">
-              {hu.home.percent(percent(progress[k].owned, progress[k].all))}
-            </span>
-            <Bar owned={progress[k].owned} all={progress[k].all} />
-            <span className="sr-only">{t.openMissing}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
+/** Setenként egy kártya, benne a Base / Master / Grand Master szint gyűrűje. */
 function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
   const t = hu.home.tiers;
   const { cards } = useCollection();
@@ -180,11 +147,45 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
     <ul className="tier-sets">
       {sets.map((s) => (
         <li key={s.key} className="tier-set" data-testid="tier-set">
-          <h3>{s.label}</h3>
-          <TierBars progress={s} to={(tier) => tierLink(cards, tier, s.key)} />
+          <h3 className="tier-set-name">{s.label}</h3>
+          <ul className="tier-donuts">
+            {TIER_ROWS.map((k) => {
+              const p: TierProgress = s[k];
+              return (
+                <li key={k}>
+                  <Link
+                    className="tier-item"
+                    to={tierLink(cards, k, s.key)}
+                    data-complete={p.owned === p.all}
+                    data-testid={`tier-${k}`}
+                  >
+                    <Donut
+                      size={72}
+                      thickness={10}
+                      total={p.all}
+                      segments={[
+                        {
+                          key: 'ms',
+                          color: 'var(--series-1)',
+                          value: p.owned,
+                          title: hu.home.segmentTitle(`${s.label}, ${t[k]}`, 'megvan', p.owned),
+                        },
+                      ]}
+                    >
+                      <span className="num">{hu.home.percent(percent(p.owned, p.all))}</span>
+                    </Donut>
+                    <span className="tier-label">{t[k]}</span>
+                    <span className="tier-count num">
+                      {p.owned} / {p.all}
+                    </span>
+                    <span className="sr-only">{t.openMissing}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </li>
       ))}
-      {sets.length === 0 && <li className="muted">{t.perSet}</li>}
     </ul>
   );
 }
@@ -253,6 +254,13 @@ export function HomePage() {
               </p>
             </div>
             <ul className="legend" aria-label={t.legend}>
+              {ms && (
+                <li>
+                  <span className="swatch" style={{ background: colors.get('ms') }} />
+                  <span className="legend-name">{t.legendOwned}</span>
+                  <span className="muted num">{s.total.owned}</span>
+                </li>
+              )}
               {(ms ? [] : s.byPokemon).map((p) => (
                 <li key={p.key}>
                   <span className="swatch" style={{ background: colors.get(p.key) }} />
@@ -275,6 +283,14 @@ export function HomePage() {
               <section className="dash-card dash-wide" aria-labelledby="dash-lang">
                 <h2 id="dash-lang">{t.languages}</h2>
                 <LanguageDonuts groups={s.byLanguage} colors={colors} />
+              </section>
+            )}
+
+            {ms && (
+              <section className="dash-card dash-wide" aria-labelledby="dash-tiers">
+                <h2 id="dash-tiers">{t.tiers.heading}</h2>
+                <p className="muted small">{t.tiers.hint}</p>
+                <SetTiers sets={s.bySetTier} />
               </section>
             )}
 
@@ -322,17 +338,6 @@ export function HomePage() {
               <h2 id="dash-finish">{t.finishes}</h2>
               <BarList groups={s.byFinish} filter={(g) => ({ finishes: [g.key] })} />
             </section>
-
-            {ms && (
-              <section className="dash-card dash-wide" aria-labelledby="dash-tiers">
-                <h2 id="dash-tiers">{t.tiers.heading}</h2>
-                <p className="muted small">{t.tiers.hint}</p>
-                <h3>{t.tiers.total}</h3>
-                <TierBars progress={s.tiers} to={(tier) => tierLink(collection.cards, tier)} />
-                <h3>{t.tiers.perSet}</h3>
-                <SetTiers sets={s.bySetTier} />
-              </section>
-            )}
 
             <section className="dash-card dash-wide" aria-labelledby="dash-sets">
               <h2 id="dash-sets">{t.sets}</h2>

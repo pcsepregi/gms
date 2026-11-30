@@ -42,12 +42,10 @@ export const hu = {
     finishes: 'Nyomási változatok',
     tiers: {
       heading: 'Szintek',
-      hint: 'Base szint, Master szint és Grand Master szint: az MS-ben a setekre értelmezett szintek, nem a GMS Grand Master funkciója.',
+      hint: 'Setenként a Base szint, a Master szint és a Grand Master szint haladása. Ezek az MS-ben a setekre értelmezett szintek, nem a GMS Grand Master funkciója.',
       base: 'Base szint',
       master: 'Master szint',
       grand: 'Grand Master szint',
-      total: 'Összesen',
-      perSet: 'Setenként',
       openMissing: 'hiányzó lapok megnyitása',
     },
     sets: 'Setek',
@@ -59,6 +57,7 @@ export const hu = {
     openMissing: 'a hiányzó lapok megnyitása',
     legend: 'Jelmagyarázat',
     strip: 'Véletlen kártyák a gyűjteményből',
+    legendOwned: 'Megvan',
     legendMissing: 'Hiányzik',
     segmentTitle: (context: string, pokemon: string, n: number) =>
       `${context} · ${pokemon}: ${n} megvan`,
