@@ -63,7 +63,8 @@ export function listSets(db: Db): SetSummary[] {
 export function buildSetPlan(db: Db, set: TcSet): SetPlan {
   const lang = languagesByCode(db).get('EN');
   if (!lang) throw new EditError(500, 'INTERNAL', 'Hiányzik az angol nyelv az adatbázisból.');
-  const resolveFinish = finishResolver(db);
+  // Az MS a TCGcollector variánsneveit követi, a GMS-es átnevezések nélkül.
+  const resolveFinish = finishResolver(db, false);
   const existing = new Set(
     (db.prepare('SELECT natural_key FROM ms_card').all() as { natural_key: string }[]).map(
       (r) => r.natural_key,
