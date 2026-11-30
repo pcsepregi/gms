@@ -2,6 +2,7 @@
  * Kártyalista keresés, szűrés és rendezés (technikai spec 8.3, S-12…S-16).
  * Tiszta függvények: a kliens memóriában futtatja őket a teljes listán.
  */
+import { matchesTier, msTier, type TierFilter } from './ms-tiers.js';
 import type { Card } from './types.js';
 
 // ---------------------------------------------------------------------------
@@ -104,6 +105,8 @@ export interface CardQuery {
   /** Az állapotszűrőtől független (ÉS kapcsolat): Hiányzik + Csak úton = a megrendelt lapok. */
   onTheWay: OnTheWayFilter;
   image: ImageFilter[];
+  /** Csak az MS-ben: Base / Master / Grand Master szint (lásd ms-tiers.ts). */
+  tier: TierFilter;
   sort: SortKey;
   dir: SortDir;
 }
@@ -118,6 +121,7 @@ export const DEFAULT_QUERY: CardQuery = {
   owned: 'all',
   onTheWay: 'all',
   image: [],
+  tier: 'all',
   sort: 'set',
   dir: 'asc',
 };
@@ -133,7 +137,8 @@ export function hasActiveFilters(q: CardQuery): boolean {
     q.finishes.length > 0 ||
     q.owned !== 'all' ||
     q.onTheWay !== 'all' ||
-    q.image.length > 0
+    q.image.length > 0 ||
+    q.tier !== 'all'
   );
 }
 
@@ -165,6 +170,7 @@ export function filterCards(cards: readonly Card[], q: CardQuery): Card[] {
       (!setCodes || setCodes.has(setCodeKey(c))) &&
       (!finishes || finishes.has(c.finish.name)) &&
       (!image || image.has(c.image.status)) &&
+      (q.tier === 'all' || matchesTier(msTier(c), q.tier)) &&
       matchesSearch(c, tokens),
   );
 }
@@ -294,6 +300,15 @@ const SORT_PARAM: Record<SortKey, string> = {
   note: 'megjegyzes',
 };
 
+const TIER_PARAM: Record<TierFilter, string | null> = {
+  all: null,
+  base: 'base',
+  master: 'master',
+  grand: 'grand',
+  masterExtra: 'master-extra',
+  grandExtra: 'grand-extra',
+};
+
 function invert<K extends string>(m: Record<K, string | null>): Map<string, K> {
   return new Map(
     (Object.entries(m) as [K, string | null][])
@@ -305,6 +320,7 @@ function invert<K extends string>(m: Record<K, string | null>): Map<string, K> {
 const OWNED_FROM = invert(OWNED_PARAM);
 const IMAGE_FROM = invert(IMAGE_PARAM);
 const SORT_FROM = invert(SORT_PARAM);
+const TIER_FROM = invert(TIER_PARAM);
 
 /** Ismételt paraméterek (`set=A&set=B`); a vesszővel elválasztott alak is elfogadott a nyelvnél. */
 function list(params: URLSearchParams, name: string, splitComma = false): string[] {
@@ -335,6 +351,7 @@ export function queryFromParams(params: URLSearchParams): CardQuery {
     owned: OWNED_FROM.get(params.get('allapot') ?? '') ?? 'all',
     onTheWay: onTheWayFromParams(params),
     image,
+    tier: TIER_FROM.get(params.get('szint') ?? '') ?? 'all',
     sort: SORT_FROM.get(params.get('rendezes') ?? '') ?? DEFAULT_QUERY.sort,
     dir: params.get('irany') === 'csokkeno' ? 'desc' : 'asc',
   };
@@ -352,6 +369,8 @@ export function queryToParams(q: CardQuery): URLSearchParams {
   if (owned) p.set('allapot', owned);
   if (q.onTheWay !== 'all') p.set('uton', q.onTheWay === 'only' ? 'igen' : 'nem');
   if (q.image.length) p.set('kep', q.image.map((v) => IMAGE_PARAM[v]).join(','));
+  const tier = TIER_PARAM[q.tier];
+  if (tier) p.set('szint', tier);
   if (q.sort !== DEFAULT_QUERY.sort) p.set('rendezes', SORT_PARAM[q.sort]);
   if (q.dir === 'desc') p.set('irany', 'csokkeno');
   return p;

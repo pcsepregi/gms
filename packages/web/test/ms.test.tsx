@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import type { Card, Stats } from '@gms/shared';
 import { App } from '../src/App';
 import { mockApi, renderWithProviders } from './render';
@@ -17,7 +17,7 @@ function msCard(id: number, p: Partial<Card> = {}): Card {
     setName: 'Prismatic Evolutions',
     setCode: 'PRE',
     cardNumber: `${id}/131`,
-    finish: { id: 1, name: 'Normal', description: null },
+    finish: { id: 1, name: 'Normal', description: null, msGrand: false },
     language: EN,
     note: '',
     image: { status: 'exact', url: null, thumbUrl: null, languageId: null, languageNameHu: null },
@@ -38,6 +38,20 @@ const MS_STATS: Stats = {
   ],
   bySet: [{ key: 'Prismatic Evolutions', label: 'Prismatic Evolutions', owned: 1, all: 3 }],
   byFinish: [{ key: 'Normal', label: 'Normal', owned: 1, all: 3 }],
+  tiers: {
+    base: { owned: 1, all: 3 },
+    master: { owned: 1, all: 3 },
+    grand: { owned: 1, all: 3 },
+  },
+  bySetTier: [
+    {
+      key: 'Prismatic Evolutions',
+      label: 'Prismatic Evolutions',
+      base: { owned: 1, all: 3 },
+      master: { owned: 1, all: 3 },
+      grand: { owned: 1, all: 3 },
+    },
+  ],
   closest: [
     { kind: 'language', key: 'EN', label: 'Angol', owned: 1, all: 3, missing: 2 },
     {
@@ -132,6 +146,78 @@ describe('MS kártyák (T-MS-UI-02)', () => {
       expect(puts.some((u) => u.startsWith('/api/ms/cards/'))).toBe(true);
       expect(puts.every((u) => u.startsWith('/api/ms/'))).toBe(true);
     });
+  });
+});
+
+describe('MS szintek (T-MS-TIER-03)', () => {
+  const TIER_CARDS = [
+    msCard(1, { owned: true }), // 1/131 Normal → Base
+    msCard(2, { cardNumber: '132/131' }), // secret rare → Master
+    msCard(3, { finish: { id: 2, name: 'Cosmos Holo', description: null, msGrand: true } }), // Grand
+  ];
+
+  it('az áttekintésen szintenként látszik a haladás, összesen és setenként', async () => {
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/stats': {
+        body: {
+          ...MS_STATS,
+          tiers: {
+            base: { owned: 1, all: 1 },
+            master: { owned: 1, all: 2 },
+            grand: { owned: 1, all: 3 },
+          },
+          bySetTier: [
+            {
+              key: 'Prismatic Evolutions',
+              label: 'Prismatic Evolutions',
+              base: { owned: 1, all: 1 },
+              master: { owned: 1, all: 2 },
+              grand: { owned: 1, all: 3 },
+            },
+          ],
+        },
+      },
+      '/api/ms/cards': { body: TIER_CARDS },
+    });
+    renderWithProviders(<App />, '/ms');
+    const section = (await screen.findByRole('heading', { name: 'Szintek' })).closest('section')!;
+    const rows = within(section).getAllByTestId('tier-master');
+    expect(rows).toHaveLength(2); // összesen + a set
+    expect(rows[0]).toHaveTextContent('1 / 2');
+    expect(within(section).getAllByTestId('tier-grand')[0]).toHaveTextContent('1 / 3');
+    expect(within(section).getAllByTestId('tier-base')[1]).toHaveTextContent('100%');
+    const href = rows[1]!.getAttribute('href')!;
+    expect(href).toMatch(/^\/ms\/kartyak\?/u);
+    expect(href).toContain('szint=master');
+    expect(href).toContain('allapot=hianyzik');
+    expect(href).toContain('set=Prismatic+Evolutions');
+  });
+
+  it('a Kártyák nézetben szint szerint szűrhető, a táblázat mutatja a szintet', async () => {
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/cards': { body: TIER_CARDS },
+    });
+    renderWithProviders(<App />, '/ms/kartyak?szint=master-extra');
+    expect(await screen.findByTestId('tier-filter')).toHaveValue('masterExtra');
+    expect(await screen.findByText('1 kártya, ebből 1 hiányzik')).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId('tier-filter'), { target: { value: 'grandExtra' } });
+    expect(await screen.findByText('1 kártya, ebből 1 hiányzik')).toBeInTheDocument();
+    expect(document.querySelector('.chips')).toHaveTextContent('Szint: Csak Grand-extra');
+    fireEvent.click(screen.getByRole('button', { name: 'Táblázat' }));
+    expect(await screen.findAllByTestId('card')).toHaveLength(1);
+    expect(screen.getByTestId('card')).toHaveTextContent('Grand Master');
+    fireEvent.change(screen.getByTestId('tier-filter'), { target: { value: 'all' } });
+    expect(document.querySelector('.chips')).toBeNull();
+    expect(await screen.findAllByTestId('card')).toHaveLength(3);
+  });
+
+  it('a GMS Kártyák nézetében nincs szint szűrő', async () => {
+    mockApi({ '/api/health': { body: health }, '/api/cards': { body: [] } });
+    renderWithProviders(<App />, '/kartyak');
+    await screen.findByRole('heading', { name: /Kártyák/u });
+    expect(screen.queryByTestId('tier-filter')).toBeNull();
   });
 });
 

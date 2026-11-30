@@ -502,6 +502,7 @@ Nyitott kérdés Pali felé nincs; minden döntés az üzleti igényből levezet
 | #29 | Fejléc: `Logo` komponens (SVG, `currentColor` + `--accent`), „GMS @ Pallr v<verzió>” a `/api/health` verziójából (`hu.brand`), „GMS Áttekintés” / „GMS Kártyák” menü | K-16 / S-71 | 8.5 |
 | #26 | Szűrt lista szöveges exportja: vágólapra másolás és TXT | K-08 / S-69 | 10. |
 | #31 | MS (Masterset): külön `ms_card`/`ms_set` tábla, `/api/ms/…`, set felvétele és törlése, MS menü és oldalak | K-17 / S-72…S-76 | 18., [MS](masterset.md) |
+| ms-szintek | MS szintek: `finish.ms_grand`, `shared/ms-tiers.ts`, szint szűrő és áttekintés | K-18 / S-77 | 19. |
 | #27, #28 | Önálló „Úton” szűrő (`uton=igen/nem`, legördülő); táblázatfej szerinti rendezés; a szöveges exportban nincs megjegyzés | K-04, K-11 / S-25, S-69, S-70 | 8.3, 10. |
 
 ## 18. MS (Masterset) (K-17)
@@ -517,3 +518,13 @@ Az MS a GMS-től különálló gyűjtemény ugyanabban az SQLite adatbázisban �
 - **Mentés:** a SQLite másolat mindkét gyűjteményt tartalmazza; az XLSX mellett `gms-ms-<dátum>.xlsx` készül az MS-ről; a megőrzés mindkettőre vonatkozik.
 - **Nem része:** Binder az MS-hez, a GMS Binder és Beállítások az MS-t nem érinti.
 
+## 19. MS szintek (K-18)
+
+Az MS lapjai Base, Master vagy Grand Master szintűek; részletek: [MS (Masterset)](masterset.md).
+
+- **Adatmodell** (`005_ms_tiers.sql`): `finish.ms_grand` (0/1, alapértelmezés 1). A migráció a meglévő változatokra beállítja az alapértelmezést, és egy `AFTER INSERT` trigger (`finish_ms_grand_default`) az újonnan létrejövő változatokra is (import, kézi felvétel): `Normal`, `Non-holo`, `Normal Holo`, `Holo` és minden `reverse holo` nevű (kivéve a `stamp` nevűeket) → 0 (Base/Master), a többi → 1 (csak Grand Master). A szabály a `shared/ms-tiers.ts` `defaultMsGrand` függvényében is megvan (teszt veti össze).
+- **Szint a sorra nem tárolódik**, hanem számolódik (`msTier`): ha a sor nyomási változata `msGrand` → `grand`; különben a kártyaszám `n/összes` alakú és n ≤ összes → `base`; minden más (secret rare, `n/összes` fölött, vagy promó, ahol nincs `/`) → `master`. Így a Beállítás módosítása azonnal érvényes, migráció nélkül.
+- **Szűrő** (`card-query.ts`): `CardQuery.tier` (`all|base|master|grand|masterExtra|grandExtra`), URL: `szint=base|master|grand|master-extra|grand-extra`. A `master` kumulatív (Base is), a `grand` mindent tartalmaz, az `…Extra` változatok csak a szint saját többletét.
+- **Statisztika** (`stats.ts`): `Stats.tiers` (összes) és `Stats.bySetTier` (setenként) három, kumulatív haladással (`base ⊆ master ⊆ grand`). A GMS statisztikában is megvannak, de a felület csak az MS-ben mutatja.
+- **API:** `Finish.msGrand` a lookupokban és a kártyák `finish` mezőjében; `PATCH /api/finishes/:id` `{ description?, msGrand? }` (mind opcionális).
+- **Frontend:** `TierSelect` szűrő (csak MS), „Szint” oszlop és részletsor, „Szintek” blokk az MS Áttekintésen, „MS szint” oszlop a Beállítások nyomási változat listájában.

@@ -16,6 +16,8 @@ export interface Finish {
   name: string;
   description: string | null;
   sortOrder: number;
+  /** MS: a nyomási változat csak a Grand Master szintben szerepel (a Base/Master szintben nem). */
+  msGrand: boolean;
 }
 
 export interface Card {
@@ -28,7 +30,7 @@ export interface Card {
   setName: string;
   setCode: string | null;
   cardNumber: string;
-  finish: Pick<Finish, 'id' | 'name' | 'description'>;
+  finish: Pick<Finish, 'id' | 'name' | 'description' | 'msGrand'>;
   language: Pick<Language, 'id' | 'name' | 'nameHu' | 'shortCode' | 'sortOrder'>;
   note: string;
   image: {

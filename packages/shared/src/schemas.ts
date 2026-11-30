@@ -79,7 +79,9 @@ export const finishInputSchema = z
 export type FinishInput = z.input<typeof finishInputSchema>;
 
 /** Nyomási változat leírásának módosítása (S-64/EF1). */
-export const finishPatchSchema = z.object({ description: optionalDescription }).strict();
+export const finishPatchSchema = z
+  .object({ description: optionalDescription.optional(), msGrand: z.boolean().optional() })
+  .strict();
 
 /** Új nyelv (technikai spec 4.1): a magyar név és a rövid kód elhagyható. */
 export const languageInputSchema = z

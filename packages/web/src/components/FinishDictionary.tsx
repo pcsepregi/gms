@@ -146,6 +146,8 @@ export function FinishDictionary() {
   const lookups = useLookups();
   const cards = useCards();
   const [editing, setEditing] = useState<number | null>(null);
+  const update = useUpdateFinish();
+  const toast = useToast();
 
   const counts = useMemo(() => {
     const m = new Map<number, number>();
@@ -159,6 +161,7 @@ export function FinishDictionary() {
   return (
     <div className="stack" data-testid="finish-dictionary">
       <p className="muted">{t.finishesIntro}</p>
+      <p className="muted">{t.msTierIntro}</p>
       <table className="table finish-table">
         <thead>
           <tr>
@@ -167,6 +170,7 @@ export function FinishDictionary() {
             <th scope="col" className="num">
               {t.finishCards}
             </th>
+            <th scope="col">{t.msTierColumn}</th>
             <th scope="col">
               <span className="sr-only">{t.edit}</span>
             </th>
@@ -186,6 +190,23 @@ export function FinishDictionary() {
                 )}
               </td>
               <td className="num">{counts.get(f.id) ?? 0}</td>
+              <td>
+                <select
+                  className="input select"
+                  aria-label={t.msTierSet(f.name, f.msGrand)}
+                  value={f.msGrand ? 'grand' : 'base'}
+                  disabled={update.isPending}
+                  onChange={(e) =>
+                    update.mutate(
+                      { id: f.id, msGrand: e.target.value === 'grand' },
+                      { onError: () => toast({ message: hu.form.saveFailed, tone: 'error' }) },
+                    )
+                  }
+                >
+                  <option value="base">{t.msTierBase}</option>
+                  <option value="grand">{t.msTierGrand}</option>
+                </select>
+              </td>
               <td className="col-action">
                 {editing !== f.id && (
                   <button

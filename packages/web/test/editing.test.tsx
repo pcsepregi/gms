@@ -17,8 +17,8 @@ const LOOKUPS: Lookups = {
     { ...DE, imageCode: 'de' },
   ],
   finishes: [
-    { id: 1, name: 'Normal', description: 'Sima nyomat.', sortOrder: 1 },
-    { id: 2, name: 'Reverse Holo', description: 'Fordított fólia.', sortOrder: 2 },
+    { id: 1, name: 'Normal', description: 'Sima nyomat.', sortOrder: 1, msGrand: false },
+    { id: 2, name: 'Reverse Holo', description: 'Fordított fólia.', sortOrder: 2, msGrand: false },
   ],
   pokemon: ['Alfa', 'Béta'],
   sets: [
@@ -37,7 +37,7 @@ function card(id: number, p: Partial<Card> = {}): Card {
     setName: 'Első set',
     setCode: 'ES',
     cardNumber: '1/10',
-    finish: { id: 1, name: 'Normal', description: 'Sima nyomat.' },
+    finish: { id: 1, name: 'Normal', description: 'Sima nyomat.', msGrand: false },
     language: EN,
     note: '',
     image: { status: 'exact', url: null, thumbUrl: null, languageId: null, languageNameHu: null },
@@ -437,10 +437,23 @@ describe('finish-szótár a Beállításokban (S-64)', () => {
     expect(bodyOf(fetchMock, 'PATCH', '/api/finishes/2')).toEqual({ description: 'Új leírás.' });
   });
 
+  it('MS szint: a nyomási változat átállítható „Csak Grand Master”-re', async () => {
+    const fetchMock = renderSettings({
+      'PATCH /api/finishes/2': { body: { ...LOOKUPS.finishes[1], msGrand: true } },
+    });
+    const dict = await screen.findByTestId('finish-dictionary');
+    const select = within(dict).getByLabelText('Reverse Holo: a Base / Master szintbe tartozik');
+    expect(select).toHaveValue('base');
+    fireEvent.change(select, { target: { value: 'grand' } });
+    await waitFor(() =>
+      expect(bodyOf(fetchMock, 'PATCH', '/api/finishes/2')).toEqual({ msGrand: true }),
+    );
+  });
+
   it('új finish felvétele; létező névre hibaüzenet', async () => {
     let reply: { status: number; body: unknown } = {
       status: 201,
-      body: { id: 9, name: 'Galaxis', description: 'Csillagos', sortOrder: 3 },
+      body: { id: 9, name: 'Galaxis', description: 'Csillagos', sortOrder: 3, msGrand: false },
     };
     const fetchMock = renderSettings({ 'POST /api/finishes': () => reply });
     const form = await screen.findByTestId('new-finish');

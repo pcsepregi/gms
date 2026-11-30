@@ -39,7 +39,7 @@ export function makeCard(spec: CardSpec = {}): Card {
     setName: spec.setName ?? 'Set One',
     setCode: spec.setCode === undefined ? 'S1' : spec.setCode,
     cardNumber,
-    finish: { id: 1, name: finish, description: null },
+    finish: { id: 1, name: finish, description: null, msGrand: false },
     language,
     note: spec.note ?? '',
     image: {

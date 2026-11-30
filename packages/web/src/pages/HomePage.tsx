@@ -6,7 +6,10 @@ import {
   type CardQuery,
   type ClosestGroup,
   type LanguageGroup,
+  type SetTierStat,
   type StatGroup,
+  type TierFilter,
+  type TierProgress,
 } from '@gms/shared';
 import { useStats } from '../api/queries';
 import { CardImage } from '../components/CardImage';
@@ -125,6 +128,63 @@ function LanguageDonuts({
           </Link>
         </li>
       ))}
+    </ul>
+  );
+}
+
+const TIER_ROWS = ['base', 'master', 'grand'] as const;
+
+/** A szint hiányzó lapjaira szűrt lista (a szint szűrője kumulatív: master = Base + Master-extra). */
+function tierLink(base: string, tier: TierFilter, setName?: string): string {
+  return missingLink(base, { tier, ...(setName ? { sets: [setName] } : {}) });
+}
+
+function TierBars({
+  progress,
+  to,
+}: {
+  progress: Record<(typeof TIER_ROWS)[number], TierProgress>;
+  to: (tier: TierFilter) => string;
+}) {
+  const t = hu.home.tiers;
+  return (
+    <ul className="bar-list">
+      {TIER_ROWS.map((k) => (
+        <li key={k}>
+          <Link
+            className="bar-row"
+            to={to(k)}
+            data-complete={progress[k].owned === progress[k].all}
+            data-testid={`tier-${k}`}
+          >
+            <span className="bar-name">{t[k]}</span>
+            <span className="bar-count num">
+              {progress[k].owned} / {progress[k].all}
+            </span>
+            <span className="bar-percent num">
+              {hu.home.percent(percent(progress[k].owned, progress[k].all))}
+            </span>
+            <Bar owned={progress[k].owned} all={progress[k].all} />
+            <span className="sr-only">{t.openMissing}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
+  const t = hu.home.tiers;
+  const { cards } = useCollection();
+  return (
+    <ul className="tier-sets">
+      {sets.map((s) => (
+        <li key={s.key} className="tier-set" data-testid="tier-set">
+          <h3>{s.label}</h3>
+          <TierBars progress={s} to={(tier) => tierLink(cards, tier, s.key)} />
+        </li>
+      ))}
+      {sets.length === 0 && <li className="muted">{t.perSet}</li>}
     </ul>
   );
 }
@@ -262,6 +322,17 @@ export function HomePage() {
               <h2 id="dash-finish">{t.finishes}</h2>
               <BarList groups={s.byFinish} filter={(g) => ({ finishes: [g.key] })} />
             </section>
+
+            {ms && (
+              <section className="dash-card dash-wide" aria-labelledby="dash-tiers">
+                <h2 id="dash-tiers">{t.tiers.heading}</h2>
+                <p className="muted small">{t.tiers.hint}</p>
+                <h3>{t.tiers.total}</h3>
+                <TierBars progress={s.tiers} to={(tier) => tierLink(collection.cards, tier)} />
+                <h3>{t.tiers.perSet}</h3>
+                <SetTiers sets={s.bySetTier} />
+              </section>
+            )}
 
             <section className="dash-card dash-wide" aria-labelledby="dash-sets">
               <h2 id="dash-sets">{t.sets}</h2>

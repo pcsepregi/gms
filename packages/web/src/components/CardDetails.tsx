@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Card } from '@gms/shared';
+import { msTier, type Card } from '@gms/shared';
 import { useDeleteCard, useRefreshImage } from '../api/queries';
 import { useCollection } from '../collection';
 import { cardName } from '../hooks/useOwnedToggle';
@@ -188,6 +188,12 @@ export function CardDetails({ card, loading, onClose, onToggle, onToggleOnTheWay
                 </span>
               )}
             </dd>
+            {collection.ms && (
+              <>
+                <dt>{t.tierLabel}</dt>
+                <dd data-testid="tier-row">{t.tierRow[msTier(card)]}</dd>
+              </>
+            )}
             {!collection.ms && (
               <>
                 <dt>{t.language}</dt>

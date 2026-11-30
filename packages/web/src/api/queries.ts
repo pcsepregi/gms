@@ -258,8 +258,8 @@ export function useCreateFinish() {
 export function useUpdateFinish() {
   const refresh = useRefreshAll();
   return useMutation({
-    mutationFn: ({ id, description }: { id: number; description: string }) =>
-      sendJson<Finish>('PATCH', `/api/finishes/${id}`, { description }),
+    mutationFn: ({ id, ...patch }: { id: number; description?: string; msGrand?: boolean }) =>
+      sendJson<Finish>('PATCH', `/api/finishes/${id}`, patch),
     onSuccess: () => refresh(),
   });
 }
