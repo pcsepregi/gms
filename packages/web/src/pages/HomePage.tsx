@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
   DEFAULT_QUERY,
@@ -11,7 +11,7 @@ import {
   type TierFilter,
   type TierProgress,
 } from '@gms/shared';
-import { useStats } from '../api/queries';
+import { useFillSetLogos, useStats } from '../api/queries';
 import { CardImage } from '../components/CardImage';
 import { CardStrip } from '../components/CardStrip';
 import { useCollection } from '../collection';
@@ -207,6 +207,16 @@ export function HomePage() {
   const ms = collection.ms;
   const stats = useStats();
   const [allSets, setAllSets] = useState(false);
+  // MS: ha egy setnek nincs logója (a TCGcollector akadt), az oldal egyszer megkéri a pótlást.
+  const fillLogos = useFillSetLogos();
+  const logoAsked = useRef(false);
+  const missingLogo = ms && (stats.data?.bySetTier ?? []).some((x) => x.logoUrl === null);
+  useEffect(() => {
+    if (missingLogo && !logoAsked.current) {
+      logoAsked.current = true;
+      fillLogos.mutate();
+    }
+  }, [missingLogo, fillLogos]);
   const t = hu.home;
   const s = stats.data;
   // Az MS-ben a „Pokémon” csoportok kártyanevek (több száz), ezért egyetlen szín jelzi a megvan lapokat.

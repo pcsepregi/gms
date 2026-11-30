@@ -38,6 +38,8 @@ export interface SetPlanRow {
 export interface SetPlan {
   tcSetId: number;
   setName: string;
+  /** A set logója a könyvjelző adatából (ha volt). */
+  logoUrl: string | null;
   cards: TcCard[];
   rows: SetPlanRow[];
   skippedCards: number;
@@ -122,6 +124,7 @@ export function buildSetPlan(db: Db, set: TcSet): SetPlan {
   return {
     tcSetId: set.setId,
     setName,
+    logoUrl: set.logoUrl,
     cards,
     rows,
     skippedCards,
@@ -194,6 +197,8 @@ export interface SetJobOptions {
   http: Http;
   log?: (msg: string, extra?: object) => void;
   now?: () => Date;
+  /** A logó letöltésének újrapróbálkozási szünete (tesztben 0). */
+  logoRetryDelayMs?: number;
 }
 
 const IDLE: SetImportStatus = {
@@ -381,10 +386,41 @@ export class SetImportJob {
       this.status.done++;
     }
     // A logó hiánya nem hiba: a set felvétele ettől még sikeres, a logó később pótolható.
-    await refreshSetLogo(db, this.o.imagesDir, this.o.http, plan.tcSetId, this.o.log).catch(
-      () => false,
-    );
+    // A logó URL-jét a könyvjelző a böngészőből küldi (a Cloudflare ott nem blokkol); ha nincs
+    // vagy nem jön le, a set-oldalról próbáljuk meg újrapróbálkozással.
+    const direct = plan.logoUrl
+      ? await storeLogoFromUrl(db, this.o.imagesDir, this.o.http, plan.tcSetId, plan.logoUrl)
+      : false;
+    if (!direct) {
+      await refreshSetLogo(
+        db,
+        this.o.imagesDir,
+        this.o.http,
+        plan.tcSetId,
+        this.o.log,
+        this.o.logoRetryDelayMs,
+      ).catch(() => false);
+    }
     this.status = { ...this.status, state: 'done', phase: null };
+  }
+}
+
+/** A logó letöltése egy már ismert képtár-URL-ről; igaz, ha eltárolódott. */
+async function storeLogoFromUrl(
+  db: Db,
+  imagesDir: string,
+  http: Http,
+  tcSetId: number,
+  url: string,
+): Promise<boolean> {
+  try {
+    const bytes = await http.bytes(url);
+    const file = bytes ? await storeSetLogo(imagesDir, tcSetId, bytes) : null;
+    if (!file) return false;
+    db.prepare('UPDATE ms_set SET logo_file = ? WHERE tc_id = ?').run(file, tcSetId);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -398,24 +434,35 @@ export async function refreshSetLogo(
   http: Http,
   tcSetId: number,
   log?: (msg: string, extra?: object) => void,
+  retryDelayMs = LOGO_RETRY_DELAY_MS,
 ): Promise<boolean> {
   const row = db.prepare('SELECT logo_file FROM ms_set WHERE tc_id = ?').get(tcSetId) as
     { logo_file: string | null } | undefined;
   if (!row) return false;
-  try {
-    const html = await http.text(setPageUrl(tcSetId), 8 * 1024 * 1024);
-    const url = html ? parseSetLogo(html) : null;
-    const bytes = url ? await http.bytes(url) : null;
-    const file = bytes ? await storeSetLogo(imagesDir, tcSetId, bytes) : null;
-    if (!file) return false;
-    db.prepare('UPDATE ms_set SET logo_file = ? WHERE tc_id = ?').run(file, tcSetId);
-    if (row.logo_file && row.logo_file !== file) removeImageFiles(imagesDir, row.logo_file);
-    return true;
-  } catch (err) {
-    log?.('set logó hiba', { tcSetId, error: (err as Error).message });
-    return false;
+  // A TCGcollector néha köztes oldalt ad az og:image nélkül: kis szünettel újrapróbáljuk.
+  for (let attempt = 1; attempt <= LOGO_ATTEMPTS; attempt++) {
+    try {
+      const html = await http.text(setPageUrl(tcSetId), 8 * 1024 * 1024);
+      const url = html ? parseSetLogo(html) : null;
+      const bytes = url ? await http.bytes(url) : null;
+      const file = bytes ? await storeSetLogo(imagesDir, tcSetId, bytes) : null;
+      if (file) {
+        db.prepare('UPDATE ms_set SET logo_file = ? WHERE tc_id = ?').run(file, tcSetId);
+        if (row.logo_file && row.logo_file !== file) removeImageFiles(imagesDir, row.logo_file);
+        return true;
+      }
+    } catch (err) {
+      log?.('set logó hiba', { tcSetId, attempt, error: (err as Error).message });
+    }
+    if (attempt < LOGO_ATTEMPTS && retryDelayMs > 0) {
+      await new Promise((r) => setTimeout(r, retryDelayMs));
+    }
   }
+  return false;
 }
+
+const LOGO_ATTEMPTS = 4;
+const LOGO_RETRY_DELAY_MS = 4000;
 
 /** A logó nélküli setek logójának pótlása (egy kérés / set, a http kis tempóban küld). */
 export async function fillMissingSetLogos(
@@ -423,6 +470,7 @@ export async function fillMissingSetLogos(
   imagesDir: string,
   http: Http,
   log?: (msg: string, extra?: object) => void,
+  retryDelayMs?: number,
 ): Promise<{ updated: string[]; missing: string[] }> {
   const sets = db
     .prepare('SELECT tc_id, name FROM ms_set WHERE logo_file IS NULL ORDER BY id')
@@ -430,7 +478,8 @@ export async function fillMissingSetLogos(
   const updated: string[] = [];
   const missing: string[] = [];
   for (const s of sets) {
-    ((await refreshSetLogo(db, imagesDir, http, s.tc_id, log)) ? updated : missing).push(s.name);
+    const ok = await refreshSetLogo(db, imagesDir, http, s.tc_id, log, retryDelayMs);
+    (ok ? updated : missing).push(s.name);
   }
   return { updated, missing };
 }

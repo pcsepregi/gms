@@ -351,6 +351,21 @@ export const MS_SETS_KEY = ['ms-sets'] as const;
 export const MS_IMPORT_STATUS_KEY = ['ms-set-import-status'] as const;
 
 /** Az MS felvett setjei (a törléshez). */
+/** A logó nélküli MS setek logójának pótlása (a szerver újrapróbálkozik); utána frissülnek a statisztikák. */
+export function useFillSetLogos() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      sendJson<{ updated: string[]; missing: string[] }>('POST', '/api/ms/sets/logos', {}),
+    onSuccess: async (r) => {
+      if (r.updated.length === 0) return;
+      await Promise.all(
+        [['stats'], MS_SETS_KEY].map((queryKey) => qc.invalidateQueries({ queryKey })),
+      );
+    },
+  });
+}
+
 export const useMsSets = () =>
   useQuery({ queryKey: MS_SETS_KEY, queryFn: () => getJson<SetSummary[]>('/api/ms/sets') });
 

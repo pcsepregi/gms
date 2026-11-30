@@ -85,6 +85,8 @@ export interface AppOptions {
   tcgcollectorHttp?: Http;
   /** A Pokémon törlése előtti mentés (tesztben cserélhető). */
   backupBeforeDelete?: () => Promise<{ file: string }>;
+  /** A set-logó letöltésének újrapróbálkozási szünete ezredmásodpercben (tesztben 0). */
+  logoRetryDelayMs?: number;
 }
 
 export function sendError(
@@ -501,6 +503,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     imagesDir: config.imagesDir,
     http: msHttp,
     log: (msg, extra) => app.log.info(extra ?? {}, msg),
+    logoRetryDelayMs: opts.logoRetryDelayMs,
   });
   app.addHook('onClose', async () => setJob.idle());
   type SetImportBody = { Body: { data?: unknown } | null };
@@ -525,7 +528,13 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     if (setJob.isRunning()) {
       return sendError(reply, 409, 'BUSY', 'Egy set felvétele még folyamatban van.');
     }
-    return fillMissingSetLogos(db, config.imagesDir, msHttp, (m, x) => app.log.warn(x, m));
+    return fillMissingSetLogos(
+      db,
+      config.imagesDir,
+      msHttp,
+      (m, x) => app.log.warn(x, m),
+      opts.logoRetryDelayMs,
+    );
   });
 
   app.post<{ Body: { id?: unknown; confirm?: unknown } | null }>(

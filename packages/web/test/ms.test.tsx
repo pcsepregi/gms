@@ -158,7 +158,7 @@ describe('MS szintek (T-MS-TIER-03)', () => {
   ];
 
   it('az áttekintésen szintenként látszik a haladás, összesen és setenként', async () => {
-    mockApi({
+    const fetchMock = mockApi({
       '/api/health': { body: health },
       '/api/ms/stats': {
         body: {
@@ -189,6 +189,7 @@ describe('MS szintek (T-MS-TIER-03)', () => {
         },
       },
       '/api/ms/cards': { body: TIER_CARDS },
+      'POST /api/ms/sets/logos': { body: { updated: [], missing: ['Shrouded Fable'] } },
     });
     renderWithProviders(<App />, '/ms');
     const section = (await screen.findByRole('heading', { name: 'Szintek' })).closest('section')!;
@@ -215,6 +216,13 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     expect(href).toContain('szint=master');
     expect(href).toContain('allapot=hianyzik');
     expect(href).toContain('set=Prismatic+Evolutions');
+    // A logó nélküli setnél az oldal egyszer megkéri a logók pótlását.
+    await vi.waitFor(() => {
+      const posts = fetchMock.mock.calls.filter(
+        (c) => c[1]?.method === 'POST' && String(c[0]) === '/api/ms/sets/logos',
+      );
+      expect(posts).toHaveLength(1);
+    });
     // A főkör jelmagyarázatában a „Megvan” szín is szerepel.
     const legend = screen.getByRole('list', { name: 'Jelmagyarázat' });
     expect(within(legend).getByText('Megvan')).toBeInTheDocument();

@@ -35,7 +35,7 @@ Az „Új set” oldal alján a felvett setek listája törlés gombbal. Két me
 
 ## Set-logó
 
-A set logóját az app a TCGcollector set-oldalának `og:image` képéből szedi le (átlátszó PNG, eltárolva átlátszó WebP-ként, legfeljebb 480 px szélesen, `msset<set azonosító>-<hash>.webp` néven a képek mappájában). Új set felvételekor a lapképek után automatikusan letöltődik; ha nem sikerül, a set felvétele ettől még sikeres, és a logó utólag pótolható: `POST /api/ms/sets/logos` (a logó nélküli setekre, setenként egy kérés). A logó az Áttekintés szintkártyáin a set neve helyett látszik (sötét témában világos alapon), a név az alternatív szöveg. A set törlésekor a logó is törlődik.
+A set logóját az app a TCGcollector set-oldalának `og:image` képéből szedi le (a „GMS set” könyvjelző a böngészőből elküldi a kép URL-jét, mert a TCGcollector Cloudflare-védelme a szerver set-oldal-kéréseit néha köztes oldallal blokkolja; ha az URL nem érkezik meg, a szerver a set-oldalról próbálja, legfeljebb négyszer, szünettel. **A könyvjelzőt a frissítés után egyszer újra kell húzni a könyvjelzősávra** az „Új set” oldalról, hogy az új változat küldje a logót) (átlátszó PNG, eltárolva átlátszó WebP-ként, legfeljebb 480 px szélesen, `msset<set azonosító>-<hash>.webp` néven a képek mappájában). Új set felvételekor a lapképek után automatikusan letöltődik; ha nem sikerül, a set felvétele ettől még sikeres, és a logó utólag pótolható: `POST /api/ms/sets/logos` (a logó nélküli setekre). Az MS Áttekintés megnyitásakor, ha van logó nélküli set, az oldal egyszer magától megkéri a pótlást. A logó az Áttekintés szintkártyáin a set neve helyett látszik (sötét témában világos alapon), a név az alternatív szöveg. A set törlésekor a logó is törlődik.
 
 ## Mentés és export
 
