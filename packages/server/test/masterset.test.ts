@@ -95,6 +95,7 @@ async function setup(
     version: 't',
     webDistDir: null,
     tcgcollectorHttp: fakeHttp(routes, calls),
+    logoRetryDelayMs: 0,
     ...more,
   });
   return { app, db, config, calls };
@@ -570,9 +571,56 @@ describe('MS: set-logó (T-MS-LOGO-01)', () => {
     expect(fs.existsSync(path.join(ctx.config.imagesDir, file))).toBe(false);
   });
 
+  it('a könyvjelző által küldött logó-URL-ről tölt, a set-oldal (Cloudflare) nélkül is', async () => {
+    const routes = { ...(await fullRoutes()), [LOGO_URL]: await logoPng() };
+    const ctx = await setup(routes, { logoRetryDelayMs: 0 });
+    const res = await post(ctx.app, '/api/ms/sets/import', {
+      data: payload(SET_CARDS, { logo: LOGO_URL }),
+    });
+    expect(res.statusCode).toBe(202);
+    await ctx.app.inject({ url: '/api/ms/sets/import/status', headers: LOCAL_HEADERS });
+    let status: SetImportStatus;
+    do {
+      await new Promise((r) => setTimeout(r, 10));
+      status = (await get(ctx.app, '/api/ms/sets/import/status')) as SetImportStatus;
+    } while (status.state === 'running');
+    expect(status.state).toBe('done');
+    expect(ctx.calls).not.toContain('https://www.tcgcollector.com/sets/11641');
+    expect(
+      ((await get(ctx.app, '/api/ms/sets')) as { logoUrl: string | null }[])[0]!.logoUrl,
+    ).toMatch(/msset11641-/u);
+    // Idegen host nem fogadható el logóként.
+    expect(
+      parseSetPayload(payload(SET_CARDS, { logo: 'https://evil.example/x.png' })).logoUrl,
+    ).toBe(null);
+  });
+
+  it('a köztes (Cloudflare) oldalnál újrapróbál, a harmadik kérésre sikerül', async () => {
+    const routes: Record<string, unknown> = {
+      ...(await fullRoutes()),
+      [LOGO_URL]: await logoPng(),
+    };
+    let n = 0;
+    const base = fakeHttp(routes);
+    const http: Http = {
+      ...base,
+      text: async (url) => {
+        if (url.endsWith('/sets/11641'))
+          return ++n < 3 ? '<title>Just a moment...</title>' : setPage(LOGO_URL);
+        return base.text(url, 1);
+      },
+    };
+    const ctx = await setup(routes, { tcgcollectorHttp: http, logoRetryDelayMs: 0 });
+    expect((await importSet(ctx)).state).toBe('done');
+    expect(n).toBe(3);
+    expect(
+      ((await get(ctx.app, '/api/ms/sets')) as { logoUrl: string | null }[])[0]!.logoUrl,
+    ).toMatch(/msset11641-/u);
+  });
+
   it('logó hiányában a set felvétele sikeres, a pótlás később pótolja', async () => {
     const routes: Record<string, unknown> = { ...(await fullRoutes()) };
-    const ctx = await setup(routes);
+    const ctx = await setup(routes, { logoRetryDelayMs: 0 });
     expect((await importSet(ctx)).state).toBe('done');
     expect(((await get(ctx.app, '/api/ms/sets')) as { logoUrl: string | null }[])[0]!.logoUrl).toBe(
       null,
