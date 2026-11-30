@@ -39,7 +39,7 @@ export function formatCardsText(cards: readonly Card[], opts: TextExportOptions)
   const missing = cards.filter((c) => !c.owned).length;
   const onTheWay = cards.filter((c) => c.onTheWay).length;
   const head = [
-    'Lechonk / Oinkologne Grand Master Set',
+    'GMS – Grand Master Set gyűjtemény',
     `${opts.date} · ${cards.length} kártya, ebből ${missing} hiányzik` +
       (onTheWay > 0 ? `, ${onTheWay} úton` : ''),
   ];
