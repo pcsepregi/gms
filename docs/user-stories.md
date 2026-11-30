@@ -59,7 +59,8 @@ Prioritás: **M** = kötelező az első kiadáshoz, **K** = kívánatos, de az e
 | S-66 | Egységes Pokémon- és setnevek | K-15 | Bővítés (#13) | M |
 | S-67 | Binder nézet | K-12 | Bővítés (#22, #23) | M |
 | S-68 | Böngésző-ikon és fülcím | K-14 | Bővítés (#18) | K |
-| S-69 | Szűrt lista szöveges exportja | K-08 | Bővítés | M |
+| S-69 | Szűrt lista szöveges exportja | K-08 | Bővítés (#26) | M |
+| S-70 | Táblázat rendezése az oszlopfejlécre kattintva | K-04 | Bővítés | M |
 
 ---
 
@@ -120,7 +121,7 @@ EF:
 Mint gyűjtő, szeretném feltételek szerint szűrni a listát, hogy például csak a hiányzó német és francia reverse holókat lássam.
 
 EF:
-1. Szűrhető: Pokémon, nyelv, set, setkód, finish (mindegyikből több is választható), állapot (mind / megvan / hiányzik / úton), képállapot (tartalék / nincs kép).
+1. Szűrhető: Pokémon, nyelv, set, setkód, finish (mindegyikből több is választható), állapot (mind / megvan / hiányzik), külön „Úton” jelölőnégyzet, képállapot (tartalék / nincs kép).
 2. A különböző szűrők ÉS, egy szűrőn belül a választott értékek VAGY kapcsolatban vannak.
 3. A szűrők a kereséssel együtt is működnek.
 4. A találatok száma látszik: "N kártya, ebből M hiányzik".
@@ -137,9 +138,10 @@ EF:
 Mint gyűjtő, szeretném a listát rendezni, hogy a lapokat a nekem megfelelő sorrendben lássam.
 
 EF:
-1. Rendezhető set, kártyaszám, nyelv, Pokémon és utolsó módosítás szerint, növekvő és csökkenő sorrendben.
+1. Rendezhető set, kártyaszám, nyelv, Pokémon, utolsó módosítás, megvan, úton, setkód, nyomási változat és megjegyzés szerint, növekvő és csökkenő sorrendben.
 2. A kártyaszám számként rendeződik (`9/021` a `10/021` előtt).
 3. A nyelvek a rögzített sorrendben jelennek meg (angol, francia, német, …).
+4. Táblázat nézetben az oszlopfejlécre kattintva rendezhető az oszlop szerint (S-70).
 
 ### S-16 Szűrt lista megosztható URL-lel
 Mint gyűjtő, szeretném, hogy a szűrt nézet URL-je megőrizze a szűrőket, hogy könyvjelzőzhessem és a vissza gomb is működjön.
@@ -182,7 +184,7 @@ Mint gyűjtő, szeretném a megrendelt, de még meg nem érkezett lapokat megjel
 EF:
 1. Hiányzó lapon a rácsban, a táblázatban és a részletek panelen egy kattintással „Úton”-ra állítható és visszaállítható; megvan lapon a jelölés nem érhető el.
 2. Az úton lévő lap „Úton” címkét kap, a hiányzók közé számít, de a darabszám külön mutatja („42 kártya, ebből 30 hiányzik (3 úton)”), az áttekintő is („…hiányzik, ebből 3 úton”).
-3. Az állapotszűrőben „Úton” választható (`allapot=uton`).
+3. Az „Úton” önálló jelölőnégyzet a szűrők között (`uton=1`), az állapotszűrő (mind / megvan / hiányzik) mellett, attól függetlenül: pl. Hiányzik + Úton csak a megrendelt lapokat adja. A régi `allapot=uton` hivatkozás ugyanezt jelenti.
 4. A lap „megvan”-ra állításakor (a listából vagy szerkesztéskor) az úton jelölés magától törlődik.
 5. A jelölés tartósan mentődik (adatbázis `on_the_way` oszlop), az exportban „Úton” oszlop van a „Megvan” után, a napi mentés is tartalmazza.
 
@@ -470,3 +472,12 @@ EF:
 5. A formátum nem használ szóközös oszlopigazítást, így proporcionális betűtípusban is olvasható marad.
 6. A vágólapra másolás után értesítés jelenik meg; ha a másolás nem sikerül, hibaüzenet, és a TXT letöltés továbbra is használható.
 7. A TXT fájlneve a szűrőkből készül (pl. `GMS-hianylista-de-2026-11-30.txt`).
+
+### S-70 Táblázat rendezése az oszlopfejlécre kattintva
+Mint gyűjtő, szeretném a táblázat nézetben az oszlopok fejlécére kattintva rendezni a listát, növekvő és csökkenő irányban is.
+
+EF:
+1. Minden adatoszlop fejléce rendez: megvan, úton, Pokémon, set, setkód, kártyaszám, nyomási változat, nyelv, megjegyzés (a kép oszlop nem).
+2. Az első kattintás növekvő rendezést ad, ugyanarra az oszlopra újra kattintva az irány vált; másik oszlopra kattintva újra növekvő.
+3. Az aktív oszlopon nyíl jelzi az irányt (`aria-sort`); a felső Rendezés mező és az irányváltó ugyanazt az állapotot mutatja.
+4. A rendezés az URL-ben van (`rendezes=…&irany=csokkeno`), a szűrők megmaradnak; az egyenlők a többi szempont szerint rendeződnek.

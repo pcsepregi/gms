@@ -19,7 +19,7 @@ import { ChevronIcon } from '../components/icons';
 import { hu } from '../i18n/hu';
 
 const t = hu.binder;
-const OWNED: OwnedFilter[] = ['all', 'owned', 'missing', 'onTheWay'];
+const OWNED: OwnedFilter[] = ['all', 'owned', 'missing'];
 const PAGE_PARAM = 'oldal';
 const NEW_PAGE_KEY = 'gms.binderNewPagePerBlock';
 
@@ -142,10 +142,12 @@ export function BinderPage() {
       ...DEFAULT_QUERY,
       languages: query.languages,
       owned: query.owned,
+      onTheWay: query.onTheWay,
     }),
-    [query.pokemon, query.languages, query.owned],
+    [query.pokemon, query.languages, query.owned, query.onTheWay],
   );
-  const filtering = binderQuery.languages.length > 0 || binderQuery.owned !== 'all';
+  const filtering =
+    binderQuery.languages.length > 0 || binderQuery.owned !== 'all' || binderQuery.onTheWay;
   const matching = useMemo(
     () => new Set(filterCards(binderCards, binderQuery).map((c) => c.id)),
     [binderCards, binderQuery],
@@ -310,6 +312,14 @@ export function BinderPage() {
               </button>
             ))}
           </div>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={query.onTheWay}
+              onChange={(e) => update({ onTheWay: e.target.checked })}
+            />
+            <span>{hu.cards.onTheWayFilter}</span>
+          </label>
           <label className="check binder-option" title={t.newPagePerBlockHint}>
             <input
               type="checkbox"
@@ -322,7 +332,9 @@ export function BinderPage() {
             <button
               type="button"
               className="link-button"
-              onClick={() => update({ pokemon: [], languages: [], owned: 'all' }, 1)}
+              onClick={() =>
+                update({ pokemon: [], languages: [], owned: 'all', onTheWay: false }, 1)
+              }
             >
               {t.clearFilters}
             </button>

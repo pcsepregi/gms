@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
-import type { Card } from '@gms/shared';
+import type { Card, SortDir, SortKey } from '@gms/shared';
 import { hu } from '../i18n/hu';
 import { CardImage } from './CardImage';
+import { SortIcon } from './icons';
 
 const t = hu.cards;
 
@@ -12,34 +13,60 @@ function noteStart(note: string): string {
 
 interface Props {
   cards: Card[];
+  sort: SortKey;
+  dir: SortDir;
+  /** Fejlécre kattintás: új oszlop növekvő rendezéssel, ugyanaz az oszlop irányt vált (S-70). */
+  onSort: (key: SortKey) => void;
   linkSearch: string;
   onToggle: (card: Card) => void;
   onToggleOnTheWay: (card: Card) => void;
 }
 
 /** Sűrű táblázatos nézet (S-11/EF2). */
-export function CardTable({ cards, linkSearch, onToggle, onToggleOnTheWay }: Props) {
+export function CardTable({
+  cards,
+  sort,
+  dir,
+  onSort,
+  linkSearch,
+  onToggle,
+  onToggleOnTheWay,
+}: Props) {
+  /** Rendezhető oszlopfej: gomb a címkével és az irányjelzővel, `aria-sort` a th-n. */
+  const head = (key: SortKey, label: string, className?: string) => (
+    <th
+      scope="col"
+      className={className}
+      aria-sort={sort === key ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}
+    >
+      <button
+        type="button"
+        className="th-sort"
+        aria-label={t.sort.byColumn(label)}
+        onClick={() => onSort(key)}
+      >
+        {label}
+        {sort === key && <SortIcon dir={dir} />}
+      </button>
+    </th>
+  );
   return (
     <div className="table-wrap">
       <table className="table card-table" data-testid="card-table">
         <thead>
           <tr>
-            <th scope="col" className="col-check">
-              {t.columns.owned}
-            </th>
-            <th scope="col" className="col-check">
-              {t.columns.onTheWay}
-            </th>
+            {head('owned', t.columns.owned, 'col-check')}
+            {head('onTheWay', t.columns.onTheWay, 'col-check')}
             <th scope="col" className="col-thumb">
               <span className="sr-only">{t.columns.image}</span>
             </th>
-            <th scope="col">{t.columns.pokemon}</th>
-            <th scope="col">{t.columns.set}</th>
-            <th scope="col">{t.columns.setCode}</th>
-            <th scope="col">{t.columns.number}</th>
-            <th scope="col">{t.columns.finish}</th>
-            <th scope="col">{t.columns.language}</th>
-            <th scope="col">{t.columns.note}</th>
+            {head('pokemon', t.columns.pokemon)}
+            {head('set', t.columns.set)}
+            {head('setCode', t.columns.setCode)}
+            {head('number', t.columns.number)}
+            {head('finish', t.columns.finish)}
+            {head('language', t.columns.language)}
+            {head('note', t.columns.note)}
           </tr>
         </thead>
         <tbody>

@@ -25,7 +25,8 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | „Úton” állapot | K-11 | #20 |
 | Új Pokémon felvétele a TCGcollectorból, Pokémon törlése | K-10, K-13 | #21 |
 | Binder nézet, Pokémon-választó külön binderrel | K-12 | #22, #23 |
-| Szűrt lista szöveges exportja (vágólapra másolás, TXT) | K-08 | Ez a PR |
+| Szűrt lista szöveges exportja (vágólapra másolás, TXT) | K-08 | #26 |
+| Önálló „Úton” szűrő; a táblázat oszlopfejlécre kattintva rendezhető | K-04, K-11 | Ez a PR |
 
 ---
 
@@ -141,7 +142,7 @@ Ugyanaz a Pokémon + set + kártyaszám + finish + nyelv kombináció csak egysz
 
 ### K-04 Keresés és szűrés
 - Gyors, modern, kézre álló keresés: gépelés közben azonnal szűr (pl. set névre, kártyaszámra, megjegyzésre).
-- Szűrés kombinálható feltételekkel: Pokémon, nyelv (több is egyszerre), set, setkód, nyomási változat, állapot (megvan / hiányzik / úton), képállapot.
+- Szűrés kombinálható feltételekkel: Pokémon, nyelv (több is egyszerre), set, setkód, nyomási változat, állapot (megvan / hiányzik), külön „Úton” jelölőnégyzet, képállapot.
 - A szűrők egymásra hatnak: minden szűrő csak azokat az értékeket kínálja (darabszámmal), amelyek a többi aktív szűrővel együtt találatot adnak; a már kiválasztott érték akkor is megmarad, ha 0 találata lenne.
 - A setkód szűrőben a kód mellett a setnév is látszik.
 - Az aktív szűrők jól láthatók és egy mozdulattal törölhetők.
@@ -193,7 +194,7 @@ Ugyanaz a Pokémon + set + kártyaszám + finish + nyelv kombináció csak egysz
 ### K-11 „Úton” állapot
 - Egy hiányzó lap „Úton” jelölést kaphat (megrendeltem, még nem érkezett meg), a rácsból, a táblázatból és a részletek panelről egy kattintással.
 - Az úton lévő lap a hiányzók közé számít, de a listán, a darabszámban és az áttekintőn külön is látszik.
-- A listában az „Úton” állapotra szűrni lehet.
+- A listában az „Úton” külön jelölőnégyzettel szűrhető, függetlenül az állapotszűrőtől (megvan / hiányzik), így kombinálható is.
 - Amikor a lapot „megvan”-ra állítom (szerkesztéskor is), az „Úton” jelölés magától törlődik. Megvan lap nem lehet úton.
 - A jelölés az adatbázisban tartósan mentődik (külön mező), és a mentésben és az exportban („Úton” oszlop) is benne van.
 

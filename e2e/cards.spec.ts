@@ -335,8 +335,8 @@ test('Úton: jelölés a rácson, az Úton szűrő, visszavonás', async ({ page
   const first = page.getByTestId('card').first();
   await first.getByRole('button', { name: /^Úton:/u }).click();
   await expect(first).toHaveAttribute('data-on-the-way', 'true');
-  await page.getByRole('button', { name: 'Úton', exact: true }).click();
-  await expect(page).toHaveURL(/allapot=uton/u);
+  await page.getByRole('checkbox', { name: 'Úton', exact: true }).click();
+  await expect(page).toHaveURL(/allapot=hianyzik&uton=1/u);
   await expect(page.getByTestId('card')).toHaveCount(1);
   // Visszavonás: az állapot marad az eredeti (a többi teszt közös adatbázist használ).
   await page
