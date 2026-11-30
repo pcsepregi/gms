@@ -231,7 +231,7 @@ Jelölés: azonosító · szint · leírás · elvárt eredmény. A story oszlop
 | T-PRF-04 | E | Első betöltés a dashboardig (helyi szerver) | < 1 s |
 | T-PRF-05 | E | Jelölés kattintástól a látható változásig | < 100 ms |
 
-### 4.11 Bővítések az első kiadás után (S-17, S-18, S-25, S-34, S-44, S-45, S-63 … S-70)
+### 4.11 Bővítések az első kiadás után (S-17, S-18, S-25, S-34, S-44, S-45, S-63 … S-71)
 
 A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ellentétben nem mindegyik nevében szerepel a T- azonosító; a „Hol” oszlop alapján kereshetők).
 
@@ -279,6 +279,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-BND-05 | U | S-67/EF1,6 | Oldalak | 12 zseb, az utolsó üres zsebekkel; folyamatos és blokkonként új oldal | `shared/test/binder.test.ts` |
 | T-BND-06 | U | S-67 | Dátumtábla keresése | Kód kötőjel és kis-nagybetű nélkül, utána setnév, végül más régió; ismeretlenre `null` | `shared/test/binder.test.ts` |
 | T-BND-07 | E | S-67/EF1,3,7-9 | Binder oldal böngészőben | 3 × 4 oldal, lapozás, oldalszám; a nemzetközi blokk elöl; a Pokémon-választó külön bindert épít; nyelvszűrő a valódi oldalszámmal; axe | `e2e/binder.spec.ts` |
+| T-HDR-01 | C | S-71/EF1-3 | Fejléc | Logó (SVG), „GMS @ Pallr v0.1.0” a health verziójából, „GMS Áttekintés” és „GMS Kártyák” menü | `web/test/app.test.tsx` |
 | T-FAV-01 | E | S-68 | Böngésző-ikon és fülcím | Az ikon linkjei és a fülcím az `appTitle` | `e2e/dashboard.spec.ts` |
 | T-TXT-01 | U | S-69/EF3-5,7 | Szöveg előállítása | Fejléc (dátum, darabszámok, szűrők), soronként egy kártya ` | ` elválasztóval, setkód nélkül nincs zárójel, a megjegyzés nincs benne; a sorrend a bemeneté; biztonságos fájlnév | `shared/test/text-export.test.ts` |
 | T-TXT-02 | C | S-69/EF1-2,6 | „Másolás szövegként” és „TXT” a felületen | A vágólapra csak a szűrt, látható kártyák kerülnek, a szűrők a fejlécben; értesítés; a TXT a szűrőkből képzett néven töltődik le | `web/test/cards.test.tsx` |
@@ -375,5 +376,6 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-66 | T-REN-01…04 |
 | S-67 | T-BND-01…07, ET-15 |
 | S-68 | T-FAV-01 |
+| S-71 | T-HDR-01 |
 | S-69 | T-TXT-01…03 |
 | S-70 | T-SRT-04, T-SRT-05 |

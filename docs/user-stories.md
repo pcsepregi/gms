@@ -59,6 +59,7 @@ Prioritás: **M** = kötelező az első kiadáshoz, **K** = kívánatos, de az e
 | S-66 | Egységes Pokémon- és setnevek | K-15 | Bővítés (#13) | M |
 | S-67 | Binder nézet | K-12 | Bővítés (#22, #23) | M |
 | S-68 | Böngésző-ikon és fülcím | K-14 | Bővítés (#18) | K |
+| S-71 | Fejléc: logó, név és verzió | K-16 | Bővítés (#29) | K |
 | S-69 | Szűrt lista szöveges exportja | K-08 | Bővítés (#26) | M |
 | S-70 | Táblázat rendezése az oszlopfejlécre kattintva | K-04 | Bővítés | M |
 
@@ -460,6 +461,14 @@ Mint gyűjtő, szeretném a böngészőfülön és a könyvjelzők között kön
 EF:
 1. A fülön saját rajzú, Ultra Ball stílusú ikon látszik (SVG, 32 px-es PNG és Apple touch ikon).
 2. A fül címe az alkalmazás neve (`config.json` `appTitle`, alapból a gyűjtemény neve).
+
+### S-71 Fejléc: logó, név és verzió
+Mint gyűjtő, szeretném, hogy a felület tetején a logó és az app neve látszódjon a verzióval, hogy tudjam, melyik változatot használom.
+
+EF:
+1. A fejlécben a logó (Ultra Ball vonalrajz, `currentColor` és akcentus, világos/sötét módban is jól látszik) és a „GMS @ Pallr v<verzió>” felirat áll.
+2. A verzió a szerver `package.json`-jából jön (`/api/health` `version`), nem kézzel beírt szám.
+3. A menü első két pontja „GMS Áttekintés” és „GMS Kártyák”.
 
 ### S-69 Szűrt lista szöveges exportja
 Mint gyűjtő, szeretném az épp látható, szűrt listát szépen másolható szövegként kimenteni, hogy levélbe vagy chatbe illesztve ne essen szét.

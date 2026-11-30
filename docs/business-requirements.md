@@ -21,6 +21,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | Több képforrás (közvetlen setkódos keresés, ázsiai és koreai hivatalos adatbázis, Limitless), Kép újrakeresése | K-07 | #14, #16, #17 |
 | Saját kártyakép: feltöltés, képlink, vágólap | K-07 | #15 |
 | Ultra Ball stílusú böngésző-ikon, fülcím | K-14 | #18 |
+| Fejléc: logó, „GMS @ Pallr v<verzió>” felirat, „GMS Áttekintés” / „GMS Kártyák” menü | K-16 | #29 |
 | Egymásra ható szűrők | K-04 | #19 |
 | „Úton” állapot | K-11 | #20 |
 | Új Pokémon felvétele a TCGcollectorból, Pokémon törlése | K-10, K-13 | #21 |
@@ -219,6 +220,11 @@ Részletek: [Binder nézet](binder.md).
 ### K-14 Böngésző-ikon és fülcím
 - Az app saját, Ultra Ball stílusú böngésző-ikont kap (saját rajz, nem a hivatalos grafika), Safari és Chrome fülön, könyvjelzőn és a Mac Dockjában is.
 - A böngészőfül címe az alkalmazás neve (a `config.json` `appTitle` értéke).
+
+### K-16 Fejléc: logó, név és verzió
+- A felület tetején a korábbi „Lechonk és Oinkologne gyűjtemény” felirat helyett a logó és a „GMS @ Pallr v<verzió>” felirat áll; a verzió az app tényleges verziója (a szerver `package.json`-ja), nem kézzel beírt szám.
+- A logó egyszínű Ultra Ball vonalrajz egyetlen akcentussal, világos és sötét módban is olvasható.
+- A menüpontok: „GMS Áttekintés”, „GMS Kártyák”, Binder, Beállítások.
 
 ### K-15 Egységes adatok: Pokémon- és setnevek
 - A gyűjteményben csak két Pokémon van: Lechonk és Oinkologne. Az „Oinkologne ex” lapok az Oinkologne alá tartoznak (az „ex” a kártya része, nem külön Pokémon).

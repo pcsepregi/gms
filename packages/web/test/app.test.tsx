@@ -29,6 +29,19 @@ const health = {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe('Fejléc (S-71)', () => {
+  it('logó, "GMS @ Pallr v<verzió>" felirat és GMS-előtagos menü', async () => {
+    mockApi({ '/api/health': { body: health }, '/api/stats': { status: 500, body: {} } });
+    renderWithProviders(<App />, '/beallitasok');
+
+    expect(await screen.findByText('GMS @ Pallr v0.1.0')).toBeInTheDocument();
+    expect(document.querySelector('.app-header svg.app-logo')).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'GMS Áttekintés' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'GMS Kártyák' })).toBeInTheDocument();
+    expect(screen.queryByText('Teszt gyűjtemény', { selector: '.app-title *' })).toBeNull();
+  });
+});
+
 describe('Beállítások oldal (S-02/EF3)', () => {
   it('megmutatja az import összesítőt', async () => {
     mockApi({
@@ -44,7 +57,7 @@ describe('Beállítások oldal (S-02/EF3)', () => {
     expect(within(box).getByText('Német').closest('tr')).toHaveTextContent('2 / 4');
     expect(within(box).getByText(/Új nyomási változatok/u)).toHaveTextContent('Holo');
     expect(within(box).getByText(/Figyelmeztetések \(1\)/u)).toBeInTheDocument();
-    expect(await screen.findByText('Teszt gyűjtemény')).toBeInTheDocument();
+    expect(await screen.findByText('GMS @ Pallr v0.1.0')).toBeInTheDocument();
     expect(await screen.findByText(/Verzió: 0\.1\.0/u)).toBeInTheDocument();
     expect(document.title).toBe('Teszt gyűjtemény');
   });
@@ -69,7 +82,7 @@ describe('Beállítások oldal (S-02/EF3)', () => {
     });
     renderWithProviders(<App />, '/beallitasok');
     expect(await screen.findByRole('alert')).toHaveTextContent('Az adatok nem tölthetők be.');
-    expect(screen.getByText('GMS')).toBeInTheDocument();
+    expect(screen.getByText('GMS @ Pallr')).toBeInTheDocument();
   });
 });
 
