@@ -9,7 +9,7 @@ import { useToast } from './Toasts';
 const t = hu.settings;
 
 /** A második lépés: a megerősítő szót pontosan be kell írni. */
-function TypeToConfirm({
+export function TypeToConfirm({
   pokemon,
   busy,
   error,

@@ -8,6 +8,7 @@ import Fastify, {
 import fastifyStatic from '@fastify/static';
 import type { ApiErrorBody, Health, ImageStatusCounts } from '@gms/shared';
 import type { Config } from './config.js';
+import { GMS, MS, type Collection } from './collection.js';
 import type { Db } from './db/open.js';
 import { z } from 'zod';
 import {
@@ -51,7 +52,21 @@ import {
   previewOf,
 } from './pokemon.js';
 import { PokemonImportJob } from './tcgcollector/job.js';
-import { bookmarkletHref, pokedexPageUrl } from './tcgcollector/parse.js';
+import {
+  DELETE_CONFIRM_TEXT as MS_DELETE_CONFIRM_TEXT,
+  SetImportJob,
+  deleteSet,
+  listSets,
+  planSetImport,
+  previewOfSet,
+  refreshMsImage,
+} from './masterset.js';
+import {
+  bookmarkletHref,
+  pokedexPageUrl,
+  setBookmarkletHref,
+  setPageUrl,
+} from './tcgcollector/parse.js';
 
 export interface AppOptions {
   db: Db;
@@ -125,49 +140,6 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     return { ok: true, version: opts.version, dbPath: config.dbPath, appTitle: config.appTitle };
   });
 
-  app.get('/api/cards', async () => listCards(db));
-
-  app.get('/api/stats', async () => getStats(db));
-
-  app.get<{ Params: { id: string } }>('/api/cards/:id', async (req, reply) => {
-    const id = Number(req.params.id);
-    const card = Number.isInteger(id) && id > 0 ? getCard(db, id) : null;
-    if (!card) return sendError(reply, 404, 'NOT_FOUND', 'A kártya nem található.');
-    return card;
-  });
-
-  app.put<{ Params: { id: string } }>('/api/cards/:id/owned', async (req, reply) => {
-    const id = Number(req.params.id);
-    const body = ownedBodySchema.safeParse(req.body);
-    if (!body.success) {
-      return sendError(reply, 400, 'VALIDATION', 'Hibás kérés: az "owned" mező igaz/hamis legyen.');
-    }
-    const card = Number.isInteger(id) && id > 0 ? setOwned(db, id, body.data.owned) : null;
-    if (!card) return sendError(reply, 404, 'NOT_FOUND', 'A kártya nem található.');
-    return card;
-  });
-
-  app.put<{ Params: { id: string } }>('/api/cards/:id/on-the-way', async (req, reply) => {
-    const id = Number(req.params.id);
-    const body = onTheWayBodySchema.safeParse(req.body);
-    if (!body.success) {
-      return sendError(
-        reply,
-        400,
-        'VALIDATION',
-        'Hibás kérés: az "onTheWay" mező igaz/hamis legyen.',
-      );
-    }
-    try {
-      const card = Number.isInteger(id) && id > 0 ? setOnTheWay(db, id, body.data.onTheWay) : null;
-      if (!card) return sendError(reply, 404, 'NOT_FOUND', 'A kártya nem található.');
-      return card;
-    } catch (err) {
-      if (err instanceof OnTheWayError) return sendError(reply, 400, 'VALIDATION', err.message);
-      throw err;
-    }
-  });
-
   /** Pozitív egész azonosító az útvonalból; ha nem az, `null` (→ 404). */
   const idParam = (raw: string): number | null => {
     const id = Number(raw);
@@ -176,39 +148,6 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const cardNotFound = (reply: FastifyReply) =>
     sendError(reply, 404, 'NOT_FOUND', 'A kártya nem található.');
 
-  app.post('/api/cards', async (req, reply) => {
-    const card = createCard(db, req.body ?? {});
-    opts.collector?.kick();
-    return reply.code(201).send(card);
-  });
-
-  app.patch<{ Params: { id: string } }>('/api/cards/:id', async (req, reply) => {
-    const id = idParam(req.params.id);
-    if (id === null) return cardNotFound(reply);
-    const card = updateCard(db, config.imagesDir, id, req.body ?? {});
-    if (card.image.status === 'pending') opts.collector?.kick();
-    return card;
-  });
-
-  app.delete<{ Params: { id: string } }>('/api/cards/:id', async (req, reply) => {
-    const id = idParam(req.params.id);
-    if (id === null) return cardNotFound(reply);
-    deleteCard(db, config.imagesDir, id);
-    return reply.code(204).send();
-  });
-
-  app.post<{ Params: { id: string } }>('/api/cards/:id/image/refresh', async (req, reply) => {
-    const id = idParam(req.params.id);
-    if (id === null) return cardNotFound(reply);
-    if (opts.collector) {
-      if (!opts.collector.requestRefresh(id)) return cardNotFound(reply);
-    } else {
-      db.prepare(`UPDATE card SET image_status = 'pending' WHERE id = ?`).run(id);
-    }
-    const card = getCard(db, id);
-    return card ?? cardNotFound(reply);
-  });
-
   // Kézi kép: a törzs maga a képfájl (image/*), vagy JSON { url } képlink.
   app.addContentTypeParser(
     /^image\/[\w.+-]+$/u,
@@ -216,39 +155,138 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     (_req, body, done) => done(null, body),
   );
   let imageHttp = opts.imageHttp;
-  app.put<{ Params: { id: string } }>('/api/cards/:id/image', async (req, reply) => {
-    const id = idParam(req.params.id);
-    if (id === null) return cardNotFound(reply);
-    try {
-      let bytes: Buffer | null;
-      let source = MANUAL_UPLOAD_SOURCE;
-      if (Buffer.isBuffer(req.body)) {
-        bytes = req.body;
-      } else {
-        source = parseImageUrl((req.body as { url?: unknown } | null)?.url);
-        imageHttp ??= createHttp({ delayMs: 0 });
-        try {
-          bytes = await imageHttp.bytes(source);
-        } catch {
-          bytes = null;
-        }
-        if (!bytes) {
-          throw new ManualImageError(400, 'DOWNLOAD', 'A kép nem tölthető le erről a linkről.');
-        }
-      }
-      if (!(await setManualImage(db, config.imagesDir, id, bytes, source))) {
-        return cardNotFound(reply);
-      }
-    } catch (err) {
-      if (err instanceof ManualImageError) {
-        return sendError(reply, err.status, err.code, err.message);
-      }
-      throw err;
-    }
-    return getCard(db, id) ?? cardNotFound(reply);
-  });
+  const registerCardRoutes = (
+    base: string,
+    col: Collection,
+    kick: () => void,
+    refreshImage: (id: number) => boolean | Promise<boolean>,
+  ) => {
+    app.get(`${base}/cards`, async () => listCards(db, col));
 
-  app.get('/api/images/status', async (): Promise<ImageStatusCounts> => {
+    app.get(`${base}/stats`, async () => getStats(db, col));
+
+    app.get<{ Params: { id: string } }>(`${base}/cards/:id`, async (req, reply) => {
+      const id = Number(req.params.id);
+      const card = Number.isInteger(id) && id > 0 ? getCard(db, id, col) : null;
+      if (!card) return sendError(reply, 404, 'NOT_FOUND', 'A kártya nem található.');
+      return card;
+    });
+
+    app.put<{ Params: { id: string } }>(`${base}/cards/:id/owned`, async (req, reply) => {
+      const id = Number(req.params.id);
+      const body = ownedBodySchema.safeParse(req.body);
+      if (!body.success) {
+        return sendError(
+          reply,
+          400,
+          'VALIDATION',
+          'Hibás kérés: az "owned" mező igaz/hamis legyen.',
+        );
+      }
+      const card =
+        Number.isInteger(id) && id > 0 ? setOwned(db, id, body.data.owned, new Date(), col) : null;
+      if (!card) return sendError(reply, 404, 'NOT_FOUND', 'A kártya nem található.');
+      return card;
+    });
+
+    app.put<{ Params: { id: string } }>(`${base}/cards/:id/on-the-way`, async (req, reply) => {
+      const id = Number(req.params.id);
+      const body = onTheWayBodySchema.safeParse(req.body);
+      if (!body.success) {
+        return sendError(
+          reply,
+          400,
+          'VALIDATION',
+          'Hibás kérés: az "onTheWay" mező igaz/hamis legyen.',
+        );
+      }
+      try {
+        const card =
+          Number.isInteger(id) && id > 0
+            ? setOnTheWay(db, id, body.data.onTheWay, new Date(), col)
+            : null;
+        if (!card) return sendError(reply, 404, 'NOT_FOUND', 'A kártya nem található.');
+        return card;
+      } catch (err) {
+        if (err instanceof OnTheWayError) return sendError(reply, 400, 'VALIDATION', err.message);
+        throw err;
+      }
+    });
+
+    app.post(`${base}/cards`, async (req, reply) => {
+      const card = createCard(db, req.body ?? {}, new Date(), col);
+      kick();
+      return reply.code(201).send(card);
+    });
+
+    app.patch<{ Params: { id: string } }>(`${base}/cards/:id`, async (req, reply) => {
+      const id = idParam(req.params.id);
+      if (id === null) return cardNotFound(reply);
+      const card = updateCard(db, config.imagesDir, id, req.body ?? {}, new Date(), col);
+      if (card.image.status === 'pending') kick();
+      return card;
+    });
+
+    app.delete<{ Params: { id: string } }>(`${base}/cards/:id`, async (req, reply) => {
+      const id = idParam(req.params.id);
+      if (id === null) return cardNotFound(reply);
+      deleteCard(db, config.imagesDir, id, col);
+      return reply.code(204).send();
+    });
+
+    app.post<{ Params: { id: string } }>(`${base}/cards/:id/image/refresh`, async (req, reply) => {
+      const id = idParam(req.params.id);
+      if (id === null) return cardNotFound(reply);
+      if (!(await refreshImage(id))) return cardNotFound(reply);
+      const card = getCard(db, id, col);
+      return card ?? cardNotFound(reply);
+    });
+
+    app.put<{ Params: { id: string } }>(`${base}/cards/:id/image`, async (req, reply) => {
+      const id = idParam(req.params.id);
+      if (id === null) return cardNotFound(reply);
+      try {
+        let bytes: Buffer | null;
+        let source = MANUAL_UPLOAD_SOURCE;
+        if (Buffer.isBuffer(req.body)) {
+          bytes = req.body;
+        } else {
+          source = parseImageUrl((req.body as { url?: unknown } | null)?.url);
+          imageHttp ??= createHttp({ delayMs: 0 });
+          try {
+            bytes = await imageHttp.bytes(source);
+          } catch {
+            bytes = null;
+          }
+          if (!bytes) {
+            throw new ManualImageError(400, 'DOWNLOAD', 'A kép nem tölthető le erről a linkről.');
+          }
+        }
+        if (!(await setManualImage(db, config.imagesDir, id, bytes, source, new Date(), col))) {
+          return cardNotFound(reply);
+        }
+      } catch (err) {
+        if (err instanceof ManualImageError) {
+          return sendError(reply, err.status, err.code, err.message);
+        }
+        throw err;
+      }
+      return getCard(db, id, col) ?? cardNotFound(reply);
+    });
+  };
+
+  registerCardRoutes(
+    '/api',
+    GMS,
+    () => opts.collector?.kick(),
+    (id) => {
+      if (opts.collector) return opts.collector.requestRefresh(id);
+      db.prepare(`UPDATE card SET image_status = 'pending' WHERE id = ?`).run(id);
+      return true;
+    },
+  );
+
+  const imageCounts = (table: Collection['table']): ImageStatusCounts => {
     const out: ImageStatusCounts = {
       total: 0,
       pending: 0,
@@ -258,14 +296,16 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       error: 0,
     };
     const rows = db
-      .prepare('SELECT image_status AS s, COUNT(*) AS n FROM card GROUP BY image_status')
+      .prepare(`SELECT image_status AS s, COUNT(*) AS n FROM ${table} GROUP BY image_status`)
       .all() as { s: Exclude<keyof ImageStatusCounts, 'total'>; n: number }[];
     for (const r of rows) {
       out[r.s] = r.n;
       out.total += r.n;
     }
     return out;
-  });
+  };
+  app.get('/api/images/status', async () => imageCounts('card'));
+  app.get('/api/ms/images/status', async () => imageCounts('ms_card'));
 
   app.get<{ Params: { file: string } }>('/api/images/:file', async (req, reply) => {
     const file = req.params.file;
@@ -281,6 +321,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   });
 
   app.get('/api/lookups', async () => getLookups(db));
+  app.get('/api/ms/lookups', async () => getLookups(db, MS));
 
   app.post('/api/finishes', async (req, reply) =>
     reply.code(201).send(createFinish(db, req.body ?? {})),
@@ -298,6 +339,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   // Export (S-50, S-51): ids nélkül a teljes gyűjtemény; ids esetén a megadott sorrendben.
   const exportCards = async (
+    col: Collection,
     reply: FastifyReply,
     format: string | undefined,
     rawIds: string[] | undefined,
@@ -306,7 +348,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     if (format !== 'xlsx' && format !== 'csv') {
       return sendError(reply, 400, 'VALIDATION', 'A formátum xlsx vagy csv lehet.');
     }
-    const all = listCards(db);
+    const all = listCards(db, col);
     let cards: Card[] = all;
     if (rawIds !== undefined) {
       const byId = new Map(all.map((c) => [c.id, c]));
@@ -320,7 +362,12 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       cards = ids.map((id) => byId.get(id)).filter((c): c is Card => c !== undefined);
     }
     const fmt = format as ExportFormat;
-    const fileName = exportFileName(fmt, cards === all ? null : safeNamePart(name));
+    const fileName = exportFileName(
+      fmt,
+      cards === all ? null : safeNamePart(name),
+      new Date(),
+      col.id === 'ms' ? 'MS' : 'GMS',
+    );
     const body = fmt === 'xlsx' ? await toXlsx(cards) : toCsv(cards);
     const type =
       fmt === 'xlsx'
@@ -332,25 +379,36 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       .send(body);
   };
 
-  app.get<{ Querystring: { format?: string; ids?: string; name?: string } }>(
-    '/api/export',
-    async (req, reply) =>
-      exportCards(
-        reply,
-        req.query.format,
-        req.query.ids === undefined ? undefined : [req.query.ids],
-        req.query.name,
-      ),
-  );
+  const registerExport = (base: string, col: Collection) => {
+    app.get<{ Querystring: { format?: string; ids?: string; name?: string } }>(
+      `${base}/export`,
+      async (req, reply) =>
+        exportCards(
+          col,
+          reply,
+          req.query.format,
+          req.query.ids === undefined ? undefined : [req.query.ids],
+          req.query.name,
+        ),
+    );
 
-  app.post<{ Body: { format?: string; ids?: number[]; name?: string } }>(
-    '/api/export',
-    async (req, reply) => {
-      const b = req.body ?? {};
-      const ids = Array.isArray(b.ids) ? b.ids.map(String) : undefined;
-      return exportCards(reply, b.format, ids, typeof b.name === 'string' ? b.name : undefined);
-    },
-  );
+    app.post<{ Body: { format?: string; ids?: number[]; name?: string } }>(
+      `${base}/export`,
+      async (req, reply) => {
+        const b = req.body ?? {};
+        const ids = Array.isArray(b.ids) ? b.ids.map(String) : undefined;
+        return exportCards(
+          col,
+          reply,
+          b.format,
+          ids,
+          typeof b.name === 'string' ? b.name : undefined,
+        );
+      },
+    );
+  };
+  registerExport('/api', GMS);
+  registerExport('/api/ms', MS);
 
   app.get('/api/backup/status', async () =>
     backupStatus(db, config, new Date(), isBackupRunning()),
@@ -421,6 +479,57 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       }
       const backup = opts.backupBeforeDelete ?? (() => runBackupExclusive(db, config));
       return deletePokemon(db, config, name, req.body?.confirm, backup);
+    },
+  );
+
+  // MS (Masterset): angol set-masterset-ek, a GMS-től külön gyűjteményben.
+  const msHttp = opts.tcgcollectorHttp ?? createHttp({ delayMs: 1000 });
+  registerCardRoutes(
+    '/api/ms',
+    MS,
+    () => undefined,
+    (id) => refreshMsImage(db, config.imagesDir, msHttp, id),
+  );
+  app.get('/api/ms/sets', async () => listSets(db));
+  app.get('/api/ms/bookmarklet', async () => ({
+    href: setBookmarkletHref(),
+    setsUrl: `${setPageUrl(0).replace(/0$/u, '').replace(/\/$/u, '')}/intl`,
+  }));
+  const setJob = new SetImportJob({
+    db,
+    imagesDir: config.imagesDir,
+    http: msHttp,
+    log: (msg, extra) => app.log.info(extra ?? {}, msg),
+  });
+  app.addHook('onClose', async () => setJob.idle());
+  type SetImportBody = { Body: { data?: unknown } | null };
+
+  app.post<SetImportBody>('/api/ms/sets/preview', BIG_BODY, async (req) =>
+    previewOfSet(planSetImport(db, req.body?.data)),
+  );
+
+  app.post<SetImportBody>('/api/ms/sets/import', BIG_BODY, async (req, reply) => {
+    if (setJob.isRunning()) {
+      return sendError(reply, 409, 'BUSY', 'Már folyamatban van egy set felvétele.');
+    }
+    const plan = planSetImport(db, req.body?.data);
+    setJob.start(plan);
+    return reply.code(202).send(setJob.current);
+  });
+
+  app.get('/api/ms/sets/import/status', async () => setJob.current);
+
+  app.post<{ Body: { id?: unknown; confirm?: unknown } | null }>(
+    '/api/ms/sets/delete',
+    async (req, reply) => {
+      if (setJob.isRunning()) {
+        return sendError(reply, 409, 'BUSY', 'Egy set felvétele még folyamatban van.');
+      }
+      if (req.body?.confirm === MS_DELETE_CONFIRM_TEXT && isBackupRunning()) {
+        return sendError(reply, 409, 'BUSY', 'Éppen fut egy mentés, próbáld újra pár perc múlva.');
+      }
+      const backup = opts.backupBeforeDelete ?? (() => runBackupExclusive(db, config));
+      return deleteSet(db, config, req.body?.id, req.body?.confirm, backup);
     },
   );
 

@@ -501,4 +501,19 @@ Nyitott kérdés Pali felé nincs; minden döntés az üzleti igényből levezet
 | #23 | Binder: a Pokémon-választó külön bindert épít | K-12 / S-67 | [Binder](binder.md) |
 | #29 | Fejléc: `Logo` komponens (SVG, `currentColor` + `--accent`), „GMS @ Pallr v<verzió>” a `/api/health` verziójából (`hu.brand`), „GMS Áttekintés” / „GMS Kártyák” menü | K-16 / S-71 | 8.5 |
 | #26 | Szűrt lista szöveges exportja: vágólapra másolás és TXT | K-08 / S-69 | 10. |
+| #31 | MS (Masterset): külön `ms_card`/`ms_set` tábla, `/api/ms/…`, set felvétele és törlése, MS menü és oldalak | K-17 / S-72…S-76 | 18., [MS](masterset.md) |
 | #27, #28 | Önálló „Úton” szűrő (`uton=igen/nem`, legördülő); táblázatfej szerinti rendezés; a szöveges exportban nincs megjegyzés | K-04, K-11 / S-25, S-69, S-70 | 8.3, 10. |
+
+## 18. MS (Masterset) (K-17)
+
+Az MS a GMS-től különálló gyűjtemény ugyanabban az SQLite adatbázisban és ugyanabban az appban. Részletek: [MS (Masterset)](masterset.md).
+
+- **Adatmodell** (`004_masterset.sql`): `ms_card` a `card` táblával azonos oszlopokkal (a nyelv mindig az angol rekord), `ms_set` (`tc_id`, `name`, `code`, `imported_at`) a felvett setekhez. A `finish` és a `language` közös. Az MS lapjai soha nem a `card` táblában vannak, így egy lekérdezés sem keveri őket.
+- **Gyűjtemény-absztrakció** (`server/src/collection.ts`): `GMS` és `MS` leíró (tábla, képfájl-előtag, természetes kulcs előtag). A `cards.ts`, `editing.ts`, `images/manual.ts` függvényei opcionális `col` paramétert kapnak (alapértelmezés: GMS), így a GMS viselkedése változatlan. Az MS természetes kulcsa `ms|` előtagot kap; a képfájlnév `ms<azonosító>-<hash>.webp` (az `IMAGE_FILE_RE` ezt is elfogadja), hogy a két tábla azonosítói ne ütközzenek.
+- **API:** a kártya-végpontok az `/api/ms/…` előtaggal is léteznek (`cards`, `cards/:id`, `owned`, `on-the-way`, `image`, `image/refresh`, `stats`, `lookups`, `images/status`, `export`), ugyanazzal a válaszalakkal. Továbbá: `GET /api/ms/sets`, `GET /api/ms/bookmarklet`, `POST /api/ms/sets/preview`, `POST /api/ms/sets/import` (202, `409 BUSY` / `409 EXISTS`), `GET /api/ms/sets/import/status`, `POST /api/ms/sets/delete` (`{ id, confirm }`).
+- **Set felvétele** (`masterset.ts`, `tcgcollector/parse.ts`): a set-könyvjelző (`SET_BOOKMARKLET_SOURCE`) a set-oldal `appState`-jéből és a rács elemeiből készít JSON-t (`gms: "tcgcollector-set"`); `buildSetPlan` lap × variáns sorokat tervez (csak `Intl` régió; a variánsnevek a `VARIANT_ALIASES` szerint a meglévő nyomási változatokra képződnek, egyébként új nyomási változat), `SetImportJob` háttérben letölti a lapok oldalait és képeit, és egy tranzakcióban ment. A set-oldal egy oldal (nincs lapozás), a TCGcollector `allCardVariants` módjában minden variáns szerepel.
+- **Törlés:** `deleteSet` mentés után törli a set lapjait, képeit és sorát (sikertelen mentésnél semmit).
+- **Frontend:** `CollectionProvider` (`web/src/collection.tsx`) adja az API-előtagot és útvonalat; a lekérdezések kulcsa az MS-nél `[…, 'ms']`, így a gyorsítótárak külön vannak. Az oldalak (`HomePage`, `CardsPage`, `CardForm`, `CardDetails`, rács, táblázat) a környezetből választanak: az MS-ben nincs nyelv és nyelv szűrő, a „Pokémon” „Kártya neve”. Útvonalak: `/ms`, `/ms/kartyak[/uj|/:id]`, `/ms/setek`.
+- **Mentés:** a SQLite másolat mindkét gyűjteményt tartalmazza; az XLSX mellett `gms-ms-<dátum>.xlsx` készül az MS-ről; a megőrzés mindkettőre vonatkozik.
+- **Nem része:** Binder az MS-hez, a GMS Binder és Beállítások az MS-t nem érinti.
+

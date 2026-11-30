@@ -1,0 +1,42 @@
+# MS (Masterset)
+
+Az MS a GMS mellett egy **második, teljesen különálló gyűjtemény**: azoknak a Pokémon TCG setekből álló masterset-eknek a nyilvántartása, amelyeket felveszel. Csak angol (nemzetközi) lapok szerepelnek benne. A két gyűjtemény lapjai nem keverednek: ha egy Lechonk szerepel az MS-ben, az nem jelenti, hogy a GMS-ben is megvan, és fordítva.
+
+## Menü
+
+- **GMS Áttekintés, GMS Kártyák:** a Lechonk / Oinkologne gyűjtemény, ahogy eddig.
+- **MS Áttekintés** (`/ms`): megvan / összes, kördiagram, setenkénti haladás, majdnem kész setek, finish szerinti bontás, véletlen kártyák sávja, legutóbb megszerzett lapok. Nincs nyelv- és Pokémon-blokk.
+- **MS Kártyák** (`/ms/kartyak`): rács és táblázat, keresés, szűrők (kártya neve, set, setkód, nyomási változat, kép, megvan, úton), rendezés, részletek, szerkesztés, törlés, saját kép, export (XLSX, CSV, szöveg). Nincs nyelv; a „Pokémon” helyett „Kártya neve” szerepel.
+- **Új set** (`/ms/setek`, az MS Kártyák „Új set” gombjáról): set felvétele a TCGcollectorról, és a felvett setek listája törléssel.
+- A Binder és a Beállítások a GMS-ről szól, az MS-t nem érinti.
+
+## Set felvétele
+
+1. **Egyszeri előkészítés:** az „Új set” oldalon húzd a „GMS set” gombot a böngésző könyvjelzősávjára (Cmd+Shift+B mutatja). Ez más, mint az Új Pokémon „GMS” könyvjelzője: ez a TCGcollector **set-oldalain** működik.
+2. Nyisd meg a TCGcollector nemzetközi setlistáját (az oldalon a link), kattints a kívánt setre (pl. Prismatic Evolutions), várd meg, amíg betölt, és kattints a „GMS set” könyvjelzőre. A nemzetközi (Intl) régió legyen kiválasztva.
+3. Gyere vissza az appba, és illeszd be a vágólap tartalmát (Cmd+V). Az app előnézetet mutat (lapok, variánsok, sorok, új nyomási változatok, becsült idő), és semmit nem ír az adatbázisba.
+4. A „Felvétel indítása” után a háttérben letöltődik minden lap saját oldala (szettkód, nagy kép), majd egy tranzakcióban bekerülnek a sorok, végül a képek. Kb. 1 kérés/másodperc, egy set pár perc. Közben használhatod az appot.
+
+Szabályok:
+
+- Minden lap **minden variánsa külön sor**, „nincs meg” állapotban, a megjegyzésben `Forrás: <TCGcollector lap linkje>`.
+- A variánsnevek a GMS meglévő nyomási változataira képződnek (`VARIANT_ALIASES`), ami nem egyezik, az új nyomási változat lesz a TCGcollector nevével. A nyomási változatok listája közös a két gyűjteményben.
+- A kártya neve a TCGcollector lapcíméből jön (lehet Pokémon, Trainer vagy Energy).
+- Már felvett setet az app nem vesz fel újra. Törlés után újra felvehető.
+- Hálózati hiba esetén semmi nem kerül be.
+- A TCGcollector feltételei ugyanazok, mint az Új Pokémon esetében ([Új Pokémon](new-pokemon.md)): csak a te kérésedre, kis tempóban, egy setre fut; az oldalak tükrözése nincs.
+
+A kezdeti setek: Scarlet & Violet (alapsor), Shrouded Fable, Journey Together, Destined Rivals, Prismatic Evolutions, Scarlet & Violet Promos (a TCGcollectoron 258, 99, 190, 244, 180 és 226 lap).
+
+## Set törlése
+
+Az „Új set” oldal alján a felvett setek listája törlés gombbal. Két megerősítés: Igen / Nem, majd a `TÖRÖLHETŐ` szó beírása. A törlés előtt mentés készül a szokásos helyre (OneDrive GMS mappa); ha a mentés nem sikerül, semmi nem törlődik. Sikeres mentés után a set lapjai és képei törlődnek; a GMS-hez nem nyúl.
+
+## Mentés és export
+
+- A napi mentés SQLite másolata az MS-t is tartalmazza (ugyanabban az adatbázisban van); az XLSX mellett `gms-ms-ÉÉÉÉ-HH-NN.xlsx` készül az MS lapjairól.
+- Az MS Kártyák Export gombjai az MS lapjait adják (`MS-…` fájlnév).
+
+## Műszaki háttér
+
+[Technikai specifikáció 18. fejezet](technical-spec.md), tesztek: [Tesztspecifikáció 4.12](test-spec.md).

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import type { Card } from '@gms/shared';
 import { useCards } from '../api/queries';
+import { useCollection } from '../collection';
 import { hu } from '../i18n/hu';
 
 export const STRIP_SIZE = 15;
@@ -30,6 +31,7 @@ export function pickRandom(cards: readonly Card[], seed: number, n = STRIP_SIZE)
  */
 export function CardStrip() {
   const cards = useCards();
+  const collection = useCollection();
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
   const picked = useMemo(() => pickRandom(cards.data ?? [], seed), [cards.data, seed]);
   if (picked.length === 0) return null;
@@ -38,7 +40,7 @@ export function CardStrip() {
       <ul>
         {picked.map((c) => (
           <li key={c.id} data-owned={String(c.owned)}>
-            <Link to={`/kartyak/${c.id}`} title={c.displayId}>
+            <Link to={`${collection.cards}/${c.id}`} title={c.displayId}>
               <img src={c.image.thumbUrl ?? c.image.url!} alt={c.displayId} loading="lazy" />
             </Link>
           </li>

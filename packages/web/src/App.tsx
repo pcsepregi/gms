@@ -8,6 +8,8 @@ import { hu } from './i18n/hu';
 import { BinderPage } from './pages/BinderPage';
 import { CardsPage } from './pages/CardsPage';
 import { HomePage } from './pages/HomePage';
+import { MsSetsPage } from './pages/MsSetsPage';
+import { CollectionProvider, MS_COLLECTION } from './collection';
 import { NewPokemonPage } from './pages/NewPokemonPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ThemeSwitch } from './theme';
@@ -41,6 +43,10 @@ export function App() {
             {hu.nav.home}
           </NavLink>
           <NavLink to="/kartyak">{hu.nav.cards}</NavLink>
+          <NavLink to="/ms" end>
+            {hu.nav.msHome}
+          </NavLink>
+          <NavLink to="/ms/kartyak">{hu.nav.msCards}</NavLink>
           <NavLink to="/binder">{hu.nav.binder}</NavLink>
           <NavLink to="/beallitasok">{hu.nav.settings}</NavLink>
         </nav>
@@ -55,6 +61,46 @@ export function App() {
           <Route path="/kartyak/uj" element={<CardsPage creating />} />
           <Route path="/kartyak/:id" element={<CardsPage />} />
           <Route path="/binder" element={<BinderPage />} />
+          <Route
+            path="/ms"
+            element={
+              <CollectionProvider collection={MS_COLLECTION}>
+                <HomePage />
+              </CollectionProvider>
+            }
+          />
+          <Route
+            path="/ms/kartyak"
+            element={
+              <CollectionProvider collection={MS_COLLECTION}>
+                <CardsPage />
+              </CollectionProvider>
+            }
+          />
+          <Route
+            path="/ms/kartyak/uj"
+            element={
+              <CollectionProvider collection={MS_COLLECTION}>
+                <CardsPage creating />
+              </CollectionProvider>
+            }
+          />
+          <Route
+            path="/ms/kartyak/:id"
+            element={
+              <CollectionProvider collection={MS_COLLECTION}>
+                <CardsPage />
+              </CollectionProvider>
+            }
+          />
+          <Route
+            path="/ms/setek"
+            element={
+              <CollectionProvider collection={MS_COLLECTION}>
+                <MsSetsPage />
+              </CollectionProvider>
+            }
+          />
           <Route path="/pokemon/uj" element={<NewPokemonPage />} />
           <Route path="/beallitasok" element={<SettingsPage />} />
         </Routes>

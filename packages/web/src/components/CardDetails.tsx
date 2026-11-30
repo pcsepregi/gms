@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Card } from '@gms/shared';
 import { useDeleteCard, useRefreshImage } from '../api/queries';
+import { useCollection } from '../collection';
 import { cardName } from '../hooks/useOwnedToggle';
 import { hu } from '../i18n/hu';
 import { CardForm } from './CardForm';
@@ -46,6 +47,7 @@ export function CardDetails({ card, loading, onClose, onToggle, onToggleOnTheWay
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [shownId, setShownId] = useState(card?.id);
+  const collection = useCollection();
   const remove = useDeleteCard();
   const refreshImage = useRefreshImage();
   const toast = useToast();
@@ -186,10 +188,14 @@ export function CardDetails({ card, loading, onClose, onToggle, onToggleOnTheWay
                 </span>
               )}
             </dd>
-            <dt>{t.language}</dt>
-            <dd>
-              {card.language.nameHu} <span className="muted">({card.language.shortCode})</span>
-            </dd>
+            {!collection.ms && (
+              <>
+                <dt>{t.language}</dt>
+                <dd>
+                  {card.language.nameHu} <span className="muted">({card.language.shortCode})</span>
+                </dd>
+              </>
+            )}
             <dt>{t.displayId}</dt>
             <dd className="mono">{card.displayId}</dd>
           </dl>

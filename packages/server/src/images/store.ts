@@ -25,6 +25,7 @@ export async function storeImage(
   imagesDir: string,
   cardId: number,
   bytes: Buffer,
+  prefix = '',
 ): Promise<string | null> {
   try {
     const main = await sharp(bytes)
@@ -37,7 +38,7 @@ export async function storeImage(
       .webp({ quality: 80 })
       .toBuffer();
     const hash = crypto.createHash('sha1').update(main).digest('hex').slice(0, 8);
-    const file = `${cardId}-${hash}.webp`;
+    const file = `${prefix}${cardId}-${hash}.webp`;
     fs.mkdirSync(imagesDir, { recursive: true });
     writeAtomic(path.join(imagesDir, file), main);
     writeAtomic(path.join(imagesDir, thumbName(file)), thumb);
@@ -62,4 +63,4 @@ export function removeImageFiles(imagesDir: string, file: string | null): void {
 }
 
 /** A kiszolgálható fájlnevek alakja (útvonal-bejárás ellen, T-IMG-08). */
-export const IMAGE_FILE_RE = /^\d+-[0-9a-f]{8}(?:-thumb)?\.webp$/u;
+export const IMAGE_FILE_RE = /^(?:ms)?\d+-[0-9a-f]{8}(?:-thumb)?\.webp$/u;

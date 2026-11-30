@@ -1,0 +1,199 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import type { Card, Stats } from '@gms/shared';
+import { App } from '../src/App';
+import { mockApi, renderWithProviders } from './render';
+
+const health = { ok: true, version: '0.2.0', dbPath: '/x', appTitle: 'Teszt' };
+const EN = { id: 1, name: 'English', nameHu: 'Angol', shortCode: 'EN', sortOrder: 1 };
+
+function msCard(id: number, p: Partial<Card> = {}): Card {
+  return {
+    id,
+    displayId: `EN-Eevee-${id}-Normal`,
+    owned: false,
+    onTheWay: false,
+    pokemon: 'Eevee',
+    setName: 'Prismatic Evolutions',
+    setCode: 'PRE',
+    cardNumber: `${id}/131`,
+    finish: { id: 1, name: 'Normal', description: null },
+    language: EN,
+    note: '',
+    image: { status: 'exact', url: null, thumbUrl: null, languageId: null, languageNameHu: null },
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+    ...p,
+  };
+}
+
+const MS_CARDS = [msCard(1, { owned: true }), msCard(2), msCard(3, { pokemon: 'Umbreon' })];
+
+const MS_STATS: Stats = {
+  total: { owned: 1, all: 3, onTheWay: 0 },
+  byLanguage: [{ key: 'EN', label: 'Angol', owned: 1, all: 3, ownedByPokemon: { Eevee: 1 } }],
+  byPokemon: [
+    { key: 'Eevee', label: 'Eevee', owned: 1, all: 2 },
+    { key: 'Umbreon', label: 'Umbreon', owned: 0, all: 1 },
+  ],
+  bySet: [{ key: 'Prismatic Evolutions', label: 'Prismatic Evolutions', owned: 1, all: 3 }],
+  byFinish: [{ key: 'Normal', label: 'Normal', owned: 1, all: 3 }],
+  closest: [
+    { kind: 'language', key: 'EN', label: 'Angol', owned: 1, all: 3, missing: 2 },
+    {
+      kind: 'set',
+      key: 'Prismatic Evolutions',
+      label: 'Prismatic Evolutions',
+      owned: 1,
+      all: 3,
+      missing: 2,
+    },
+  ],
+  recent: [],
+};
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('MS menü és áttekintés (T-MS-UI-01)', () => {
+  it('az MS áttekintés az MS API-t használja, nyelv- és Pokémon-blokk nélkül', async () => {
+    const fetchMock = mockApi({
+      '/api/health': { body: health },
+      '/api/ms/stats': { body: MS_STATS },
+      '/api/ms/cards': { body: MS_CARDS },
+    });
+    renderWithProviders(<App />, '/ms');
+
+    expect(await screen.findByTestId('hero-owned')).toHaveTextContent('1');
+    expect(screen.getByText('1 / 3 kártya megvan')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Nyelvek' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Pokémonok' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Setek' })).toBeInTheDocument();
+    // Majdnem kész: csak setek, nyelv nincs.
+    const closest = screen.getByRole('heading', { name: 'Majdnem kész' }).closest('section')!;
+    expect(within(closest).getByText(/Prismatic Evolutions/u)).toBeInTheDocument();
+    expect(within(closest).queryByText(/Angol/u)).toBeNull();
+    // A hiányzó lapokra mutató link az MS listára visz.
+    const setLink = within(
+      screen.getByRole('heading', { name: 'Setek' }).closest('section')!,
+    ).getAllByRole('link')[0]!;
+    expect(setLink.getAttribute('href')).toMatch(/^\/ms\/kartyak\?/u);
+    const urls = fetchMock.mock.calls.map((c) => String(c[0]));
+    expect(urls).toContain('/api/ms/stats');
+    expect(urls).not.toContain('/api/stats');
+  });
+
+  it('üres MS: set felvételére mutató link', async () => {
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/stats': {
+        body: { ...MS_STATS, total: { owned: 0, all: 0, onTheWay: 0 }, bySet: [] },
+      },
+      '/api/ms/cards': { body: [] },
+    });
+    renderWithProviders(<App />, '/ms');
+    expect(await screen.findByText(/Még nincs felvett set az MS-ben/u)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Set felvétele' })).toHaveAttribute(
+      'href',
+      '/ms/setek',
+    );
+  });
+});
+
+describe('MS kártyák (T-MS-UI-02)', () => {
+  it('lista az MS API-ból: nincs nyelv szűrő és nyelv oszlop, Kártya neve szűrő, Új set', async () => {
+    const fetchMock = mockApi({
+      '/api/health': { body: health },
+      '/api/ms/cards': { body: MS_CARDS },
+    });
+    renderWithProviders(<App />, '/ms/kartyak');
+    expect(await screen.findAllByText('Eevee')).not.toHaveLength(0);
+    expect(screen.getByRole('link', { name: 'Új set' })).toHaveAttribute('href', '/ms/setek');
+    expect(screen.queryByRole('link', { name: 'Új Pokémon' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Kártya neve/u })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Nyelv/u })).toBeNull();
+    const urls = fetchMock.mock.calls.map((c) => String(c[0]));
+    expect(urls).toContain('/api/ms/cards');
+    expect(urls).not.toContain('/api/cards');
+  });
+
+  it('a megvan jelölés az MS végpontra megy', async () => {
+    const fetchMock = mockApi({
+      '/api/health': { body: health },
+      '/api/ms/cards': { body: MS_CARDS },
+      'PUT /api/ms/cards/2/owned': { body: msCard(2, { owned: true }) },
+    });
+    renderWithProviders(<App />, '/ms/kartyak');
+    const btn = await screen.findByRole('button', { name: /^Megvan: Eevee 2\/131/u });
+    btn.click();
+    await vi.waitFor(() => {
+      const puts = fetchMock.mock.calls
+        .filter((c) => c[1]?.method === 'PUT')
+        .map((c) => String(c[0]));
+      expect(puts.some((u) => u.startsWith('/api/ms/cards/'))).toBe(true);
+      expect(puts.every((u) => u.startsWith('/api/ms/'))).toBe(true);
+    });
+  });
+});
+
+describe('MS setek (T-MS-UI-03)', () => {
+  it('könyvjelző, beillesztés ellenőrzése, előnézet és felvett setek listája', async () => {
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/bookmarklet': {
+        body: { href: 'javascript:void(0)', setsUrl: 'https://www.tcgcollector.com/sets/intl' },
+      },
+      '/api/ms/sets/import/status': {
+        body: {
+          state: 'idle',
+          setName: null,
+          phase: null,
+          done: 0,
+          total: 0,
+          created: 0,
+          imagesOk: 0,
+          imagesMissing: 0,
+          setCodesMissing: 0,
+          message: null,
+        },
+      },
+      '/api/ms/sets': {
+        body: [{ id: 1, name: 'Prismatic Evolutions', code: 'PRE', cards: 5, owned: 2 }],
+      },
+      'POST /api/ms/sets/preview': {
+        body: {
+          setId: 11641,
+          setName: 'Prismatic Evolutions',
+          cards: 180,
+          variants: 460,
+          rows: 460,
+          newFinishes: ['Jumbo Size'],
+          skippedCards: 0,
+          intl: true,
+          estimatedSeconds: 360,
+        },
+      },
+    });
+    renderWithProviders(<App />, '/ms/setek');
+    expect(
+      await screen.findByRole('heading', { name: 'Setek (MS)', level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('bookmarklet')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Setlista megnyitása/u })).toHaveAttribute(
+      'href',
+      'https://www.tcgcollector.com/sets/intl',
+    );
+    const list = await screen.findByTestId('delete-set');
+    expect(within(list).getByText('Prismatic Evolutions')).toBeInTheDocument();
+    expect(within(list).getByText('PRE')).toBeInTheDocument();
+
+    const box = screen.getByLabelText('A könyvjelző által kimásolt szöveg');
+    const { fireEvent } = await import('@testing-library/react');
+    fireEvent.change(box, { target: { value: '{"gms":"x"}' } });
+    const preview = await screen.findByTestId('set-preview');
+    expect(preview).toHaveTextContent(
+      '180 TCGcollector-lap, 460 variáns, összesen 460 sor az MS-ben.',
+    );
+    expect(preview).toHaveTextContent('Jumbo Size');
+    expect(screen.getByRole('button', { name: 'Felvétel indítása' })).toBeEnabled();
+  });
+});

@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { useCollection } from '../collection';
 import type { Card, SortDir, SortKey } from '@gms/shared';
 import { hu } from '../i18n/hu';
 import { CardImage } from './CardImage';
@@ -32,6 +33,7 @@ export function CardTable({
   onToggle,
   onToggleOnTheWay,
 }: Props) {
+  const collection = useCollection();
   /** Rendezhető oszlopfej: gomb a címkével és az irányjelzővel, `aria-sort` a th-n. */
   const head = (key: SortKey, label: string, className?: string) => (
     <th
@@ -60,12 +62,12 @@ export function CardTable({
             <th scope="col" className="col-thumb">
               <span className="sr-only">{t.columns.image}</span>
             </th>
-            {head('pokemon', t.columns.pokemon)}
+            {head('pokemon', collection.ms ? t.columns.cardName : t.columns.pokemon)}
             {head('set', t.columns.set)}
             {head('setCode', t.columns.setCode)}
             {head('number', t.columns.number)}
             {head('finish', t.columns.finish)}
-            {head('language', t.columns.language)}
+            {!collection.ms && head('language', t.columns.language)}
             {head('note', t.columns.note)}
           </tr>
         </thead>
@@ -97,13 +99,15 @@ export function CardTable({
                 <CardImage card={c} size="thumb" />
               </td>
               <td>
-                <Link to={{ pathname: `/kartyak/${c.id}`, search: linkSearch }}>{c.pokemon}</Link>
+                <Link to={{ pathname: `${collection.cards}/${c.id}`, search: linkSearch }}>
+                  {c.pokemon}
+                </Link>
               </td>
               <td>{c.setName}</td>
               <td className="set-code">{c.setCode ?? '–'}</td>
               <td className="num">{c.cardNumber}</td>
               <td>{c.finish.name}</td>
-              <td>{c.language.nameHu}</td>
+              {!collection.ms && <td>{c.language.nameHu}</td>}
               <td className="col-note">{noteStart(c.note)}</td>
             </tr>
           ))}

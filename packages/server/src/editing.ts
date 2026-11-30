@@ -23,6 +23,7 @@ import {
 } from '@gms/shared';
 import type { Db } from './db/open.js';
 import { getCard } from './cards.js';
+import { GMS, type Collection } from './collection.js';
 
 /** Üzleti hiba, amit az API változatlanul továbbad (`{ error: { code, message, details } }`). */
 export class EditError extends Error {
@@ -55,12 +56,12 @@ interface StoredCard {
   image_file: string | null;
 }
 
-function storedCard(db: Db, id: number): StoredCard | undefined {
+function storedCard(db: Db, id: number, col: Collection): StoredCard | undefined {
   return db
     .prepare(
       `SELECT id, owned, pokemon, set_name, set_code, card_number, finish_id, language_id, note,
               image_file
-       FROM card WHERE id = ?`,
+       FROM ${col.table} WHERE id = ?`,
     )
     .get(id) as StoredCard | undefined;
 }
@@ -97,9 +98,9 @@ function checkReferences(db: Db, card: CardFields): void {
 }
 
 /** `409 DUPLICATE` a meglévő kártya azonosítójával (S-22). */
-function checkDuplicate(db: Db, key: string, exceptId: number | null): void {
+function checkDuplicate(db: Db, key: string, exceptId: number | null, col: Collection): void {
   const existing = db
-    .prepare('SELECT id, display_id FROM card WHERE natural_key = ? AND id IS NOT ?')
+    .prepare(`SELECT id, display_id FROM ${col.table} WHERE natural_key = ? AND id IS NOT ?`)
     .get(key, exceptId) as { id: number; display_id: string } | undefined;
   if (existing) {
     throw new EditError(409, 'DUPLICATE', `Ez a kártya már szerepel: ${existing.display_id}`, {
@@ -114,12 +115,12 @@ function checkDuplicate(db: Db, key: string, exceptId: number | null): void {
  * Az ütközés miatti setkód utótag más kártyákat is érinthet, ezért mindig az egészet
  * számolja (≈400 sor), és csak a változott sorokat írja.
  */
-export function refreshDisplayIds(db: Db): void {
+export function refreshDisplayIds(db: Db, col: Collection = GMS): void {
   const rows = db
     .prepare(
       `SELECT c.id, c.display_id, c.pokemon, c.card_number, c.set_code, c.set_name,
               l.short_code, f.name AS finish_name
-       FROM card c JOIN language l ON l.id = c.language_id JOIN finish f ON f.id = c.finish_id
+       FROM ${col.table} c JOIN language l ON l.id = c.language_id JOIN finish f ON f.id = c.finish_id
        ORDER BY c.id`,
     )
     .all() as {
@@ -142,7 +143,7 @@ export function refreshDisplayIds(db: Db): void {
       setName: r.set_name,
     })),
   );
-  const update = db.prepare('UPDATE card SET display_id = ? WHERE id = ?');
+  const update = db.prepare(`UPDATE ${col.table} SET display_id = ? WHERE id = ?`);
   rows.forEach((r, i) => {
     if (r.display_id !== ids[i]) update.run(ids[i], r.id);
   });
@@ -160,26 +161,26 @@ function removeImages(imagesDir: string, file: string | null): void {
 }
 
 /** Új kártya (S-21). Alapból "nincs meg", a képkeresés függő állapotban vár. */
-export function createCard(db: Db, input: unknown, now = new Date()): Card {
+export function createCard(db: Db, input: unknown, now = new Date(), col: Collection = GMS): Card {
   const card = parseCard(input);
   const ts = now.toISOString();
   const id = db.transaction(() => {
     checkReferences(db, card);
-    const key = naturalKey(card);
-    checkDuplicate(db, key, null);
+    const key = col.keyPrefix + naturalKey(card);
+    checkDuplicate(db, key, null, col);
     const res = db
       .prepare(
-        `INSERT INTO card (owned, pokemon, set_name, set_code, card_number, finish_id, language_id,
-                           note, display_id, image_status, owned_changed_at, created_at, updated_at,
+        `INSERT INTO ${col.table} (owned, pokemon, set_name, set_code, card_number, finish_id,
+                           language_id, note, display_id, image_status, owned_changed_at, created_at, updated_at,
                            natural_key)
          VALUES (@owned, @pokemon, @setName, @setCode, @cardNumber, @finishId, @languageId,
                  @note, '', 'pending', @ownedAt, @ts, @ts, @key)`,
       )
       .run({ ...card, owned: card.owned ? 1 : 0, ownedAt: card.owned ? ts : null, ts, key });
-    refreshDisplayIds(db);
+    refreshDisplayIds(db, col);
     return Number(res.lastInsertRowid);
   })();
-  return getCard(db, id)!;
+  return getCard(db, id, col)!;
 }
 
 /**
@@ -192,6 +193,7 @@ export function updateCard(
   id: number,
   patch: unknown,
   now = new Date(),
+  col: Collection = GMS,
 ): Card {
   if (typeof patch !== 'object' || patch === null || Array.isArray(patch)) {
     throw validationError({ _: 'A kérés törzse objektum legyen.' });
@@ -204,20 +206,20 @@ export function updateCard(
 
   let oldImage: string | null = null;
   db.transaction(() => {
-    const stored = storedCard(db, id);
+    const stored = storedCard(db, id, col);
     if (!stored) throw notFound();
     const before = toFields(stored);
     const after = parseCard({ ...before, ...patch });
     checkReferences(db, after);
-    const key = naturalKey(after);
-    checkDuplicate(db, key, id);
+    const key = col.keyPrefix + naturalKey(after);
+    checkDuplicate(db, key, id, col);
 
     const changed = CARD_FIELDS.filter((f) => before[f] !== after[f]);
     if (!changed.length) return;
     const ts = now.toISOString();
     const imageChanged = changed.some((f) => (IMAGE_FIELDS as readonly string[]).includes(f));
     db.prepare(
-      `UPDATE card SET owned = @owned, pokemon = @pokemon, set_name = @setName, set_code = @setCode,
+      `UPDATE ${col.table} SET owned = @owned, pokemon = @pokemon, set_name = @setName, set_code = @setCode,
               card_number = @cardNumber, finish_id = @finishId, language_id = @languageId,
               note = @note, natural_key = @key, updated_at = @ts,
               owned_changed_at = CASE WHEN owned <> @owned THEN @ts ELSE owned_changed_at END,
@@ -227,24 +229,24 @@ export function updateCard(
     if (imageChanged) {
       oldImage = stored.image_file;
       db.prepare(
-        `UPDATE card SET image_status = 'pending', image_file = NULL, image_lang_id = NULL,
+        `UPDATE ${col.table} SET image_status = 'pending', image_file = NULL, image_lang_id = NULL,
                 image_source = NULL, image_checked_at = NULL WHERE id = ?`,
       ).run(id);
-      refreshDisplayIds(db);
+      refreshDisplayIds(db, col);
     }
   })();
   // A fájlt csak a sikeres tranzakció után töröljük.
   removeImages(imagesDir, oldImage);
-  return getCard(db, id)!;
+  return getCard(db, id, col)!;
 }
 
 /** Végleges törlés a képfájlokkal együtt (S-24). */
-export function deleteCard(db: Db, imagesDir: string, id: number): void {
+export function deleteCard(db: Db, imagesDir: string, id: number, col: Collection = GMS): void {
   const file = db.transaction(() => {
-    const stored = storedCard(db, id);
+    const stored = storedCard(db, id, col);
     if (!stored) throw notFound();
-    db.prepare('DELETE FROM card WHERE id = ?').run(id);
-    refreshDisplayIds(db);
+    db.prepare(`DELETE FROM ${col.table} WHERE id = ?`).run(id);
+    refreshDisplayIds(db, col);
     return stored.image_file;
   })();
   removeImages(imagesDir, file);

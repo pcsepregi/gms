@@ -279,13 +279,33 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-BND-05 | U | S-67/EF1,6 | Oldalak | 12 zseb, az utolsó üres zsebekkel; folyamatos és blokkonként új oldal | `shared/test/binder.test.ts` |
 | T-BND-06 | U | S-67 | Dátumtábla keresése | Kód kötőjel és kis-nagybetű nélkül, utána setnév, végül más régió; ismeretlenre `null` | `shared/test/binder.test.ts` |
 | T-BND-07 | E | S-67/EF1,3,7-9 | Binder oldal böngészőben | 3 × 4 oldal, lapozás, oldalszám; a nemzetközi blokk elöl; a Pokémon-választó külön bindert épít; nyelvszűrő a valódi oldalszámmal; axe | `e2e/binder.spec.ts` |
-| T-HDR-01 | C | S-71/EF1-3 | Fejléc | Logó (SVG), „GMS @ Pallr v0.1.0” a health verziójából, „GMS Áttekintés” és „GMS Kártyák” menü | `web/test/app.test.tsx` |
+| T-HDR-01 | C | S-71/EF1-3 | Fejléc | Logó (SVG), „GMS @ Pallr v0.1.0” a health verziójából, „GMS Áttekintés”, „GMS Kártyák”, „MS Áttekintés” és „MS Kártyák” menü | `web/test/app.test.tsx` |
 | T-FAV-01 | E | S-68 | Böngésző-ikon és fülcím | Az ikon linkjei és a fülcím az `appTitle` | `e2e/dashboard.spec.ts` |
 | T-TXT-01 | U | S-69/EF3-5,7 | Szöveg előállítása | Fejléc (dátum, darabszámok, szűrők), soronként egy kártya ` | ` elválasztóval, setkód nélkül nincs zárójel, a megjegyzés nincs benne; a sorrend a bemeneté; biztonságos fájlnév | `shared/test/text-export.test.ts` |
 | T-TXT-02 | C | S-69/EF1-2,6 | „Másolás szövegként” és „TXT” a felületen | A vágólapra csak a szűrt, látható kártyák kerülnek, a szűrők a fejlécben; értesítés; a TXT a szűrőkből képzett néven töltődik le | `web/test/cards.test.tsx` |
 | T-SRT-04 | U | S-70/EF1-2,4 | Táblázat-oszlopok szerinti rendezés | Megvan, úton, setkód, finish, megjegyzés mindkét irányban; URL-kulcsok oda-vissza | `shared/test/card-query.test.ts` |
 | T-SRT-05 | C | S-70/EF2-3 | Fejlécre kattintás | Növekvő, majd csökkenő, másik oszlop újra növekvő; `aria-sort`; az URL követi | `web/test/cards.test.tsx` |
 | T-TXT-03 | E | S-69/EF1,7 | TXT letöltés böngészőben | Letöltődik, a fájlnév `GMS-hianylista-ÉÉÉÉ-HH-NN.txt` | `e2e/export.spec.ts` |
+
+### 4.12 MS (Masterset) (S-72 … S-76)
+
+| ID | Szint | Story | Eset | Elvárt eredmény | Hol |
+|---|---|---|---|---|---|
+| T-MS-01 | U | S-74/EF2-3 | Set-könyvjelző szövege | Set, lapok, régió, variánsok; nem nemzetközi régió jelölve; hibás és Pokémon-könyvjelzős szöveg elutasítva; a könyvjelző érvényes JavaScript | `server/test/masterset.test.ts` |
+| T-MS-02 | A | S-74/EF2-3,6 | Előnézet | Összesítés, új nyomási változatok, becsült idő; hibák 400-zal; semmi nem kerül be | `server/test/masterset.test.ts` |
+| T-MS-03 | A | S-74/EF4-5, S-72/EF5 | Felvétel | Szettkód, sorok variánsonként, `ms…` képek, a GMS lapjai, keresési listái és számai változatlanok | `server/test/masterset.test.ts` |
+| T-MS-04 | A | S-73/EF4,6 | Azonos nevű lap a két gyűjteményben | Külön sor, külön megvan; MS-ben duplikátum 409 | `server/test/masterset.test.ts` |
+| T-MS-05 | A | S-74/EF6-7 | Már felvett set; hálózati hiba | 409; hiba esetén semmi nem kerül be | `server/test/masterset.test.ts` |
+| T-MS-06 | A | S-73/EF3,5, S-72/EF5 | Jelölés, szerkesztés, törlés, statisztika, export | Az MS végpontjai csak az MS-t érintik; `MS-export…` fájlnév; képfájl törlődik | `server/test/masterset.test.ts` |
+| T-MS-07 | A | S-73/EF3 | Kép újrakeresése | A TCGcollector lap oldaláról újra letölt; ismeretlen azonosítóra 404 | `server/test/masterset.test.ts` |
+| T-MS-08 | A | S-75/EF2-4 | Set törlése | Megerősítés nélkül nem töröl; mentés után törli a lapokat, képeket; sikertelen mentésnél semmi; újra felvehető | `server/test/masterset.test.ts` |
+| T-MS-09 | A | S-76/EF1-2 | Napi mentés | SQLite, `gms-…xlsx` és `gms-ms-…xlsx` | `server/test/export-backup.test.ts` |
+| T-MS-10 | A | S-72 | Migráció | A `004_masterset` lefut, `ms_card` és `ms_set` létrejön | `server/test/migrate.test.ts` |
+| T-MS-UI-01 | C | S-72/EF2-4 | MS Áttekintés | Az MS API-t használja, nyelv- és Pokémon-blokk nélkül, a linkek az MS listára visznek; üres MS: „Set felvétele” | `web/test/ms.test.tsx` |
+| T-MS-UI-02 | C | S-73/EF1-3 | MS Kártyák | MS API, „Kártya neve” szűrő, nincs nyelv szűrő, „Új set” gomb, a jelölés az MS végpontra megy | `web/test/ms.test.tsx` |
+| T-MS-UI-03 | C | S-74, S-75 | Setek oldal | Könyvjelző, setlista link, előnézet beillesztés után, felvett setek listája | `web/test/ms.test.tsx` |
+| T-MS-E2E-01 | E | S-72…S-74 | MS böngészőben | Áttekintés, külön lista (a GMS-ben nincs MS lap), jelölés, set előnézet, axe | `e2e/ms.spec.ts` |
+| ET-16 | Mac | S-74 | Az első valódi set felvétele a Macen | A hat kezdő set felvehető a „GMS set” könyvjelzővel; a képek letöltődnek | kézi |
 
 ## 5. Telepítési és éles ellenőrzőlista (ET)
 
@@ -379,3 +399,8 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-71 | T-HDR-01 |
 | S-69 | T-TXT-01…03 |
 | S-70 | T-SRT-04, T-SRT-05 |
+| S-72 | T-MS-03, T-MS-10, T-MS-UI-01, T-MS-E2E-01 |
+| S-73 | T-MS-04, T-MS-06, T-MS-07, T-MS-UI-02 |
+| S-74 | T-MS-01, T-MS-02, T-MS-03, T-MS-05, T-MS-UI-03, T-MS-E2E-01, ET-16 |
+| S-75 | T-MS-08, T-MS-UI-03 |
+| S-76 | T-MS-09 |

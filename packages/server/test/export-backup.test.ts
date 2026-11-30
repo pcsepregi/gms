@@ -114,7 +114,11 @@ describe('mentés', () => {
     expect(fs.existsSync(path.join(dir, 'gms-2026-11-27.sqlite'))).toBe(true);
     expect(fs.existsSync(path.join(dir, 'gms-2026-11-27.xlsx'))).toBe(true);
     // Nem maradhat ideiglenes vagy -wal/-shm fájl a mentési mappában.
-    expect(fs.readdirSync(dir).sort()).toEqual(['gms-2026-11-27.sqlite', 'gms-2026-11-27.xlsx']);
+    expect(fs.readdirSync(dir).sort()).toEqual([
+      'gms-2026-11-27.sqlite',
+      'gms-2026-11-27.xlsx',
+      'gms-ms-2026-11-27.xlsx',
+    ]);
     const status = backupStatus(db, config);
     expect(status).toMatchObject({ configured: true, lastStatus: 'ok', stale: false });
     expect(db.prepare('SELECT status FROM backup_log').all()).toEqual([{ status: 'ok' }]);

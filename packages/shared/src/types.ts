@@ -137,3 +137,44 @@ export interface PokedexName {
   dex: number;
   name: string;
 }
+
+/** MS (Masterset): egy set felvétele a TCGcollectorból, a háttérfolyamat állapota. */
+export interface SetImportStatus {
+  state: 'idle' | 'running' | 'done' | 'error';
+  setName: string | null;
+  /** details: a lapok oldalai; saving: mentés; images: képek letöltése. */
+  phase: 'details' | 'saving' | 'images' | null;
+  done: number;
+  total: number;
+  /** Felvett sorok száma. */
+  created: number;
+  imagesOk: number;
+  imagesMissing: number;
+  setCodesMissing: number;
+  message: string | null;
+}
+
+/** A set felvételének előnézete (még semmi nem került be). */
+export interface SetImportPreview {
+  setId: number;
+  setName: string;
+  /** A TCGcollector lapjai. */
+  cards: number;
+  variants: number;
+  /** Ennyi sor kerül az appba (lap × nyomási változat). */
+  rows: number;
+  newFinishes: string[];
+  skippedCards: number;
+  /** Az oldalon a nemzetközi (angol) régió volt-e kiválasztva. */
+  intl: boolean;
+  estimatedSeconds: number;
+}
+
+/** Felvett set az MS beállítási listájához (törléshez). */
+export interface SetSummary {
+  id: number;
+  name: string;
+  code: string | null;
+  cards: number;
+  owned: number;
+}

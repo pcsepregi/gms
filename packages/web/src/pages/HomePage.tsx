@@ -11,15 +11,16 @@ import {
 import { useStats } from '../api/queries';
 import { CardImage } from '../components/CardImage';
 import { CardStrip } from '../components/CardStrip';
+import { useCollection } from '../collection';
 import { Donut, type DonutSegment } from '../components/Donut';
 import { hu } from '../i18n/hu';
 
 const SETS_COLLAPSED = 10;
 
 /** A csoport hiányzó lapjaira szűrt lista (S-33). */
-function missingLink(filter: Partial<CardQuery>): string {
+function missingLink(base: string, filter: Partial<CardQuery>): string {
   const params = queryToParams({ ...DEFAULT_QUERY, owned: 'missing', ...filter });
-  return `/kartyak?${params.toString()}`;
+  return `${base}?${params.toString()}`;
 }
 
 const percent = (owned: number, all: number) => (all === 0 ? 0 : Math.round((owned / all) * 100));
@@ -43,11 +44,16 @@ function BarList({
   colors?: Map<string, string>;
 }) {
   const t = hu.home;
+  const { cards } = useCollection();
   return (
     <ul className="bar-list">
       {groups.map((g) => (
         <li key={g.key}>
-          <Link className="bar-row" to={missingLink(filter(g))} data-complete={g.owned === g.all}>
+          <Link
+            className="bar-row"
+            to={missingLink(cards, filter(g))}
+            data-complete={g.owned === g.all}
+          >
             <span className="bar-name">{g.label}</span>
             <span className="bar-count num">
               {g.owned} / {g.all}
@@ -92,13 +98,14 @@ function LanguageDonuts({
   colors: Map<string, string>;
 }) {
   const t = hu.home;
+  const { cards } = useCollection();
   return (
     <ul className="lang-grid">
       {groups.map((g) => (
         <li key={g.key}>
           <Link
             className="lang-item"
-            to={missingLink({ languages: [g.key] })}
+            to={missingLink(cards, { languages: [g.key] })}
             data-complete={g.owned === g.all}
           >
             <span className="lang-name">{g.label}</span>
@@ -127,18 +134,32 @@ function closestFilter(g: ClosestGroup): Partial<CardQuery> {
 }
 
 export function HomePage() {
+  const collection = useCollection();
+  const ms = collection.ms;
   const stats = useStats();
   const [allSets, setAllSets] = useState(false);
   const t = hu.home;
   const s = stats.data;
-  const colors = pokemonColors(s?.byPokemon ?? []);
+  // Az MS-ben a „Pokémon” csoportok kártyanevek (több száz), ezért egyetlen szín jelzi a megvan lapokat.
+  const colors = pokemonColors(ms ? [] : (s?.byPokemon ?? []));
+  if (ms) colors.set('ms', SERIES[0]);
 
   return (
     <section className="dashboard">
       <h1>{t.heading}</h1>
       {stats.isPending && <p className="muted">{hu.common.loading}</p>}
       {stats.isError && <p role="alert">{hu.common.loadError}</p>}
-      {s && s.total.all === 0 && <p>{t.empty}</p>}
+      {s && s.total.all === 0 && (
+        <p>
+          {ms ? t.emptyMs : t.empty}
+          {ms && (
+            <>
+              {' '}
+              <Link to="/ms/setek">{t.addSet}</Link>
+            </>
+          )}
+        </p>
+      )}
       {s && s.total.all > 0 && (
         <>
           <div className="hero" data-testid="hero">
@@ -148,7 +169,9 @@ export function HomePage() {
               thickness={18}
               total={s.total.all}
               segments={segments(
-                Object.fromEntries(s.byPokemon.map((p) => [p.key, p.owned])),
+                ms
+                  ? { ms: s.total.owned }
+                  : Object.fromEntries(s.byPokemon.map((p) => [p.key, p.owned])),
                 colors,
                 t.heading,
               )}
@@ -166,11 +189,11 @@ export function HomePage() {
               <p className="muted hero-sub">
                 {t.missingCount(s.total.all - s.total.owned, s.total.onTheWay)}
                 {' · '}
-                <Link to="/kartyak">{t.toList}</Link>
+                <Link to={collection.cards}>{t.toList}</Link>
               </p>
             </div>
             <ul className="legend" aria-label={t.legend}>
-              {s.byPokemon.map((p) => (
+              {(ms ? [] : s.byPokemon).map((p) => (
                 <li key={p.key}>
                   <span className="swatch" style={{ background: colors.get(p.key) }} />
                   <span className="legend-name">{p.label}</span>
@@ -188,10 +211,12 @@ export function HomePage() {
           </div>
 
           <div className="dash-grid">
-            <section className="dash-card dash-wide" aria-labelledby="dash-lang">
-              <h2 id="dash-lang">{t.languages}</h2>
-              <LanguageDonuts groups={s.byLanguage} colors={colors} />
-            </section>
+            {!ms && (
+              <section className="dash-card dash-wide" aria-labelledby="dash-lang">
+                <h2 id="dash-lang">{t.languages}</h2>
+                <LanguageDonuts groups={s.byLanguage} colors={colors} />
+              </section>
+            )}
 
             <div className="dash-wide">
               <CardStrip />
@@ -203,28 +228,35 @@ export function HomePage() {
                 <p className="muted">{t.closestNone}</p>
               ) : (
                 <ul className="closest-list">
-                  {s.closest.map((g) => (
-                    <li key={`${g.kind}:${g.key}`}>
-                      <Link className="closest-item" to={missingLink(closestFilter(g))}>
-                        <span>{t.closestItem(g.label, g.missing)}</span>
-                        <span className="muted small">
-                          {g.kind === 'set' ? t.closestSet : t.closestLanguage}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
+                  {s.closest
+                    .filter((g) => !ms || g.kind === 'set')
+                    .map((g) => (
+                      <li key={`${g.kind}:${g.key}`}>
+                        <Link
+                          className="closest-item"
+                          to={missingLink(collection.cards, closestFilter(g))}
+                        >
+                          <span>{t.closestItem(g.label, g.missing)}</span>
+                          <span className="muted small">
+                            {g.kind === 'set' ? t.closestSet : t.closestLanguage}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
                 </ul>
               )}
             </section>
 
-            <section className="dash-card" aria-labelledby="dash-pokemon">
-              <h2 id="dash-pokemon">{t.pokemon}</h2>
-              <BarList
-                groups={s.byPokemon}
-                filter={(g) => ({ pokemon: [g.key] })}
-                colors={colors}
-              />
-            </section>
+            {!ms && (
+              <section className="dash-card" aria-labelledby="dash-pokemon">
+                <h2 id="dash-pokemon">{t.pokemon}</h2>
+                <BarList
+                  groups={s.byPokemon}
+                  filter={(g) => ({ pokemon: [g.key] })}
+                  colors={colors}
+                />
+              </section>
+            )}
 
             <section className="dash-card" aria-labelledby="dash-finish">
               <h2 id="dash-finish">{t.finishes}</h2>
@@ -253,9 +285,13 @@ export function HomePage() {
                 <ul className="recent-list">
                   {s.recent.map((c) => (
                     <li key={c.id}>
-                      <Link to={`/kartyak/${c.id}`} className="recent-item" title={c.displayId}>
+                      <Link
+                        to={`${collection.cards}/${c.id}`}
+                        className="recent-item"
+                        title={c.displayId}
+                      >
                         <CardImage card={c} />
-                        <span className="small">{c.language.nameHu}</span>
+                        {!ms && <span className="small">{c.language.nameHu}</span>}
                         <span className="sr-only">{c.displayId}</span>
                       </Link>
                     </li>

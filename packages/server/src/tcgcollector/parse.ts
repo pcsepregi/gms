@@ -188,3 +188,62 @@ export function parseCardPage(html: string): TcCardPage {
 export const BOOKMARKLET_SOURCE = `(()=>{const s=window.tcgcollector&&window.tcgcollector.appState;const m=location.pathname.match(/\\/pokedex\\/(\\d+)/);if(!s||!s.cardIds||!m){alert('GMS: ezt a TCGcollector egyik Pokémon-oldalán használd (Pokédex, pl. tcgcollector.com/pokedex/25).');return}const R={};for(const r of s.tcgRegionDtos||[])R[r.id]=r.shortName;const T=s.idToCardVariantTypeDtoMap||{};const V=s.cardIdToCardVariantTypeIdsMap||{};const G=s.cardIdToTcgRegionIdMap||{};const cards=s.cardIds.map(id=>{const el=document.querySelector('[data-card-id="'+id+'"]');const a=el&&el.querySelector('a[title]');const img=el&&el.querySelector('img.card-image-grid-item-image');return{id:id,title:a?a.title:'',region:R[G[id]]||'',variants:(V[id]||[]).map(v=>T[v]&&T[v].name).filter(Boolean),image:img?img.src:null}});const txt=JSON.stringify({gms:'${PAYLOAD_KIND}',v:1,dex:Number(m[1]),allRegions:s.tcgRegionId===null,cards:cards});const ok=()=>alert('GMS: '+cards.length+' lap kimásolva. Menj vissza az appba, és illeszd be (Cmd+V).');navigator.clipboard.writeText(txt).then(ok,()=>prompt('GMS: másold ki ezt a szöveget (Cmd+C), és illeszd be az appba:',txt))})()`;
 
 export const bookmarkletHref = () => `javascript:${encodeURIComponent(BOOKMARKLET_SOURCE)}`;
+
+/** A set oldalán (sets/<azonosító>/<név>) használt könyvjelző kimenete (MS, Masterset). */
+export const SET_PAYLOAD_KIND = 'tcgcollector-set';
+export const setPageUrl = (id: number) => `${TC_BASE}/sets/${id}`;
+
+export interface TcSet {
+  /** A TCGcollector set-azonosítója (`/sets/<id>/...`). */
+  setId: number;
+  setName: string;
+  /** Az oldalon a nemzetközi (angol) régió volt-e kiválasztva. */
+  intl: boolean;
+  cards: TcCard[];
+}
+
+const setPayloadSchema = z.object({
+  gms: z.literal(SET_PAYLOAD_KIND),
+  v: z.literal(1),
+  setId: z.number().int().positive(),
+  setName: z.string().min(1).max(200),
+  cards: payloadSchema.shape.cards,
+});
+
+/** A set-könyvjelző által kimásolt szöveg. Hibás vagy idegen szövegnél `TcParseError`. */
+export function parseSetPayload(text: string): TcSet {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text.trim());
+  } catch {
+    throw new TcParseError(
+      'A beillesztett szöveg nem a GMS set-könyvjelző eredménye. Kattints a könyvjelzőre a TCGcollector set-oldalán, és illeszd be újra.',
+    );
+  }
+  const parsed = setPayloadSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new TcParseError(
+      'A beillesztett szöveg nem a GMS set-könyvjelző eredménye, vagy hiányos. Kattints újra a könyvjelzőre.',
+    );
+  }
+  const p = parsed.data;
+  const cards = p.cards.map((c) => ({
+    id: c.id,
+    ...parseTitle(c.title),
+    region: toRegion(c.region),
+    regionLabel: c.region,
+    variants: [...new Set(c.variants.map(clean).filter(Boolean))],
+    image: isTcImage(c.image),
+  }));
+  return {
+    setId: p.setId,
+    setName: clean(p.setName),
+    intl: cards.length > 0 && cards.every((c) => c.region === 'Intl'),
+    cards,
+  };
+}
+
+/** A set-oldali „GMS” könyvjelző kódja (a böngészőben fut, a TCGcollector set-oldalán). */
+export const SET_BOOKMARKLET_SOURCE = `(()=>{const s=window.tcgcollector&&window.tcgcollector.appState;const m=location.pathname.match(/\\/sets\\/(\\d+)/);if(!s||!s.cardIds||!m){alert('GMS: ezt a TCGcollector egyik set-oldalán használd (Sets, pl. tcgcollector.com/sets/11641/prismatic-evolutions).');return}const R={};for(const r of s.tcgRegionDtos||[])R[r.id]=r.shortName;const T=s.idToCardVariantTypeDtoMap||{};const V=s.cardIdToCardVariantTypeIdsMap||{};const G=s.cardIdToTcgRegionIdMap||{};const h=document.querySelector('h1');const cards=s.cardIds.map(id=>{const el=document.querySelector('[data-card-id="'+id+'"]');const a=el&&el.querySelector('a[title]');const img=el&&el.querySelector('img.card-image-grid-item-image');return{id:id,title:a?a.title:'',region:R[G[id]]||'',variants:(V[id]||[]).map(v=>T[v]&&T[v].name).filter(Boolean),image:img?img.src:null}});const txt=JSON.stringify({gms:'${SET_PAYLOAD_KIND}',v:1,setId:Number(m[1]),setName:h?h.textContent.trim().replace(/\\s+/g,' '):'',cards:cards});const ok=()=>alert('GMS: '+cards.length+' lap kimásolva. Menj vissza az appba, és illeszd be (Cmd+V).');navigator.clipboard.writeText(txt).then(ok,()=>prompt('GMS: másold ki ezt a szöveget (Cmd+C), és illeszd be az appba:',txt))})()`;
+
+export const setBookmarkletHref = () => `javascript:${encodeURIComponent(SET_BOOKMARKLET_SOURCE)}`;

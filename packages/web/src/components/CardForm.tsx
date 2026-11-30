@@ -15,6 +15,7 @@ import {
   type Lookups,
 } from '@gms/shared';
 import { duplicateId, errorFields } from '../api/client';
+import { useCollection } from '../collection';
 import {
   useCards,
   useCreateFinish,
@@ -125,6 +126,7 @@ interface Props {
 
 /** Kártya űrlap: felvétel és szerkesztés (S-21, S-22, S-23, technikai spec 8.4). */
 export function CardForm({ card, onSaved, onCancel }: Props) {
+  const collection = useCollection();
   const lookups = useLookups();
   const cards = useCards();
   const save = useSaveCard();
@@ -133,7 +135,9 @@ export function CardForm({ card, onSaved, onCancel }: Props) {
   const uid = useId();
   const fid = (f: string) => `${uid}-${f}`;
 
-  const [values, setValues] = useState<Values>(() => (card ? fromCard(card) : EMPTY));
+  const [values, setValues] = useState<Values>(() =>
+    card ? fromCard(card) : collection.ms ? { ...EMPTY, language: 'Angol' } : EMPTY,
+  );
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [serverErrors, setServerErrors] = useState<Partial<Record<Field, string>>>({});
   const [serverDuplicate, setServerDuplicate] = useState<number | null>(null);
@@ -145,7 +149,10 @@ export function CardForm({ card, onSaved, onCancel }: Props) {
   const finishes = useMemo(() => lookups.data?.finishes ?? [], [lookups.data]);
   const languages = useMemo(() => lookups.data?.languages ?? [], [lookups.data]);
   const finish = findFinish(finishes, values.finish);
-  const language = findLanguage(languages, values.language);
+  // Az MS-ben a nyelv mindig angol, az űrlap nem kérdezi.
+  const language = collection.ms
+    ? languages.find((l) => l.shortCode === 'EN')
+    : findLanguage(languages, values.language);
 
   const options = useMemo(() => {
     const d = lookups.data;
@@ -384,14 +391,19 @@ export function CardForm({ card, onSaved, onCancel }: Props) {
   return (
     <form className="panel-form" onSubmit={submit} noValidate data-testid="card-form">
       <div className="panel-body form-body">
-        {row('pokemon', t.pokemon, combo('pokemon', t.pokemon, options.pokemon))}
+        {row(
+          'pokemon',
+          collection.ms ? t.cardName : t.pokemon,
+          combo('pokemon', collection.ms ? t.cardName : t.pokemon, options.pokemon),
+        )}
         {row('setName', t.setName, combo('setName', t.setName, options.sets))}
         <div className="field-pair">
           {row('setCode', t.setCode, text('setCode'), { optional: true })}
           {row('cardNumber', t.cardNumber, text('cardNumber', t.cardNumberPlaceholder))}
         </div>
         {row('finish', t.finish, combo('finish', t.finish, options.finishes))}
-        {row('language', t.language, combo('language', t.language, options.languages))}
+        {!collection.ms &&
+          row('language', t.language, combo('language', t.language, options.languages))}
 
         <label className="switch form-switch">
           <input
@@ -442,7 +454,7 @@ export function CardForm({ card, onSaved, onCancel }: Props) {
               {t.duplicate}
               <span className="mono block">{duplicateCard.displayId}</span>
             </span>
-            <Link to={`/kartyak/${duplicateCard.id}`}>{t.openExisting}</Link>
+            <Link to={`${collection.cards}/${duplicateCard.id}`}>{t.openExisting}</Link>
           </div>
         )}
         {failed && (

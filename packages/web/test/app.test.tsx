@@ -38,6 +38,8 @@ describe('Fejléc (S-71)', () => {
     expect(document.querySelector('.app-header svg.app-logo')).not.toBeNull();
     expect(screen.getByRole('link', { name: 'GMS Áttekintés' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'GMS Kártyák' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'MS Áttekintés' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'MS Kártyák' })).toBeInTheDocument();
     expect(screen.queryByText('Teszt gyűjtemény', { selector: '.app-title *' })).toBeNull();
   });
 });

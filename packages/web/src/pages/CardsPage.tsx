@@ -15,6 +15,7 @@ import {
   type SortKey,
 } from '@gms/shared';
 import { useCards } from '../api/queries';
+import { useCollection } from '../collection';
 import { downloadExport, downloadTextFile } from '../lib/download';
 import { CardDetails } from '../components/CardDetails';
 import { CardForm } from '../components/CardForm';
@@ -174,9 +175,10 @@ function ExportMenu({
   disabled: boolean;
 }) {
   const toast = useToast();
+  const { api } = useCollection();
   const ids = cards.map((c) => c.id);
   const run = (format: 'xlsx' | 'csv') =>
-    downloadExport({ format, ids, name }).catch(() =>
+    downloadExport({ format, ids, name, api }).catch(() =>
       toast({ message: hu.cards.exportFailed, tone: 'error' }),
     );
   // Szöveges export (S-69): a képernyőn látható kártyák, a látható sorrendben.
@@ -219,6 +221,7 @@ function isTypingTarget(el: EventTarget | null): boolean {
 }
 
 export function CardsPage({ creating = false }: { creating?: boolean }) {
+  const collection = useCollection();
   const cardsQuery = useCards();
   const allCards = useMemo(() => cardsQuery.data ?? [], [cardsQuery.data]);
   const { query, params, update, clear } = useCardQuery();
@@ -274,8 +277,8 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
   const selectedId = creating || id === undefined ? null : Number(id);
   const selected = selectedId === null ? null : (allCards.find((c) => c.id === selectedId) ?? null);
   const closeDetails = useCallback(
-    () => navigate({ pathname: '/kartyak', search: linkSearch }),
-    [navigate, linkSearch],
+    () => navigate({ pathname: collection.cards, search: linkSearch }),
+    [navigate, linkSearch, collection.cards],
   );
 
   const chips: Chip[] = [
@@ -284,7 +287,7 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
       : []),
     ...query.pokemon.map((v) => ({
       key: `p:${v}`,
-      label: `${t.filters.pokemon}: ${v}`,
+      label: `${collection.ms ? t.filters.cardName : t.filters.pokemon}: ${v}`,
       remove: { pokemon: query.pokemon.filter((x) => x !== v) },
     })),
     ...query.languages.map((v) => ({
@@ -347,11 +350,11 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
             filters={chips.map((c) => c.label)}
             disabled={shown.length === 0}
           />
-          <Link className="btn" to="/pokemon/uj">
+          <Link className="btn" to={collection.ms ? '/ms/setek' : '/pokemon/uj'}>
             <PlusIcon />
-            {t.newPokemon}
+            {collection.ms ? t.newSet : t.newPokemon}
           </Link>
-          <Link className="btn btn-primary" to={`/kartyak/uj${linkSearch}`}>
+          <Link className="btn btn-primary" to={`${collection.cards}/uj${linkSearch}`}>
             <PlusIcon />
             {t.newCard}
           </Link>
@@ -417,17 +420,19 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
 
         <div className="filters">
           <FilterMenu
-            label={t.filters.pokemon}
+            label={collection.ms ? t.filters.cardName : t.filters.pokemon}
             options={options.pokemon}
             selected={query.pokemon}
             onChange={(pokemon) => update({ pokemon })}
           />
-          <FilterMenu
-            label={t.filters.language}
-            options={options.languages}
-            selected={query.languages}
-            onChange={(languages) => update({ languages })}
-          />
+          {!collection.ms && (
+            <FilterMenu
+              label={t.filters.language}
+              options={options.languages}
+              selected={query.languages}
+              onChange={(languages) => update({ languages })}
+            />
+          )}
           <FilterMenu
             label={t.filters.set}
             options={options.sets}
@@ -540,7 +545,7 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
             onCancel={closeDetails}
             onSaved={(card) => {
               toast({ message: hu.toast.created(cardName(card)) });
-              navigate({ pathname: `/kartyak/${card.id}`, search: linkSearch });
+              navigate({ pathname: `${collection.cards}/${card.id}`, search: linkSearch });
             }}
           />
         </Panel>
