@@ -1,7 +1,7 @@
 {
   "name": "gms",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Lechonk & Oinkologne Grand Master Set gyűjteménykezelő (helyi webapp)",
   "type": "module",
   "engines": {
