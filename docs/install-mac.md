@@ -74,7 +74,7 @@ cd ~/Applications/gms && npm run health
 Példa kimenet:
 
 ```
-A GMS fut: http://127.0.0.1:4747 (verzió: 0.1.0)
+A GMS fut: http://127.0.0.1:4747 (verzió: 1.0.0)
 Adatbázis: /Users/…/Library/Application Support/GMS/gms.sqlite
 Kártyák: 376 (megvan: 210, hiányzik: 166)
 Képek: pontos …, más nyelvű …, nincs …, hibás …, folyamatban …

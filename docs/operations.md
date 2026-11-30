@@ -141,7 +141,7 @@ Minden változás ugyanígy kerül Pali Macjére; Palinak parancsot nem kell fut
 
 1. A változás egy feature ágon készül, a dokumentációval (üzleti igény, user story, technikai és tesztspecifikáció) együtt, és PR-ként kerül a `main` felé. A `main` védett: csak PR-rel módosítható, force push és törlés tiltott.
 2. A CI (Ubuntu és macOS) lefuttatja a lintet, a típusellenőrzést, a teszteket, az e2e teszteket és a telepítési füstpróbát. Képernyőképek a projekt mappájába kerülnek átnézésre.
-3. Pali jóváhagyása után a PR beolvad.
+3. Pali jóváhagyása után a PR beolvad. A verzió (1.0.0-tól) a három `package.json`-ban és a `package-lock.json`-ban él, és a fejlécben „GMS @ Pallr v<verzió>” néven látszik; a kiadást tartalmazó PR emeli (szemantikus verziózás: javítás = patch, új funkció = minor).
 4. A Macen (Remote Control munkamenetben) `scripts/update.sh` fut: helyi másolat (`gms.sqlite.pre-update-<időbélyeg>`) és OneDrive mentés, `git pull`, `npm ci`, build, újraindítás, ellenőrzés. Az új migrációk a szerver indulásakor futnak le (előtte `pre-migration` másolat).
 5. Ha a PR leírása kér utólagos lépést (pl. `ops rename --apply` vagy `ops images-retry`), az ezután fut, és az eredmény a szálba kerül (tesztspec ET-13).
 6. Ellenőrzés: `npm run health`, a kártyák száma nem változott (vagy a várt módon változott).
