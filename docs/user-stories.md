@@ -490,3 +490,57 @@ EF:
 2. Az első kattintás növekvő rendezést ad, ugyanarra az oszlopra újra kattintva az irány vált; másik oszlopra kattintva újra növekvő.
 3. Az aktív oszlopon nyíl jelzi az irányt (`aria-sort`); a felső Rendezés mező és az irányváltó ugyanazt az állapotot mutatja.
 4. A rendezés az URL-ben van (`rendezes=…&irany=csokkeno`), a szűrők megmaradnak; az egyenlők a többi szempont szerint rendeződnek.
+
+## 9. MS (Masterset)
+
+### S-72 MS menü és MS Áttekintés
+Mint gyűjtő, szeretnék külön „MS Áttekintés” és „MS Kártyák” menüpontot, hogy az angol set-masterset-eimet a GMS-től függetlenül lássam.
+
+EF:
+1. A fejléc menüjében a „GMS Kártyák” után „MS Áttekintés” és „MS Kártyák” áll; az aktív pont kiemelt.
+2. Az MS Áttekintés (`/ms`) a GMS áttekintőhöz hasonló: megvan / összes szám és százalék, kördiagram, setenkénti haladás (a hiányzók száma szerint rendezve), „Majdnem kész” setek, finish szerinti bontás, 15 véletlen kártya sávja, legutóbb megszerzett lapok.
+3. Az MS Áttekintésen nincs nyelv- és Pokémon-blokk; a sávokra kattintva a hiányzó lapok MS listája nyílik.
+4. Üres MS esetén üzenet és a „Set felvétele” link látszik.
+5. Az MS számai csak az MS lapjaiból jönnek; a GMS Áttekintés számai az MS-től nem változnak.
+
+### S-73 MS Kártyák
+Mint gyűjtő, szeretném az MS lapjait a GMS listához hasonlóan böngészni, keresni, szűrni, jelölni és szerkeszteni.
+
+EF:
+1. Az MS Kártyák (`/ms/kartyak`) rács és táblázat nézetet, keresést (kártya neve, set, szám, megjegyzés), szűrőket (kártya neve, set, setkód, nyomási változat, kép, megvan / úton) és rendezést ad, az URL az állapotot tárolja (`/ms/kartyak?set=…`).
+2. Nincs nyelv szűrő, nyelv oszlop és nyelv felirat; a „Pokémon” helyett „Kártya neve” szerepel.
+3. A megvan és az úton jelölés, a részletek panel, a szerkesztés, a törlés, a saját kép és a kép újrakeresése az MS lapjaira működik, és csak az MS lapjait érinti.
+4. Új kártya kézzel is felvehető (nyelv nélküli űrlap, mindig angol); azonos set, szám és nyomási változat másodszor nem vehető fel (409).
+5. A lista exportja (XLSX, CSV, szöveg) csak az MS lapjait tartalmazza, a fájlnév `MS-…`.
+6. Egy MS lap azonosítója és állapota független a GMS azonos nevű lapjától.
+
+### S-74 Set felvétele a TCGcollectorról
+Mint gyűjtő, szeretném egy angol set összes lapját egyszerre felvenni a TCGcollectorról, hogy ne kézzel kelljen begépelni.
+
+EF:
+1. Az „Új set” oldalon (`/ms/setek`) a „GMS set” könyvjelző, a TCGcollector setlistájára mutató link és a beillesztő mező van.
+2. A set oldalán a könyvjelzőre kattintva a lapok listája a vágólapra kerül; beillesztés után az app azonnal előnézetet mutat (lapok, variánsok, sorok, új nyomási változatok, becsült idő), és semmit nem ír az adatbázisba.
+3. Csak a nemzetközi (angol) lapok vehetők fel; más régió esetén érthető hibaüzenet.
+4. A „Felvétel indítása” után a háttérben minden lap saját oldala (szettkód, nagy kép) és a képek letöltődnek (kb. 1 kérés/másodperc), a folyamatjelző mutatja a lépést; közben az app használható.
+5. Minden lap minden variánsa külön sor, „nincs meg” állapotban, a megjegyzésben `Forrás: <TCGcollector lap linkje>`; az ismeretlen variánsnév új nyomási változat lesz.
+6. Már felvett setet az app nem vesz fel újra (409, „Ez a set már szerepel az MS-ben”).
+7. Hálózati hiba esetén semmi nem kerül be, és a hiba oka látszik.
+8. A felvételi ablak kész állapotában az új lapok megnyithatók az MS listában a set szűrőjével.
+
+### S-75 Set törlése az MS-ből
+Mint gyűjtő, szeretnék egy tévesen felvett vagy már nem kellő setet törölni.
+
+EF:
+1. Az „Új set” oldal alján a felvett setek listája (név, kód, lapok, ebből megvan) törlés gombbal.
+2. Két lépéses megerősítés: Igen / Nem, majd a `TÖRÖLHETŐ` szó beírása.
+3. Törlés előtt mentés készül a szokásos helyre; ha az nem sikerül, semmi nem törlődik, és a hiba oka látszik.
+4. Sikeres mentés után a set minden lapja és képe törlődik; a GMS lapjai érintetlenek maradnak; a set újra felvehető.
+
+### S-76 MS a mentésben és az exportban
+Mint gyűjtő, szeretném, hogy az MS adatai is a napi mentésben legyenek.
+
+EF:
+1. A napi mentés SQLite másolata az MS lapjait és setjeit is tartalmazza (ugyanabban az adatbázisban vannak).
+2. A mentés mappájában a `gms-ÉÉÉÉ-HH-NN.xlsx` mellett `gms-ms-ÉÉÉÉ-HH-NN.xlsx` készül az MS lapjairól; a megőrzési szabály mindkettőre vonatkozik.
+3. A képtükör az MS képeit is másolja (`ms<azonosító>-<hash>.webp`).
+

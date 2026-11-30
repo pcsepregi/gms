@@ -13,6 +13,7 @@ Lechonk & Oinkologne Grand Master Set gyűjteménykezelő webapp (helyben fut, P
 - [Kártyaképek](docs/images.md)
 - [Új Pokémon felvétele és törlése](docs/new-pokemon.md)
 - [Binder nézet](docs/binder.md)
+- [MS (Masterset)](docs/masterset.md)
 
 ## Telepítés a Macre
 

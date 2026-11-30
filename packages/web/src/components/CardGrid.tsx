@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { useCollection } from '../collection';
 import type { Card } from '@gms/shared';
 import { hu } from '../i18n/hu';
 import { CardImage } from './CardImage';
@@ -15,6 +16,7 @@ interface Props {
 
 /** Rácsnézet (S-10): kép vagy helykitöltő, a hiányzó lapok szürkék és halványak. */
 export function CardGrid({ cards, linkSearch, onToggle, onToggleOnTheWay }: Props) {
+  const collection = useCollection();
   return (
     <ul className="card-grid" data-testid="card-grid">
       {cards.map((c) => (
@@ -25,10 +27,13 @@ export function CardGrid({ cards, linkSearch, onToggle, onToggleOnTheWay }: Prop
           data-on-the-way={String(c.onTheWay)}
           data-testid="card"
         >
-          <Link className="tile-link" to={{ pathname: `/kartyak/${c.id}`, search: linkSearch }}>
+          <Link
+            className="tile-link"
+            to={{ pathname: `${collection.cards}/${c.id}`, search: linkSearch }}
+          >
             <span className="tile-media">
               <CardImage card={c} />
-              <span className="tile-lang">{c.language.nameHu}</span>
+              {!collection.ms && <span className="tile-lang">{c.language.nameHu}</span>}
               {!c.owned && (
                 <span className="tile-missing">{c.onTheWay ? t.onTheWayTag : t.missingTag}</span>
               )}

@@ -14,45 +14,63 @@ import type {
   PokemonImportPreview,
   PokemonImportStatus,
   PokemonSummary,
+  SetImportPreview,
+  SetImportStatus,
+  SetSummary,
   Stats,
 } from '@gms/shared';
 import { ApiError, deleteJson, getJson, sendFile, sendJson } from './client';
+import { collectionKey, useCollection } from '../collection';
 
 export const CARDS_KEY = ['cards'] as const;
 export const LOOKUPS_KEY = ['lookups'] as const;
 
 /** Nyelvek, finish-ek, meglévő Pokémon- és setnevek az űrlap javaslataihoz. */
-export const useLookups = () =>
-  useQuery({ queryKey: LOOKUPS_KEY, queryFn: () => getJson<Lookups>('/api/lookups') });
+export const useLookups = () => {
+  const c = useCollection();
+  return useQuery({
+    queryKey: collectionKey(LOOKUPS_KEY, c),
+    queryFn: () => getJson<Lookups>(`${c.api}/lookups`),
+  });
+};
+
+/** Az aktuális gyűjtemény kártyalistájának kulcsa. */
+export const useCardsKey = () => collectionKey(CARDS_KEY, useCollection());
 
 /** Amíg van képre váró kártya, a lista 3 másodpercenként frissül (S-41/EF2). */
 const POLL_MS = 3000;
 
-export const useCards = () =>
-  useQuery({
-    queryKey: CARDS_KEY,
-    queryFn: () => getJson<Card[]>('/api/cards'),
+export const useCards = () => {
+  const c = useCollection();
+  return useQuery({
+    queryKey: collectionKey(CARDS_KEY, c),
+    queryFn: () => getJson<Card[]>(`${c.api}/cards`),
     refetchInterval: (q) =>
-      q.state.data?.some((c) => c.image.status === 'pending') ? POLL_MS : false,
+      q.state.data?.some((x) => x.image.status === 'pending') ? POLL_MS : false,
   });
+};
 
 export const IMAGE_STATUS_KEY = ['image-status'] as const;
 
 /** A képgyűjtés állapota (darabszámok), a Beállításokhoz. */
-export const useImageStatus = () =>
-  useQuery({
-    queryKey: IMAGE_STATUS_KEY,
-    queryFn: () => getJson<ImageStatusCounts>('/api/images/status'),
+export const useImageStatus = () => {
+  const c = useCollection();
+  return useQuery({
+    queryKey: collectionKey(IMAGE_STATUS_KEY, c),
+    queryFn: () => getJson<ImageStatusCounts>(`${c.api}/images/status`),
     refetchInterval: (q) => ((q.state.data?.pending ?? 0) > 0 ? POLL_MS : false),
   });
+};
 
 /** Kép újrakeresése (S-43): a kártya `pending` lesz, a lista pollozása hozza az eredményt. */
 export function useRefreshImage() {
   const qc = useQueryClient();
+  const c = useCollection();
+  const cardsKey = collectionKey(CARDS_KEY, c);
   return useMutation({
-    mutationFn: (id: number) => sendJson<Card>('POST', `/api/cards/${id}/image/refresh`, {}),
+    mutationFn: (id: number) => sendJson<Card>('POST', `${c.api}/cards/${id}/image/refresh`, {}),
     onSuccess: (card) => {
-      qc.setQueryData<Card[]>(CARDS_KEY, (list) => patchCard(list, card.id, () => card));
+      qc.setQueryData<Card[]>(cardsKey, (list) => patchCard(list, card.id, () => card));
       void qc.invalidateQueries({ queryKey: IMAGE_STATUS_KEY });
     },
   });
@@ -61,26 +79,30 @@ export function useRefreshImage() {
 /** Kézi kép: feltöltött fájl vagy képlink. */
 export function useManualImage() {
   const qc = useQueryClient();
+  const c = useCollection();
+  const cardsKey = collectionKey(CARDS_KEY, c);
   return useMutation({
     mutationFn: ({ id, file, url }: { id: number; file?: Blob; url?: string }) =>
       file
-        ? sendFile<Card>('PUT', `/api/cards/${id}/image`, file)
-        : sendJson<Card>('PUT', `/api/cards/${id}/image`, { url }),
+        ? sendFile<Card>('PUT', `${c.api}/cards/${id}/image`, file)
+        : sendJson<Card>('PUT', `${c.api}/cards/${id}/image`, { url }),
     onSuccess: (card) => {
-      qc.setQueryData<Card[]>(CARDS_KEY, (list) => patchCard(list, card.id, () => card));
+      qc.setQueryData<Card[]>(cardsKey, (list) => patchCard(list, card.id, () => card));
       void qc.invalidateQueries({ queryKey: IMAGE_STATUS_KEY });
     },
   });
 }
 
 /** Dashboard statisztikák; minden megnyitáskor frissül (S-31/EF3). */
-export const useStats = () =>
-  useQuery({
-    queryKey: ['stats'],
-    queryFn: () => getJson<Stats>('/api/stats'),
+export const useStats = () => {
+  const c = useCollection();
+  return useQuery({
+    queryKey: collectionKey(['stats'] as const, c),
+    queryFn: () => getJson<Stats>(`${c.api}/stats`),
     staleTime: 0,
     refetchOnMount: 'always',
   });
+};
 
 export const useHealth = () =>
   useQuery({ queryKey: ['health'], queryFn: () => getJson<Health>('/api/health') });
@@ -118,22 +140,23 @@ function useOptimisticCardMutation<V extends { id: number }>(
   handlers: { onSuccess?: (card: Card, vars: V) => void; onError?: (vars: V) => void },
 ) {
   const qc = useQueryClient();
+  const cardsKey = collectionKey(CARDS_KEY, useCollection());
   return useMutation({
     mutationFn,
     onMutate: async (vars: V) => {
-      await qc.cancelQueries({ queryKey: CARDS_KEY });
-      const previous = qc.getQueryData<Card[]>(CARDS_KEY)?.find((c) => c.id === vars.id);
-      qc.setQueryData<Card[]>(CARDS_KEY, (list) => patchCard(list, vars.id, (c) => apply(c, vars)));
+      await qc.cancelQueries({ queryKey: cardsKey });
+      const previous = qc.getQueryData<Card[]>(cardsKey)?.find((c) => c.id === vars.id);
+      qc.setQueryData<Card[]>(cardsKey, (list) => patchCard(list, vars.id, (c) => apply(c, vars)));
       return { previous };
     },
     onError: (_err, vars, ctx) => {
       const previous = ctx?.previous;
       if (previous)
-        qc.setQueryData<Card[]>(CARDS_KEY, (list) => patchCard(list, vars.id, () => previous));
+        qc.setQueryData<Card[]>(cardsKey, (list) => patchCard(list, vars.id, () => previous));
       handlers.onError?.(vars);
     },
     onSuccess: (card, vars) => {
-      qc.setQueryData<Card[]>(CARDS_KEY, (list) => patchCard(list, card.id, () => card));
+      qc.setQueryData<Card[]>(cardsKey, (list) => patchCard(list, card.id, () => card));
       handlers.onSuccess?.(card, vars);
     },
   });
@@ -147,8 +170,9 @@ export function useSetOwned(handlers: {
   onSuccess?: (card: Card, vars: SetOwnedVars) => void;
   onError?: (vars: SetOwnedVars) => void;
 }) {
+  const c = useCollection();
   return useOptimisticCardMutation<SetOwnedVars>(
-    ({ id, owned }) => sendJson<Card>('PUT', `/api/cards/${id}/owned`, { owned }),
+    ({ id, owned }) => sendJson<Card>('PUT', `${c.api}/cards/${id}/owned`, { owned }),
     (c, { owned }) => ({ ...c, owned, onTheWay: owned ? false : c.onTheWay }),
     handlers,
   );
@@ -164,8 +188,9 @@ export function useSetOnTheWay(handlers: {
   onSuccess?: (card: Card, vars: SetOnTheWayVars) => void;
   onError?: (vars: SetOnTheWayVars) => void;
 }) {
+  const c = useCollection();
   return useOptimisticCardMutation<SetOnTheWayVars>(
-    ({ id, onTheWay }) => sendJson<Card>('PUT', `/api/cards/${id}/on-the-way`, { onTheWay }),
+    ({ id, onTheWay }) => sendJson<Card>('PUT', `${c.api}/cards/${id}/on-the-way`, { onTheWay }),
     (c, { onTheWay }) => ({ ...c, onTheWay }),
     handlers,
   );
@@ -174,25 +199,29 @@ export function useSetOnTheWay(handlers: {
 /** A kártyák és a javaslatok frissítése egy módosítás után (a azonosítók is változhatnak). */
 function useRefreshAll() {
   const qc = useQueryClient();
+  // A kulcs-előtag mindkét gyűjteményt érinti (a nyomási változatok közösek); a stats is frissül.
   return () =>
-    Promise.all([
-      qc.invalidateQueries({ queryKey: CARDS_KEY }),
-      qc.invalidateQueries({ queryKey: LOOKUPS_KEY }),
-    ]);
+    Promise.all(
+      [CARDS_KEY, LOOKUPS_KEY, ['stats'] as const].map((queryKey) =>
+        qc.invalidateQueries({ queryKey }),
+      ),
+    );
 }
 
 export function useSaveCard() {
   const qc = useQueryClient();
   const refresh = useRefreshAll();
+  const c = useCollection();
+  const cardsKey = collectionKey(CARDS_KEY, c);
   return useMutation({
     mutationFn: ({ id, input }: { id: number | null; input: CardInput }) =>
       id === null
-        ? sendJson<Card>('POST', '/api/cards', input)
-        : sendJson<Card>('PATCH', `/api/cards/${id}`, input),
+        ? sendJson<Card>('POST', `${c.api}/cards`, input)
+        : sendJson<Card>('PATCH', `${c.api}/cards/${id}`, input),
     onSuccess: async (card) => {
       // Azonnal látszik (S-23/EF4), a háttérben a teljes lista is frissül.
       qc.setQueryData<Card[]>(
-        CARDS_KEY,
+        cardsKey,
         (list) =>
           list &&
           (list.some((c) => c.id === card.id)
@@ -207,10 +236,12 @@ export function useSaveCard() {
 export function useDeleteCard() {
   const qc = useQueryClient();
   const refresh = useRefreshAll();
+  const c = useCollection();
+  const cardsKey = collectionKey(CARDS_KEY, c);
   return useMutation({
-    mutationFn: (id: number) => deleteJson(`/api/cards/${id}`),
+    mutationFn: (id: number) => deleteJson(`${c.api}/cards/${id}`),
     onSuccess: async (_v, id) => {
-      qc.setQueryData<Card[]>(CARDS_KEY, (list) => list?.filter((c) => c.id !== id));
+      qc.setQueryData<Card[]>(cardsKey, (list) => list?.filter((x) => x.id !== id));
       await refresh();
     },
   });
@@ -310,6 +341,68 @@ export function useDeletePokemon() {
       sendJson<{ pokemon: string; deleted: number; backupFile: string }>(
         'POST',
         '/api/pokemon/delete',
+        v,
+      ),
+    onSuccess: () => refresh(),
+  });
+}
+
+export const MS_SETS_KEY = ['ms-sets'] as const;
+export const MS_IMPORT_STATUS_KEY = ['ms-set-import-status'] as const;
+
+/** Az MS felvett setjei (a törléshez). */
+export const useMsSets = () =>
+  useQuery({ queryKey: MS_SETS_KEY, queryFn: () => getJson<SetSummary[]>('/api/ms/sets') });
+
+export const useMsBookmarklet = () =>
+  useQuery({
+    queryKey: ['ms-bookmarklet'],
+    queryFn: () => getJson<{ href: string; setsUrl: string }>('/api/ms/bookmarklet'),
+    staleTime: Infinity,
+  });
+
+/** A set felvételének állapota; futás közben másodpercenként frissül. */
+export const useMsImportStatus = () =>
+  useQuery({
+    queryKey: MS_IMPORT_STATUS_KEY,
+    queryFn: () => getJson<SetImportStatus>('/api/ms/sets/import/status'),
+    refetchInterval: (q) => (q.state.data?.state === 'running' ? 1000 : false),
+  });
+
+export function usePreviewSet() {
+  return useMutation({
+    mutationFn: (v: { data: string }) =>
+      sendJson<SetImportPreview>('POST', '/api/ms/sets/preview', v),
+  });
+}
+
+export function useImportSet() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { data: string }) =>
+      sendJson<SetImportStatus>('POST', '/api/ms/sets/import', v),
+    onSuccess: (status) => qc.setQueryData(MS_IMPORT_STATUS_KEY, status),
+  });
+}
+
+/** Mentés/törlés után az MS minden, a lapokból számolt adata frissül. */
+export function useRefreshMs() {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all(
+      [CARDS_KEY, LOOKUPS_KEY, IMAGE_STATUS_KEY, MS_SETS_KEY, ['stats'] as const].map((queryKey) =>
+        qc.invalidateQueries({ queryKey }),
+      ),
+    );
+}
+
+export function useDeleteSet() {
+  const refresh = useRefreshMs();
+  return useMutation({
+    mutationFn: (v: { id: number; confirm: string }) =>
+      sendJson<{ set: string; deleted: number; backupFile: string }>(
+        'POST',
+        '/api/ms/sets/delete',
         v,
       ),
     onSuccess: () => refresh(),

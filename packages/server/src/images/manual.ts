@@ -4,6 +4,7 @@
  * nyelvén; a képgyűjtő nem írja felül (csak a `pending` sorokkal foglalkozik).
  */
 import type { Db } from '../db/open.js';
+import { GMS, type Collection } from '../collection.js';
 import { imageSize, removeImageFiles, storeImage } from './store.js';
 
 export const MANUAL_UPLOAD_SOURCE = 'kézi feltöltés';
@@ -44,17 +45,19 @@ export async function setManualImage(
   bytes: Buffer,
   source: string,
   now = new Date(),
+  col: Collection = GMS,
 ): Promise<boolean> {
-  const row = db.prepare('SELECT language_id, image_file FROM card WHERE id = ?').get(id) as
-    { language_id: number; image_file: string | null } | undefined;
+  const row = db
+    .prepare(`SELECT language_id, image_file FROM ${col.table} WHERE id = ?`)
+    .get(id) as { language_id: number; image_file: string | null } | undefined;
   if (!row) return false;
   if (!(await imageSize(bytes))) {
     throw new ManualImageError(400, 'BAD_IMAGE', 'Ez a fájl nem olvasható képként.');
   }
-  const file = await storeImage(imagesDir, id, bytes);
+  const file = await storeImage(imagesDir, id, bytes, col.imagePrefix);
   if (!file) throw new ManualImageError(400, 'BAD_IMAGE', 'A kép nem dolgozható fel.');
   db.prepare(
-    `UPDATE card SET image_status = 'exact', image_file = @file, image_lang_id = @lang,
+    `UPDATE ${col.table} SET image_status = 'exact', image_file = @file, image_lang_id = @lang,
             image_source = @source, image_checked_at = @ts
      WHERE id = @id`,
   ).run({ id, file, lang: row.language_id, source, ts: now.toISOString() });

@@ -89,7 +89,12 @@ export function safeNamePart(raw: string | undefined): string | null {
   return s || null;
 }
 
-export function exportFileName(format: ExportFormat, namePart: string | null, now = new Date()) {
-  const base = namePart ? `GMS-${namePart}` : 'GMS-export';
+export function exportFileName(
+  format: ExportFormat,
+  namePart: string | null,
+  now = new Date(),
+  prefix = 'GMS',
+) {
+  const base = namePart ? `${prefix}-${namePart}` : `${prefix}-export`;
   return `${base}-${dateStamp(now)}.${format}`;
 }

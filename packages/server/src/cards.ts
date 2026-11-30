@@ -10,6 +10,7 @@ import type {
 } from '@gms/shared';
 import type { Db } from './db/open.js';
 import { getMeta } from './db/meta.js';
+import { GMS, type Collection } from './collection.js';
 
 interface CardRow {
   id: number;
@@ -37,13 +38,13 @@ interface CardRow {
   language_sort_order: number;
 }
 
-const CARD_SELECT = `
+const cardSelect = (col: Collection) => `
   SELECT c.id, c.display_id, c.owned, c.on_the_way, c.pokemon, c.set_name, c.set_code, c.card_number, c.note,
          c.image_file, c.image_status, c.image_lang_id, il.name_hu AS image_lang_name_hu, c.created_at, c.updated_at,
          f.id AS finish_id, f.name AS finish_name, f.description AS finish_description,
          l.id AS language_id, l.name AS language_name, l.name_hu AS language_name_hu,
          l.short_code AS language_short_code, l.sort_order AS language_sort_order
-  FROM card c
+  FROM ${col.table} c
   JOIN finish f ON f.id = c.finish_id
   JOIN language l ON l.id = c.language_id
   LEFT JOIN language il ON il.id = c.image_lang_id`;
@@ -82,16 +83,16 @@ function toCard(r: CardRow): Card {
   };
 }
 
-export function listCards(db: Db): Card[] {
-  return (db.prepare(`${CARD_SELECT} ORDER BY c.id`).all() as CardRow[]).map(toCard);
+export function listCards(db: Db, col: Collection = GMS): Card[] {
+  return (db.prepare(`${cardSelect(col)} ORDER BY c.id`).all() as CardRow[]).map(toCard);
 }
 
-export function getCard(db: Db, id: number): Card | null {
-  const row = db.prepare(`${CARD_SELECT} WHERE c.id = ?`).get(id) as CardRow | undefined;
+export function getCard(db: Db, id: number, col: Collection = GMS): Card | null {
+  const row = db.prepare(`${cardSelect(col)} WHERE c.id = ?`).get(id) as CardRow | undefined;
   return row ? toCard(row) : null;
 }
 
-export function getLookups(db: Db): Lookups {
+export function getLookups(db: Db, col: Collection = GMS): Lookups {
   const languages = (
     db
       .prepare(
@@ -125,14 +126,14 @@ export function getLookups(db: Db): Lookups {
     sortOrder: f.sort_order,
   }));
   const pokemon = (
-    db.prepare('SELECT DISTINCT pokemon FROM card ORDER BY pokemon COLLATE NOCASE').all() as {
-      pokemon: string;
-    }[]
+    db
+      .prepare(`SELECT DISTINCT pokemon FROM ${col.table} ORDER BY pokemon COLLATE NOCASE`)
+      .all() as { pokemon: string }[]
   ).map((r) => r.pokemon);
 
   const setRows = db
     .prepare(
-      `SELECT set_name, set_code FROM card GROUP BY set_name, set_code
+      `SELECT set_name, set_code FROM ${col.table} GROUP BY set_name, set_code
        ORDER BY set_name COLLATE NOCASE, set_code`,
     )
     .all() as { set_name: string; set_code: string | null }[];
@@ -160,14 +161,20 @@ export function getImportSummary(db: Db): ImportSummary | null {
  * Megvan / nincs meg jelölés (S-20). Idempotens: ha az érték nem változik, semmi
  * sem íródik, így az `owned_changed_at` csak valódi változáskor frissül.
  */
-export function setOwned(db: Db, id: number, owned: boolean, now = new Date()): Card | null {
+export function setOwned(
+  db: Db,
+  id: number,
+  owned: boolean,
+  now = new Date(),
+  col: Collection = GMS,
+): Card | null {
   const ts = now.toISOString();
   db.prepare(
-    `UPDATE card SET owned = @owned, owned_changed_at = @ts, updated_at = @ts,
+    `UPDATE ${col.table} SET owned = @owned, owned_changed_at = @ts, updated_at = @ts,
             on_the_way = CASE WHEN @owned = 1 THEN 0 ELSE on_the_way END
      WHERE id = @id AND owned <> @owned`,
   ).run({ id, owned: owned ? 1 : 0, ts });
-  return getCard(db, id);
+  return getCard(db, id, col);
 }
 
 export class OnTheWayError extends Error {}
@@ -176,26 +183,32 @@ export class OnTheWayError extends Error {}
  * "Úton" jelölés (megrendelve, még nem érkezett meg). Idempotens; megvan lapra nem állítható
  * igazra (előbb az érkezést kell jelölni, azaz a "megvan" törli az "úton" jelölést).
  */
-export function setOnTheWay(db: Db, id: number, onTheWay: boolean, now = new Date()): Card | null {
-  const card = getCard(db, id);
+export function setOnTheWay(
+  db: Db,
+  id: number,
+  onTheWay: boolean,
+  now = new Date(),
+  col: Collection = GMS,
+): Card | null {
+  const card = getCard(db, id, col);
   if (!card) return null;
   if (onTheWay && card.owned) throw new OnTheWayError('A megvan jelölésű lap nem lehet úton.');
   db.prepare(
-    `UPDATE card SET on_the_way = @v, updated_at = @ts WHERE id = @id AND on_the_way <> @v`,
+    `UPDATE ${col.table} SET on_the_way = @v, updated_at = @ts WHERE id = @id AND on_the_way <> @v`,
   ).run({ id, v: onTheWay ? 1 : 0, ts: now.toISOString() });
-  return getCard(db, id);
+  return getCard(db, id, col);
 }
 
 /** Dashboard statisztikák (S-30…S-33); az importált lapoknak nincs `owned_changed_at`-juk. */
-export function getStats(db: Db): Stats {
+export function getStats(db: Db, col: Collection = GMS): Stats {
   const changed = new Map(
     (
       db
         .prepare(
-          'SELECT id, owned_changed_at FROM card WHERE owned = 1 AND owned_changed_at IS NOT NULL',
+          `SELECT id, owned_changed_at FROM ${col.table} WHERE owned = 1 AND owned_changed_at IS NOT NULL`,
         )
         .all() as { id: number; owned_changed_at: string }[]
     ).map((r) => [r.id, r.owned_changed_at]),
   );
-  return computeStats(listCards(db), changed);
+  return computeStats(listCards(db, col), changed);
 }

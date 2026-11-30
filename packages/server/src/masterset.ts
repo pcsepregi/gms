@@ -1,0 +1,470 @@
+/**
+ * MS (Masterset): angol set-masterset-ek. Egy set felvétele a TCGcollector set-oldaláról
+ * (előnézet, háttérben futó felvétel) és egy set törlése mentés után. A lapok az `ms_card`
+ * táblába kerülnek, a GMS lapjaitól teljesen elkülönítve.
+ */
+import { keyText, naturalKey } from '@gms/shared';
+import type { SetImportPreview, SetImportStatus, SetSummary } from '@gms/shared';
+import type { Config } from './config.js';
+import type { Db } from './db/open.js';
+import { MS } from './collection.js';
+import { EditError, refreshDisplayIds } from './editing.js';
+import { NetworkError, type Http } from './images/http.js';
+import { removeImageFiles, storeImage } from './images/store.js';
+import {
+  cardPageUrl,
+  parseCardPage,
+  parseSetPayload,
+  setPageUrl,
+  TcParseError,
+  type TcCard,
+  type TcCardPage,
+  type TcSet,
+} from './tcgcollector/parse.js';
+import { finishResolver, languagesByCode } from './tcgcollector/plan.js';
+
+export const DELETE_CONFIRM_TEXT = 'TÖRÖLHETŐ';
+const SECONDS_PER_CARD = 2;
+
+export interface SetPlanRow {
+  tcId: number;
+  finishName: string;
+  finishId: number | null;
+}
+
+export interface SetPlan {
+  tcSetId: number;
+  setName: string;
+  cards: TcCard[];
+  rows: SetPlanRow[];
+  skippedCards: number;
+  duplicates: number;
+  newFinishes: string[];
+  variantCount: number;
+  intl: boolean;
+  languageId: number;
+}
+
+export function listSets(db: Db): SetSummary[] {
+  return (
+    db
+      .prepare(
+        `SELECT s.id, s.name, s.code,
+                (SELECT COUNT(*) FROM ms_card c WHERE c.set_name = s.name) AS cards,
+                (SELECT COALESCE(SUM(c.owned), 0) FROM ms_card c WHERE c.set_name = s.name) AS owned
+         FROM ms_set s ORDER BY s.imported_at, s.id`,
+      )
+      .all() as SetSummary[]
+  ).map((r) => ({ ...r, owned: Number(r.owned) }));
+}
+
+export function buildSetPlan(db: Db, set: TcSet): SetPlan {
+  const lang = languagesByCode(db).get('EN');
+  if (!lang) throw new EditError(500, 'INTERNAL', 'Hiányzik az angol nyelv az adatbázisból.');
+  const resolveFinish = finishResolver(db);
+  const existing = new Set(
+    (db.prepare('SELECT natural_key FROM ms_card').all() as { natural_key: string }[]).map(
+      (r) => r.natural_key,
+    ),
+  );
+  const rows: SetPlanRow[] = [];
+  const cards: TcCard[] = [];
+  const keys = new Set<string>();
+  const newFinishes = new Set<string>();
+  let skippedCards = 0;
+  let duplicates = 0;
+  let variantCount = 0;
+  const setName = set.cards.find((c) => c.setName)?.setName || set.setName;
+
+  for (const card of set.cards) {
+    if (card.region !== 'Intl' || !card.cardNumber || !card.setName) {
+      skippedCards++;
+      continue;
+    }
+    cards.push(card);
+    const variants = card.variants.length ? card.variants : ['Normal'];
+    variantCount += variants.length;
+    for (const variant of variants) {
+      const finish = resolveFinish(variant);
+      const key =
+        finish.id !== null
+          ? MS.keyPrefix +
+            naturalKey({
+              pokemon: card.name,
+              setName: card.setName,
+              cardNumber: card.cardNumber,
+              finishId: finish.id,
+              languageId: lang.id,
+            })
+          : `new|${keyText(finish.name)}|${keyText(card.name)}|${keyText(card.setName)}|${keyText(card.cardNumber)}`;
+      if (existing.has(key) || keys.has(key)) {
+        duplicates++;
+        continue;
+      }
+      keys.add(key);
+      if (finish.id === null) newFinishes.add(finish.name);
+      rows.push({ tcId: card.id, finishName: finish.name, finishId: finish.id });
+    }
+  }
+  return {
+    tcSetId: set.setId,
+    setName,
+    cards,
+    rows,
+    skippedCards,
+    duplicates,
+    newFinishes: [...newFinishes],
+    variantCount,
+    intl: set.intl,
+    languageId: lang.id,
+  };
+}
+
+/** A felvétel terve a beillesztett könyvjelző-szövegből (400 hibás szöveg, 409 már felvett set). */
+export function planSetImport(db: Db, rawData: unknown): SetPlan {
+  if (typeof rawData !== 'string' || !rawData.trim()) {
+    throw new EditError(400, 'VALIDATION', 'Illeszd be a könyvjelző által kimásolt szöveget.', {
+      data: 'Hiányzik a beillesztett szöveg.',
+    });
+  }
+  let set: TcSet;
+  try {
+    set = parseSetPayload(rawData);
+  } catch (err) {
+    if (err instanceof TcParseError) {
+      throw new EditError(400, 'VALIDATION', err.message, { data: err.message });
+    }
+    throw err;
+  }
+  if (db.prepare('SELECT 1 FROM ms_set WHERE tc_id = ?').get(set.setId)) {
+    throw new EditError(409, 'EXISTS', `Ez a set már szerepel az MS-ben: ${set.setName}`);
+  }
+  const plan = buildSetPlan(db, set);
+  if (!plan.intl) {
+    throw new EditError(
+      400,
+      'VALIDATION',
+      'Az MS csak angol (nemzetközi) lapokat vesz fel. A TCGcollectoron válaszd a nemzetközi (Intl) régiót, és kattints újra a könyvjelzőre.',
+      { data: 'Nem nemzetközi régió.' },
+    );
+  }
+  const clash = db.prepare('SELECT 1 FROM ms_set WHERE name = ? COLLATE NOCASE').get(plan.setName);
+  if (clash) {
+    throw new EditError(409, 'EXISTS', `Ez a set már szerepel az MS-ben: ${plan.setName}`);
+  }
+  if (!plan.rows.length) {
+    throw new EditError(400, 'VALIDATION', 'A beillesztett listában nincs felvehető lap.', {
+      data: 'Nincs felvehető lap.',
+    });
+  }
+  return plan;
+}
+
+export function previewOfSet(plan: SetPlan): SetImportPreview {
+  return {
+    setId: plan.tcSetId,
+    setName: plan.setName,
+    cards: plan.cards.length,
+    variants: plan.variantCount,
+    rows: plan.rows.length,
+    newFinishes: plan.newFinishes,
+    skippedCards: plan.skippedCards,
+    intl: plan.intl,
+    estimatedSeconds: plan.cards.length * SECONDS_PER_CARD,
+  };
+}
+
+export interface SetJobOptions {
+  db: Db;
+  imagesDir: string;
+  http: Http;
+  log?: (msg: string, extra?: object) => void;
+  now?: () => Date;
+}
+
+const IDLE: SetImportStatus = {
+  state: 'idle',
+  setName: null,
+  phase: null,
+  done: 0,
+  total: 0,
+  created: 0,
+  imagesOk: 0,
+  imagesMissing: 0,
+  setCodesMissing: 0,
+  message: null,
+};
+
+/**
+ * Egy set felvétele háttérben (egyszerre egy). Lépések: 1. a lapok saját oldalai (szettkód,
+ * nagy kép), 2. a sorok mentése egy tranzakcióban, 3. a képek letöltése. A 2. lépésig semmi
+ * nem kerül az adatbázisba.
+ */
+export class SetImportJob {
+  private status: SetImportStatus = { ...IDLE };
+  private running: Promise<void> | null = null;
+  private readonly now: () => Date;
+
+  constructor(private readonly o: SetJobOptions) {
+    this.now = o.now ?? (() => new Date());
+  }
+
+  get current(): SetImportStatus {
+    return { ...this.status };
+  }
+
+  isRunning(): boolean {
+    return this.running !== null;
+  }
+
+  async idle(): Promise<void> {
+    while (this.running) await this.running;
+  }
+
+  start(plan: SetPlan): boolean {
+    if (this.running) return false;
+    this.status = {
+      ...IDLE,
+      state: 'running',
+      setName: plan.setName,
+      phase: 'details',
+      total: plan.cards.length,
+    };
+    this.running = this.run(plan)
+      .catch((err: Error) => {
+        this.o.log?.('set felvétel hiba', { set: plan.setName, error: err.message });
+        this.status = { ...this.status, state: 'error', message: err.message };
+      })
+      .finally(() => {
+        this.running = null;
+      });
+    return true;
+  }
+
+  private async run(plan: SetPlan): Promise<void> {
+    const { db } = this.o;
+    const pages = new Map<number, TcCardPage | null>();
+    for (const card of plan.cards) {
+      let page: TcCardPage | null = null;
+      try {
+        const html = await this.o.http.text(cardPageUrl(card.id), 8 * 1024 * 1024);
+        page = html ? parseCardPage(html) : null;
+      } catch (err) {
+        if (err instanceof NetworkError) {
+          throw new Error(
+            'Nem érem el a TCGcollectort (nincs internet?). Semmi nem került be, próbáld újra később.',
+            { cause: err },
+          );
+        }
+        this.o.log?.('tcgcollector lapoldal hiba', { id: card.id, error: (err as Error).message });
+      }
+      if (!page?.setCode) this.status.setCodesMissing++;
+      pages.set(card.id, page);
+      this.status.done++;
+    }
+    // A set kódja minden lapján ugyanaz; ami egy lapnál hiányzik, azt a többitől kapja.
+    const setCode = [...pages.values()].find((p) => p?.setCode)?.setCode ?? null;
+
+    this.status = { ...this.status, phase: 'saving', done: 0, total: plan.rows.length };
+    const ts = this.now().toISOString();
+    const rowIds = new Map<number, number[]>();
+    db.transaction(() => {
+      if (
+        db
+          .prepare('SELECT 1 FROM ms_set WHERE tc_id = ? OR name = ? COLLATE NOCASE')
+          .get(plan.tcSetId, plan.setName)
+      ) {
+        throw new Error(`Ez a set már szerepel az MS-ben: ${plan.setName}`);
+      }
+      db.prepare('INSERT INTO ms_set (tc_id, name, code, imported_at) VALUES (?, ?, ?, ?)').run(
+        plan.tcSetId,
+        plan.setName,
+        setCode,
+        ts,
+      );
+      const finishIds = new Map<string, number>();
+      const addFinish = db.prepare(
+        `INSERT INTO finish (name, description, sort_order)
+         VALUES (?, 'TCGcollector variáns', (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM finish))`,
+      );
+      const findFinish = db.prepare('SELECT id FROM finish WHERE name = ?');
+      const insert = db.prepare(
+        `INSERT OR IGNORE INTO ms_card (owned, pokemon, set_name, set_code, card_number, finish_id,
+                                        language_id, note, display_id, image_status, created_at,
+                                        updated_at, natural_key)
+         VALUES (0, @name, @setName, @setCode, @cardNumber, @finishId, @languageId, @note, '',
+                 'pending', @ts, @ts, @key)`,
+      );
+      const byId = new Map(plan.cards.map((c) => [c.id, c]));
+      for (const row of plan.rows) {
+        const card = byId.get(row.tcId)!;
+        let finishId = row.finishId ?? finishIds.get(row.finishName);
+        if (finishId === undefined) {
+          const found = findFinish.get(row.finishName) as { id: number } | undefined;
+          finishId = found?.id ?? Number(addFinish.run(row.finishName).lastInsertRowid);
+          finishIds.set(row.finishName, finishId);
+        }
+        const fields = {
+          pokemon: card.name,
+          setName: card.setName,
+          cardNumber: card.cardNumber,
+          finishId,
+          languageId: plan.languageId,
+        };
+        const res = insert.run({
+          name: card.name,
+          setName: card.setName,
+          setCode: pages.get(card.id)?.setCode ?? setCode,
+          cardNumber: card.cardNumber,
+          finishId,
+          languageId: plan.languageId,
+          note: `Forrás: ${cardPageUrl(card.id)}`,
+          ts,
+          key: MS.keyPrefix + naturalKey(fields),
+        });
+        if (res.changes === 0) continue;
+        const list = rowIds.get(card.id) ?? [];
+        list.push(Number(res.lastInsertRowid));
+        rowIds.set(card.id, list);
+        this.status.created++;
+        this.status.done++;
+      }
+      refreshDisplayIds(db, MS);
+    })();
+
+    this.status = { ...this.status, phase: 'images', done: 0, total: plan.cards.length };
+    const setImage = db.prepare(
+      `UPDATE ms_card SET image_status = 'exact', image_file = @file, image_source = @source,
+              image_checked_at = @ts
+       WHERE id = @id AND image_status = 'pending'`,
+    );
+    for (const card of plan.cards) {
+      const ids = rowIds.get(card.id) ?? [];
+      const url = pages.get(card.id)?.image ?? card.image;
+      let bytes: Buffer | null = null;
+      if (ids.length && url) {
+        try {
+          bytes = await this.o.http.bytes(url);
+        } catch (err) {
+          this.o.log?.('tcgcollector kép hiba', { id: card.id, error: (err as Error).message });
+        }
+      }
+      for (const id of ids) {
+        const file = bytes ? await storeImage(this.o.imagesDir, id, bytes, MS.imagePrefix) : null;
+        if (!file) {
+          this.status.imagesMissing++;
+          continue;
+        }
+        setImage.run({
+          id,
+          file,
+          source: cardPageUrl(card.id),
+          ts: this.now().toISOString(),
+        });
+        this.status.imagesOk++;
+      }
+      this.status.done++;
+    }
+    this.status = { ...this.status, state: 'done', phase: null };
+  }
+}
+
+/**
+ * Kép újrakeresése MS lapnál: a TCGcollector lap oldaláról (a megjegyzésben vagy a
+ * képforrásban lévő link) újra letölti a képet. `null`, ha nincs forrás vagy nem jött kép.
+ */
+export async function refreshMsImage(
+  db: Db,
+  imagesDir: string,
+  http: Http,
+  id: number,
+  now = new Date(),
+): Promise<boolean> {
+  const row = db
+    .prepare('SELECT note, image_source, image_file FROM ms_card WHERE id = ?')
+    .get(id) as
+    { note: string; image_source: string | null; image_file: string | null } | undefined;
+  if (!row) return false;
+  const link = /https:\/\/www\.tcgcollector\.com\/cards\/\d+/u.exec(
+    `${row.image_source ?? ''} ${row.note}`,
+  )?.[0];
+  let file: string | null = null;
+  if (link) {
+    try {
+      const html = await http.text(link, 8 * 1024 * 1024);
+      const image = html ? parseCardPage(html).image : null;
+      const bytes = image ? await http.bytes(image) : null;
+      file = bytes ? await storeImage(imagesDir, id, bytes, MS.imagePrefix) : null;
+    } catch {
+      file = null;
+    }
+  }
+  db.prepare(
+    `UPDATE ms_card SET image_status = @status, image_file = COALESCE(@file, image_file),
+            image_source = COALESCE(@source, image_source), image_checked_at = @ts WHERE id = @id`,
+  ).run({
+    id,
+    status: file ? 'exact' : row.image_file ? 'exact' : 'none',
+    file,
+    source: file ? link : null,
+    ts: now.toISOString(),
+  });
+  if (file && row.image_file && row.image_file !== file)
+    removeImageFiles(imagesDir, row.image_file);
+  return true;
+}
+
+export interface DeleteSetResult {
+  set: string;
+  deleted: number;
+  backupFile: string;
+}
+
+/**
+ * Egy set összes lapjának törlése. Előtte mentés; ha az nem sikerül, semmit nem töröl.
+ */
+export async function deleteSet(
+  db: Db,
+  config: Config,
+  rawId: unknown,
+  confirm: unknown,
+  backup: () => Promise<{ file: string }>,
+): Promise<DeleteSetResult> {
+  if (confirm !== DELETE_CONFIRM_TEXT) {
+    throw new EditError(400, 'VALIDATION', `A törléshez írd be pontosan: ${DELETE_CONFIRM_TEXT}`, {
+      confirm: 'Nem egyezik.',
+    });
+  }
+  const set =
+    typeof rawId === 'number'
+      ? (db.prepare('SELECT id, name FROM ms_set WHERE id = ?').get(rawId) as
+          { id: number; name: string } | undefined)
+      : undefined;
+  if (!set) throw new EditError(404, 'NOT_FOUND', 'Nincs ilyen set az MS-ben.');
+
+  let file: string;
+  try {
+    ({ file } = await backup());
+  } catch (err) {
+    throw new EditError(
+      500,
+      'BACKUP_FAILED',
+      `A mentés nem sikerült, ezért nem töröltem semmit. Ok: ${(err as Error).message}`,
+    );
+  }
+  const result = db.transaction(() => {
+    const files = (
+      db.prepare('SELECT image_file FROM ms_card WHERE set_name = ?').all(set.name) as {
+        image_file: string | null;
+      }[]
+    ).map((r) => r.image_file);
+    const deleted = db.prepare('DELETE FROM ms_card WHERE set_name = ?').run(set.name).changes;
+    db.prepare('DELETE FROM ms_set WHERE id = ?').run(set.id);
+    refreshDisplayIds(db, MS);
+    return { files, deleted };
+  })();
+  for (const f of result.files) removeImageFiles(config.imagesDir, f);
+  return { set: set.name, deleted: result.deleted, backupFile: file };
+}
+
+export { setPageUrl };

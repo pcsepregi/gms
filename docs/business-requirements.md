@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.1 (a 2026-11-28-i bővítésekkel) |
-| Dátum | 2026-11-28 (első változat: 2026-11-27) |
+| Verzió | 1.2 (a 2026-11-28-i bővítésekkel és az MS-sel) |
+| Dátum | 2026-11-30 (első változat: 2026-11-27) |
 | Állapot | Megvalósítva, a Macen fut |
 
 ### Változások az 1.0-hoz képest
@@ -28,6 +28,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | Binder nézet, Pokémon-választó külön binderrel | K-12 | #22, #23 |
 | Szűrt lista szöveges exportja (vágólapra másolás, TXT) | K-08 | #26 |
 | Önálló „Úton” szűrő (legördülő); a táblázat oszlopfejlécre kattintva rendezhető | K-04, K-11 | #27, #28 |
+| MS (Masterset): angol set-masterset-ek külön gyűjteményként, „MS Áttekintés” és „MS Kártyák” menü | K-17 | MS-PR |
 
 ---
 
@@ -224,12 +225,23 @@ Részletek: [Binder nézet](binder.md).
 ### K-16 Fejléc: logó, név és verzió
 - A felület tetején a korábbi „Lechonk és Oinkologne gyűjtemény” felirat helyett a logó és a „GMS @ Pallr v<verzió>” felirat áll; a verzió az app tényleges verziója (a szerver `package.json`-ja), nem kézzel beírt szám.
 - A logó egyszínű Ultra Ball vonalrajz egyetlen akcentussal, világos és sötét módban is olvasható.
-- A menüpontok: „GMS Áttekintés”, „GMS Kártyák”, Binder, Beállítások.
+- A menüpontok: „GMS Áttekintés”, „GMS Kártyák”, „MS Áttekintés”, „MS Kártyák”, Binder, Beállítások.
 
 ### K-15 Egységes adatok: Pokémon- és setnevek
 - A gyűjteményben csak két Pokémon van: Lechonk és Oinkologne. Az „Oinkologne ex” lapok az Oinkologne alá tartoznak (az „ex” a kártya része, nem külön Pokémon).
 - A setnevek mindenhol angolul szerepelnek (az idegen írású és kétnyelvű setnevek az angol nevükre cserélve, pl. „Kilau Hitam” → „Ruler of the Black Flame”).
 - Az ilyen tömeges javítások egy ellenőrizhető, próbafuttatással kezdődő eszközzel készülnek, előtte másolat, és ütközés esetén semmi nem változik ([Üzemeltetés](operations.md)).
+
+### K-17 MS (Masterset)
+Részletek: [MS (Masterset)](masterset.md).
+- Az **MS** a GMS-től teljesen különálló, második gyűjtemény: azokat a Pokémon TCG setekből álló mastersetet tartja nyilván, amelyeket Pali felvesz. A két gyűjtemény lapjai soha nem keverednek: ha egy Lechonk szerepel az MS-ben, az nem jelenti, hogy megvan a GMS-ben is, és fordítva. Külön „megvan” és „úton” állapotuk, külön képeik és statisztikáik vannak.
+- Csak angol (nemzetközi) lapok; nincs nyelv választás, a nyelv mindig angol. A lap neve nem feltétlenül Pokémon (lehet Trainer vagy Energy), ezért a felületen „Kártya neve” szerepel.
+- Új menüpontok: „MS Áttekintés” (a GMS áttekintőhöz hasonló: megvan / hiányzik, kördiagram, setenkénti haladás, majdnem kész setek, legutóbb megszerzett lapok) és „MS Kártyák” (a GMS kártyalistához hasonló: rács és táblázat, keresés, szűrők, megvan / úton jelölés, részletek, szerkesztés, törlés, szöveges és XLSX/CSV export).
+- A setek a TCGcollector set-oldaláról kerülnek be (egy set, az összes angol lap, minden variáns külön sor, nagy képpel, szettkóddal), ugyanazzal a módszerrel, mint az Új Pokémon: a „GMS set” könyvjelző a felhasználó böngészőjéből másolja át a lapok listáját, az app előnézetet mutat, és csak a jóváhagyás után ír. Az adatok olyanok, mint a GMS-ben (set, setkód, kártyaszám, nyomási változat, megjegyzés a forrás-linkkel, kép).
+- A setek kezelése (Új set oldal): a felvett setek listája, törlés két megerősítéssel és előzetes mentéssel (mint a Pokémon törlése).
+- Kezdeti setek: Scarlet & Violet (alapsor), Shrouded Fable, Journey Together, Destined Rivals, Prismatic Evolutions, Scarlet & Violet Promos; további setek később ugyanígy.
+- A napi mentés és az export az MS-t is tartalmazza (külön `gms-ms-…` XLSX fájl a mentésben, az SQLite másolatban pedig a teljes MS).
+- Később: a Binder nézet az MS-hez (most a Binder csak a GMS lapjait mutatja).
 
 ## 7. Nem funkcionális követelmények
 

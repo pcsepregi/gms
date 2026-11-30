@@ -6,6 +6,7 @@ import type { Config } from './config.js';
 import type { Db } from './db/open.js';
 import { getMeta, setMeta } from './db/meta.js';
 import { listCards } from './cards.js';
+import { MS } from './collection.js';
 import { dateStamp, toXlsx } from './export.js';
 
 export const LAST_OK_KEY = 'last_backup_ok_at';
@@ -75,6 +76,9 @@ export async function runBackup(
     // 2. Ember által olvasható XLSX.
     const cards: Card[] = listCards(db);
     fs.writeFileSync(path.join(dir, `gms-${stamp}.xlsx`), await toXlsx(cards));
+    // Az MS (Masterset) saját táblázata; a SQLite másolat mindkét gyűjteményt tartalmazza.
+    const msCards = listCards(db, MS);
+    fs.writeFileSync(path.join(dir, `gms-ms-${stamp}.xlsx`), await toXlsx(msCards));
 
     // 3. Képtükör: új/módosult másolása, törölt kép törlése.
     mirrorImages(config.imagesDir, path.join(target, 'images'));
@@ -85,7 +89,7 @@ export async function runBackup(
     db.prepare('UPDATE backup_log SET finished_at = ?, status = ?, message = ? WHERE id = ?').run(
       new Date().toISOString(),
       'ok',
-      `${cards.length} kártya`,
+      `${cards.length} kártya, ${msCards.length} MS kártya`,
       logId,
     );
     setMeta(db, LAST_OK_KEY, new Date().toISOString());
@@ -166,7 +170,7 @@ export function retentionKeep(stamps: string[], now: Date): Set<string> {
 }
 
 function prune(dir: string, now: Date): void {
-  const re = /^gms-(\d{4}-\d{2}-\d{2})\.(sqlite|xlsx)$/u;
+  const re = /^gms-(?:ms-)?(\d{4}-\d{2}-\d{2})\.(sqlite|xlsx)$/u;
   const files = fs.readdirSync(dir).filter((f) => re.test(f));
   const stamps = files.map((f) => re.exec(f)![1]!);
   const keep = retentionKeep(stamps, now);
