@@ -54,7 +54,7 @@ Az MS-ben minden set háromféle teljességi szinten követhető. Ez a setre ér
 - **Master szint:** a Base szint, plusz a secret rare-ek (a kártyaszám a set létszámán túl van, pl. 199/198). Promó setnél (pl. SV Promos) nincs külön Base: minden lap a Master szint része.
 - **Grand Master szint:** a Master szint, plusz minden más variáns (stamp, Cosmos Holo stb.), vagyis az MS minden sora.
 
-Minden sor pontosan egy szintet kap, a szintek egymásra épülnek. Az MS Áttekintés „Szintek” blokkja közvetlenül a főkör alatt setenként egy kártyát mutat (a kártya fejlécében a set logója áll, logó nélkül a set neve), benne a Base, a Master és a Grand Master szint gyűrűjével (megvan / összes, %); a gyűrűre kattintva az adott set adott szintjének hiányzó lapjai jelennek meg. A főkör jelmagyarázata a „Megvan” és a „Hiányzik” színt is tartalmazza.
+Minden sor pontosan egy szintet kap, a szintek egymásra épülnek. Az MS Áttekintés „Szintek” blokkja közvetlenül a főkör alatt setenként egy kártyát mutat (a kártya fejlécében a set logója áll, logó nélkül a set neve), benne a Base, a Master és a Grand Master szint gyűrűjével (megvan / összes, %); a gyűrűre kattintva az adott set adott szintjének hiányzó lapjai jelennek meg. Ha egy szint 100%-os (minden lap megvan), a gyűrű tompa, piszkos zöld (`--complete`, világos és sötét témában is), különben az alap színű. A főkör jelmagyarázata a „Megvan” és a „Hiányzik” színt is tartalmazza.
 
 Az MS Kártyák nézetben a „Szint” szűrő: Base, Master (Base-szel együtt), Grand Master (mind), **csak Master-extra** (a Masterben van, de a Baseben nincs) és **csak Grand-extra** (a Grand Masterben van, de a Masterben nincs). A táblázatban „Szint” oszlop, a részleteknél „Szint” sor van.
 

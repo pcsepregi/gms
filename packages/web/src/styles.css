@@ -24,6 +24,7 @@
   --series-2: #2d6db0;
   --series-3: #c0981a;
   --series-other: #8a8178;
+  --complete: #5f8a4b;
   --chart-track: #ebe6df;
   --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px rgb(0 0 0 / 8%);
   --backdrop: rgb(20 18 16 / 22%);
@@ -59,6 +60,7 @@
     --series-2: #5f98dc;
     --series-3: #b59e28;
     --series-other: #8f877d;
+    --complete: #7fa468;
     --chart-track: #34312c;
     --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
     --backdrop: rgb(0 0 0 / 45%);
@@ -84,6 +86,7 @@
   --series-2: #5f98dc;
   --series-3: #b59e28;
   --series-other: #8f877d;
+  --complete: #7fa468;
   --chart-track: #34312c;
   --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
   --backdrop: rgb(0 0 0 / 45%);

@@ -174,7 +174,8 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
                       segments={[
                         {
                           key: 'ms',
-                          color: 'var(--series-1)',
+                          color:
+                            p.all > 0 && p.owned === p.all ? 'var(--complete)' : 'var(--series-1)',
                           value: p.owned,
                           title: hu.home.segmentTitle(`${s.label}, ${t[k]}`, 'megvan', p.owned),
                         },

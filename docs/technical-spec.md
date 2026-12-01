@@ -349,7 +349,7 @@ Elrendezés (asztali szélességen, fentről lefelé):
 5. **Setek**: táblázatszerű lista, alapból a hiányzók száma szerint rendezve, összecsukható (56 set).
 6. **Legutóbb megszerzett**: a lapok bélyegképei egy sorban.
 
-A kör- és sávdiagramok saját SVG komponensek (`components/Donut.tsx`; a `conic-gradient` tiltott). Színek: Pokémononként `--series-1…3`, a többi `--series-other`, a hiányzó rész `--chart-track` (CSS változók, világos és sötét értékkel).
+A kör- és sávdiagramok saját SVG komponensek (`components/Donut.tsx`; a `conic-gradient` tiltott). Színek: Pokémononként `--series-1…3`, a többi `--series-other`, a 100%-os MS szint gyűrűje `--complete` (tompa zöld), a hiányzó rész `--chart-track` (CSS változók, világos és sötét értékkel).
 
 ### 8.3 Kártyalista (K-03, K-04, K-05)
 
