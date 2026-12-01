@@ -211,6 +211,11 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     expect(within(sets[0]!).getByTestId('tier-master')).toHaveTextContent('1 / 2');
     expect(within(sets[0]!).getByTestId('tier-master')).toHaveTextContent('50%');
     expect(within(sets[0]!).getByTestId('tier-grand')).toHaveTextContent('1 / 3');
+    // A 100%-os szint gyűrűje zöld (--complete), a többi marad az alap színen.
+    const ringColor = (k: string) =>
+      within(sets[0]!).getByTestId(k).querySelector('svg circle[stroke]')?.getAttribute('stroke');
+    expect(ringColor('tier-base')).toBe('var(--complete)');
+    expect(ringColor('tier-master')).toBe('var(--series-1)');
     const href = within(sets[0]!).getByTestId('tier-master').getAttribute('href')!;
     expect(href).toMatch(/^\/ms\/kartyak\?/u);
     expect(href).toContain('szint=master');
