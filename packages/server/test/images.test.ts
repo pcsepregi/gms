@@ -693,3 +693,54 @@ describe('tárolás és kiszolgálás', () => {
     expect((await get()).image.status).toBe('exact');
   });
 });
+
+describe('SSRF-védelem (biztonsági átvizsgálás)', () => {
+  it('a belső / helyi címek nem nyilvánosak', async () => {
+    const { isPrivateAddress, assertPublicUrl } = await import('../src/images/http.js');
+    for (const a of [
+      '127.0.0.1',
+      '10.1.2.3',
+      '172.16.0.1',
+      '192.168.1.5',
+      '169.254.169.254',
+      '100.64.0.1',
+      '0.0.0.0',
+      '::1',
+      'fe80::1',
+      'fd00::1',
+      '::ffff:127.0.0.1',
+    ]) {
+      expect(isPrivateAddress(a), a).toBe(true);
+    }
+    for (const a of ['8.8.8.8', '93.184.216.34', '2606:4700:4700::1111']) {
+      expect(isPrivateAddress(a), a).toBe(false);
+    }
+    for (const u of [
+      'http://127.0.0.1:4747/api/export',
+      'http://localhost/x',
+      'http://[::1]/x',
+      'http://169.254.169.254/latest',
+      'ftp://8.8.8.8/x',
+    ]) {
+      await expect(assertPublicUrl(u), u).rejects.toBeInstanceOf(SourceError);
+    }
+    await expect(assertPublicUrl('http://8.8.8.8/x')).resolves.toBeUndefined();
+  });
+
+  it('az átirányítást is ellenőrzi', async () => {
+    let calls = 0;
+    const http = createHttp({
+      delayMs: 0,
+      blockPrivateHosts: true,
+      fetchImpl: (async () => {
+        calls++;
+        return new Response(null, {
+          status: 302,
+          headers: { location: 'http://127.0.0.1:4747/api/export' },
+        });
+      }) as typeof fetch,
+    });
+    await expect(http.bytes('http://8.8.8.8/kep.png')).rejects.toBeInstanceOf(SourceError);
+    expect(calls).toBe(1);
+  });
+});
