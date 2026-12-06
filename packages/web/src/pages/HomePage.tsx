@@ -142,6 +142,26 @@ function tierLink(base: string, tier: TierFilter, setName: string): string {
 }
 
 /** Setenként egy kártya, benne a Base / Master / Grand Master szint gyűrűje. */
+/** Az éra színsávjának azonosítója (a CSS ez alapján választ színt). */
+function eraSlug(era: string | null): string {
+  switch (era) {
+    case 'Mega Evolution':
+      return 'mega';
+    case 'Scarlet & Violet':
+      return 'sv';
+    case 'Sword & Shield':
+      return 'swsh';
+    default:
+      return 'other';
+  }
+}
+
+/** Az éra logója (a sávhoz elforgatva, `public/eras`); ahol nincs, az éra neve áll a sávban. */
+const ERA_LOGOS: Record<string, string | undefined> = {
+  sv: '/eras/sv.png',
+  mega: '/eras/mega.png',
+};
+
 function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
   const t = hu.home.tiers;
   // A setek már a megjelenésük szerint vannak rendezve (újabb elöl); az éra szerinti csoportok
@@ -156,7 +176,14 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
     <div className="tier-eras">
       {groups.map((g) => (
         <section key={g.era ?? ''} className="tier-era" data-testid="tier-era">
-          <h3 className="tier-era-name">{g.era ?? t.otherEra}</h3>
+          {/* Függőleges színsáv az éra nevével a setkártyák sávjának bal szélén. */}
+          <h3 className="tier-era-band" data-era={eraSlug(g.era)}>
+            {ERA_LOGOS[eraSlug(g.era)] ? (
+              <img src={ERA_LOGOS[eraSlug(g.era)]} alt={g.era ?? ''} loading="lazy" />
+            ) : (
+              <span>{g.era ?? t.otherEra}</span>
+            )}
+          </h3>
           <SetTierList sets={g.sets} />
         </section>
       ))}
@@ -174,14 +201,13 @@ function SetTierList({ sets }: { sets: readonly SetTierStat[] }) {
           <h4 className="tier-set-name">
             {s.logoUrl ? (
               <span className="tier-logo">
-                <img src={s.logoUrl} alt={s.promo ? '' : s.label} loading="lazy" />
+                <img src={s.logoUrl} alt={s.label} loading="lazy" />
               </span>
             ) : (
               s.label
             )}
-            {s.logoUrl && s.promo && <span className="tier-set-caption">{s.label}</span>}
           </h4>
-          <ul className="tier-donuts">
+          <ul className="tier-donuts" data-single={s.promo ? 'true' : undefined}>
             {(s.promo ? PROMO_ROWS : TIER_ROWS).map((k) => {
               const p: TierProgress = s[k];
               const label = s.promo ? t.promoMaster : t[k];
