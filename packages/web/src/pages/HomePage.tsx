@@ -174,11 +174,12 @@ function SetTierList({ sets }: { sets: readonly SetTierStat[] }) {
           <h4 className="tier-set-name">
             {s.logoUrl ? (
               <span className="tier-logo">
-                <img src={s.logoUrl} alt={s.label} loading="lazy" />
+                <img src={s.logoUrl} alt={s.promo ? '' : s.label} loading="lazy" />
               </span>
             ) : (
               s.label
             )}
+            {s.logoUrl && s.promo && <span className="tier-set-caption">{s.label}</span>}
           </h4>
           <ul className="tier-donuts">
             {(s.promo ? PROMO_ROWS : TIER_ROWS).map((k) => {
