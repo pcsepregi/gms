@@ -3,6 +3,7 @@
  * a kártyákon számolja, a tesztek egy független számolással vetik össze.
  */
 import type { Card } from './types.js';
+import { compareSetOrder, eraOfSetCode } from './eras.js';
 import { isPromo, tierTotals, type SetTierStat, type TierTotals } from './ms-tiers.js';
 
 export interface StatGroup {
@@ -145,9 +146,13 @@ export function computeStats(
       label: name,
       logoUrl: null,
       promo: list.every(isPromo),
+      era: eraOfSetCode(list[0]!.setCode),
+      setCode: list[0]!.setCode,
       ...tierTotals(list),
     }))
-    .sort((a, b) => collator.compare(a.label, b.label));
+    .sort((a, b) =>
+      compareSetOrder({ code: a.setCode, name: a.label }, { code: b.setCode, name: b.label }),
+    );
 
   return {
     tiers: tierTotals(cards),
