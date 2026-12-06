@@ -199,6 +199,7 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
 /** Mellékelt (Pali által megadott) set-logók: a TCGcollectorról töltött helyett ezt mutatjuk. */
 const SET_LOGO_OVERRIDES: Record<string, string | undefined> = {
   MEP: '/sets/mep.png',
+  SVP: '/sets/svp.png',
 };
 
 function logoOf(s: SetTierStat): string | null {
