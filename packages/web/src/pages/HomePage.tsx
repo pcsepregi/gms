@@ -144,12 +144,34 @@ function tierLink(base: string, tier: TierFilter, setName: string): string {
 /** Setenként egy kártya, benne a Base / Master / Grand Master szint gyűrűje. */
 function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
   const t = hu.home.tiers;
+  // A setek már a megjelenésük szerint vannak rendezve (újabb elöl); az éra szerinti csoportok
+  // ugyanebben a sorrendben követik egymást.
+  const groups: { era: string | null; sets: SetTierStat[] }[] = [];
+  for (const s of sets) {
+    const last = groups[groups.length - 1];
+    if (last && last.era === s.era) last.sets.push(s);
+    else groups.push({ era: s.era, sets: [s] });
+  }
+  return (
+    <div className="tier-eras">
+      {groups.map((g) => (
+        <section key={g.era ?? ''} className="tier-era" data-testid="tier-era">
+          <h3 className="tier-era-name">{g.era ?? t.otherEra}</h3>
+          <SetTierList sets={g.sets} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function SetTierList({ sets }: { sets: readonly SetTierStat[] }) {
+  const t = hu.home.tiers;
   const { cards } = useCollection();
   return (
     <ul className="tier-sets">
       {sets.map((s) => (
         <li key={s.key} className="tier-set" data-testid="tier-set">
-          <h3 className="tier-set-name">
+          <h4 className="tier-set-name">
             {s.logoUrl ? (
               <span className="tier-logo">
                 <img src={s.logoUrl} alt={s.label} loading="lazy" />
@@ -157,7 +179,7 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
             ) : (
               s.label
             )}
-          </h3>
+          </h4>
           <ul className="tier-donuts">
             {(s.promo ? PROMO_ROWS : TIER_ROWS).map((k) => {
               const p: TierProgress = s[k];

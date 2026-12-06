@@ -61,6 +61,7 @@ import {
   previewOfSet,
   refreshMsImage,
   fillMissingSetLogos,
+  renameMsPromoSets,
 } from './masterset.js';
 import {
   bookmarkletHref,
@@ -113,6 +114,8 @@ export function allowedHosts(port: number): Set<string> {
 
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const { db, config } = opts;
+  // Egyszeri adatjavítás: a promó setek neve elé kerül az éra neve (idempotens).
+  renameMsPromoSets(db);
   const app = Fastify({ logger: opts.logger ?? false });
   const hosts = allowedHosts(config.port);
   const origins = new Set([...hosts].map((h) => `http://${h}`));

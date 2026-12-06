@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import type { Card, SetImportPreview, SetImportStatus, SetSummary, Stats } from '@gms/shared';
 import { buildApp } from '../src/app.js';
+import { renameMsPromoSets } from '../src/masterset.js';
 import { importExcel } from '../src/import/run.js';
 import type { Http } from '../src/images/http.js';
 import { NetworkError } from '../src/images/http.js';
@@ -350,6 +351,65 @@ describe('MS: set felvétele (T-MS-02…05)', () => {
     expect(status.created).toBe(2);
     const lookups = (await get(ctx.app, '/api/ms/lookups')) as { finishes: { name: string }[] };
     expect(lookups.finishes.map((f) => f.name)).toContain('Prismatic Evolutions Stamp, Jumbo Size');
+  });
+});
+
+describe('MS: promó set neve az éra nevével (T-MS-ERA-02)', () => {
+  const PROMO_CARDS = [
+    {
+      id: 301,
+      title: 'Pikachu (Promo SVP001)',
+      region: 'Intl',
+      variants: ['Normal Holo'],
+      image: null,
+    },
+  ];
+
+  it('felvételkor az „Promo” név elé kerül az éra neve', async () => {
+    const ctx = await setup({
+      'https://www.tcgcollector.com/cards/301': cardPage('Promo', 'SVP', 'SVP001', `${IMG}p`),
+    });
+    const res = await post(ctx.app, '/api/ms/sets/import', {
+      data: payload(PROMO_CARDS, { setId: 11508, setName: 'Promo' }),
+    });
+    expect(res.statusCode).toBe(202);
+    let status: SetImportStatus;
+    do {
+      await new Promise((r) => setTimeout(r, 10));
+      status = (await get(ctx.app, '/api/ms/sets/import/status')) as SetImportStatus;
+    } while (status.state === 'running');
+    expect(status.state).toBe('done');
+    const sets = (await get(ctx.app, '/api/ms/sets')) as SetSummary[];
+    expect(sets.map((x) => x.name)).toEqual(['Scarlet & Violet Promo']);
+    const cards = (await get(ctx.app, '/api/ms/cards')) as Card[];
+    expect(cards.map((c) => c.setName)).toEqual(['Scarlet & Violet Promo']);
+    const stats = (await get(ctx.app, '/api/ms/stats')) as Stats;
+    expect(stats.bySetTier[0]).toMatchObject({ era: 'Scarlet & Violet', promo: true });
+  });
+
+  it('a már felvett „Promo” set indításkor átnevezi magát, kétszer futtatva sem változik', async () => {
+    const ctx = await setup();
+    ctx.db
+      .prepare(
+        `INSERT INTO ms_set (tc_id, name, code, imported_at) VALUES (11508, 'Promo', 'SVP', 'x')`,
+      )
+      .run();
+    ctx.db
+      .prepare(
+        `INSERT INTO ms_card (owned, pokemon, set_name, set_code, card_number, finish_id, language_id,
+           note, display_id, image_status, created_at, updated_at, natural_key)
+         SELECT 0, 'Pikachu', 'Promo', 'SVP', 'SVP001', id, 1, '', '', 'pending', 'x', 'x', 'ms|k'
+         FROM finish LIMIT 1`,
+      )
+      .run();
+    expect(renameMsPromoSets(ctx.db)).toBe(1);
+    expect(renameMsPromoSets(ctx.db)).toBe(0);
+    expect(ctx.db.prepare('SELECT name FROM ms_set').get()).toEqual({
+      name: 'Scarlet & Violet Promo',
+    });
+    expect(ctx.db.prepare('SELECT DISTINCT set_name FROM ms_card').all()).toEqual([
+      { set_name: 'Scarlet & Violet Promo' },
+    ]);
   });
 });
 

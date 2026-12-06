@@ -9,3 +9,4 @@ export * from './release-dates.js';
 export * from './binder.js';
 export * from './text-export.js';
 export * from './ms-tiers.js';
+export * from './eras.js';

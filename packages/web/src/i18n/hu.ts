@@ -46,6 +46,7 @@ export const hu = {
       master: 'Master szint',
       grand: 'Grand Master szint',
       promoMaster: 'Master set',
+      otherEra: 'Egyéb',
       openMissing: 'hiányzó lapok megnyitása',
     },
     sets: 'Setek',

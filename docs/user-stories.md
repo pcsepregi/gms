@@ -549,6 +549,7 @@ EF:
 4. A táblázatban „Szint” oszlop, a részleteknél „Szint” sor.
 5. A Beállítások nyomási változatok listájában változatonként átállítható: „Base / Master” vagy „Csak Grand Master”; a szintek azonnal újraszámolódnak.
 6. A GMS Grand Master set funkciója és a GMS nézetei változatlanok, a szint szűrő csak az MS-ben jelenik meg.
+8. A promó set neve tartalmazza az éra nevét („Scarlet & Violet Promo”). Az Áttekintés szintkártyái éra szerint csoportosítva, a legújabb éra elöl; érán belül a legfrissebb set elöl, a promó az éra végén.
 7. A set logója új set felvételekor automatikusan letöltődik (TCGcollector set-oldal), törléskor törlődik; a logó nélküli setek logója pótolható.
 
 ### S-76 MS a mentésben és az exportban

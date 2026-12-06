@@ -49,6 +49,8 @@ const MS_STATS: Stats = {
       label: 'Prismatic Evolutions',
       logoUrl: null,
       promo: false,
+      era: null,
+      setCode: null,
       base: { owned: 1, all: 3 },
       master: { owned: 1, all: 3 },
       grand: { owned: 1, all: 3 },
@@ -158,6 +160,45 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     msCard(3, { finish: { id: 2, name: 'Cosmos Holo', description: null, msGrand: true } }), // Grand
   ];
 
+  it('az áttekintésen a setek éra szerint csoportosítva, az újabb éra elöl látszanak', async () => {
+    const set = (label: string, era: string, setCode: string) => ({
+      key: label,
+      label,
+      logoUrl: null,
+      promo: false,
+      era,
+      setCode,
+      base: { owned: 0, all: 1 },
+      master: { owned: 0, all: 1 },
+      grand: { owned: 0, all: 1 },
+    });
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/stats': {
+        body: {
+          ...MS_STATS,
+          bySetTier: [
+            set('Mega Evolution', 'Mega Evolution', 'MEG'),
+            set('Journey Together', 'Scarlet & Violet', 'JTG'),
+            set('Scarlet & Violet', 'Scarlet & Violet', 'SVI'),
+          ],
+        },
+      },
+      '/api/ms/cards': { body: TIER_CARDS },
+      'POST /api/ms/sets/logos': { body: { updated: [], missing: [] } },
+    });
+    renderWithProviders(<App />, '/ms');
+    const eras = await screen.findAllByTestId('tier-era');
+    expect(eras).toHaveLength(2);
+    expect(
+      within(eras[0]!).getByRole('heading', { name: 'Mega Evolution', level: 3 }),
+    ).toBeTruthy();
+    expect(
+      within(eras[1]!).getByRole('heading', { name: 'Scarlet & Violet', level: 3 }),
+    ).toBeTruthy();
+    expect(within(eras[1]!).getAllByTestId('tier-set')).toHaveLength(2);
+  });
+
   it('promó setnél egyetlen Master set gyűrű van a három szint helyett', async () => {
     mockApi({
       '/api/health': { body: health },
@@ -170,6 +211,8 @@ describe('MS szintek (T-MS-TIER-03)', () => {
               label: 'Scarlet & Violet Promos',
               logoUrl: '/api/images/msset11508-aaaaaaaa.webp',
               promo: true,
+              era: 'Scarlet & Violet',
+              setCode: 'SVP',
               base: { owned: 0, all: 0 },
               master: { owned: 3, all: 6 },
               grand: { owned: 3, all: 6 },

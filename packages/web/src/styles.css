@@ -2253,3 +2253,17 @@ h3 {
   font-size: 12px;
   font-weight: 400;
 }
+
+/* MS szintek: éra szerinti csoportok (legújabb elöl) */
+.tier-era + .tier-era {
+  margin-top: calc(var(--space) * 5);
+}
+
+.tier-era-name {
+  margin: calc(var(--space) * 3) 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, inherit);
+}

@@ -92,6 +92,10 @@ export interface SetTierStat extends TierTotals {
   logoUrl: string | null;
   /** Promó set: egyetlen master set mutató (a `master` mező), Base / Grand Master szint nélkül. */
   promo: boolean;
+  /** A set érája (Scarlet & Violet stb.), ha ismert; a csoportosításhoz. */
+  era: string | null;
+  /** A set kódja (a sorrendhez). */
+  setCode: string | null;
 }
 
 export function tierTotals(

@@ -3,7 +3,7 @@
  * (előnézet, háttérben futó felvétel) és egy set törlése mentés után. A lapok az `ms_card`
  * táblába kerülnek, a GMS lapjaitól teljesen elkülönítve.
  */
-import { keyText, naturalKey } from '@gms/shared';
+import { keyText, msSetDisplayName, naturalKey } from '@gms/shared';
 import type { SetImportPreview, SetImportStatus, SetSummary } from '@gms/shared';
 import type { Config } from './config.js';
 import type { Db } from './db/open.js';
@@ -295,9 +295,11 @@ export class SetImportJob {
       ) {
         throw new Error(`Ez a set már szerepel az MS-ben: ${plan.setName}`);
       }
+      // A promó set neve elé kerül az éra neve („Promo” → „Scarlet & Violet Promo”).
+      const storedName = (n: string) => msSetDisplayName(n, setCode);
       db.prepare('INSERT INTO ms_set (tc_id, name, code, imported_at) VALUES (?, ?, ?, ?)').run(
         plan.tcSetId,
-        plan.setName,
+        storedName(plan.setName),
         setCode,
         ts,
       );
@@ -332,7 +334,7 @@ export class SetImportJob {
         };
         const res = insert.run({
           name: card.name,
-          setName: card.setName,
+          setName: storedName(card.setName),
           setCode: pages.get(card.id)?.setCode ?? setCode,
           cardNumber: card.cardNumber,
           finishId,
@@ -590,3 +592,28 @@ export async function deleteSet(
 }
 
 export { setPageUrl };
+
+/**
+ * Az MS promó setjeinek névjavítása: az általános „Promo” név elé kerül az éra neve. A kód a
+ * set kódjából (`ms_set.code`) jön; ismételten futtatva nem változtat semmit. Visszaadja az
+ * átnevezett setek számát.
+ */
+export function renameMsPromoSets(db: Db): number {
+  const sets = db.prepare('SELECT id, name, code FROM ms_set').all() as {
+    id: number;
+    name: string;
+    code: string | null;
+  }[];
+  let n = 0;
+  db.transaction(() => {
+    for (const s of sets) {
+      const next = msSetDisplayName(s.name, s.code);
+      if (next === s.name) continue;
+      if (db.prepare('SELECT 1 FROM ms_set WHERE name = ? COLLATE NOCASE').get(next)) continue;
+      db.prepare('UPDATE ms_set SET name = ? WHERE id = ?').run(next, s.id);
+      db.prepare('UPDATE ms_card SET set_name = ? WHERE set_name = ?').run(next, s.name);
+      n++;
+    }
+  })();
+  return n;
+}
