@@ -408,7 +408,7 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-71 | T-HDR-01 |
 | S-69 | T-TXT-01…03 |
 | S-70 | T-SRT-04, T-SRT-05 |
-| S-72 | T-MS-03, T-MS-10, T-MS-UI-01, T-MS-E2E-01 |
+| S-72 | T-MS-03, T-MS-10, T-MS-IMP-07, T-MS-UI-01, T-MS-E2E-01 |
 | S-73 | T-MS-04, T-MS-06, T-MS-07, T-MS-UI-02 |
 | S-74 | T-MS-01, T-MS-02, T-MS-03, T-MS-05, T-MS-UI-03, T-MS-E2E-01, ET-16 |
 | S-75 | T-MS-08, T-MS-UI-03 |
