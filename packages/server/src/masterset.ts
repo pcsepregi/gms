@@ -277,12 +277,18 @@ export class SetImportJob {
         }
         this.o.log?.('tcgcollector lapoldal hiba', { id: card.id, error: (err as Error).message });
       }
-      if (!page?.setCode) this.status.setCodesMissing++;
+      if (!page?.setCode) {
+        this.status.setCodesMissing++;
+        this.o.log?.('tcgcollector hiányzó szettkód', { id: card.id });
+      }
       pages.set(card.id, page);
       this.status.done++;
     }
     // A set kódja minden lapján ugyanaz; ami egy lapnál hiányzik, azt a többitől kapja.
     const setCode = [...pages.values()].find((p) => p?.setCode)?.setCode ?? null;
+    // Csak akkor figyelmeztetünk, ha a setnek egyetlen lapjáról sem olvasható ki a kód: egy-egy
+    // lap hiányzó kódját a set többi lapja pótolja, ez nem hiba.
+    if (setCode) this.status.setCodesMissing = 0;
 
     this.status = { ...this.status, phase: 'saving', done: 0, total: plan.rows.length };
     const ts = this.now().toISOString();
@@ -606,6 +612,12 @@ export function renameMsPromoSets(db: Db): number {
   }[];
   let n = 0;
   db.transaction(() => {
+    // Régi import: a „… Promos No. 500” című lap setneve „… Promos No.” lett; vissza a set nevére.
+    for (const s of sets) {
+      n += db
+        .prepare('UPDATE ms_card SET set_name = ? WHERE set_name = ?')
+        .run(s.name, `${s.name} No.`).changes;
+    }
     for (const s of sets) {
       const next = msSetDisplayName(s.name, s.code);
       if (next === s.name) continue;

@@ -196,6 +196,15 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
   );
 }
 
+/** Mellékelt (Pali által megadott) set-logók: a TCGcollectorról töltött helyett ezt mutatjuk. */
+const SET_LOGO_OVERRIDES: Record<string, string | undefined> = {
+  MEP: '/sets/mep.png',
+};
+
+function logoOf(s: SetTierStat): string | null {
+  return (s.setCode ? SET_LOGO_OVERRIDES[s.setCode.toUpperCase()] : undefined) ?? s.logoUrl;
+}
+
 function extra(s: SetTierStat): string | undefined {
   return s.setCode ? SET_EXTRA_LOGOS[s.setCode.toUpperCase()] : undefined;
 }
@@ -208,13 +217,13 @@ function SetTierList({ sets }: { sets: readonly SetTierStat[] }) {
       {sets.map((s) => (
         <li key={s.key} className="tier-set" data-testid="tier-set">
           <h4 className="tier-set-name">
-            {s.logoUrl || extra(s) ? (
+            {logoOf(s) || extra(s) ? (
               <span className="tier-logo">
-                {s.logoUrl && <img src={s.logoUrl} alt={s.label} loading="lazy" />}
+                {logoOf(s) && <img src={logoOf(s)!} alt={s.label} loading="lazy" />}
                 {extra(s) && (
                   <img src={extra(s)} alt="" loading="lazy" data-testid="set-extra-logo" />
                 )}
-                {!s.logoUrl && <span>{s.label}</span>}
+                {!logoOf(s) && <span>{s.label}</span>}
               </span>
             ) : (
               s.label

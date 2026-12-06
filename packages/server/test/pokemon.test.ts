@@ -142,6 +142,11 @@ describe('TCGcollector beolvasás', () => {
       setName: 'Happy Set: A & B (Happy Pack)',
       cardNumber: '041/049',
     });
+    expect(parseTitle('Pikachu at the Museum (Mega Evolution Promos No. 500)')).toEqual({
+      name: 'Pikachu at the Museum',
+      setName: 'Mega Evolution Promos',
+      cardNumber: '500',
+    });
     expect(parseTitle('Valami')).toEqual({ name: 'Valami', setName: '', cardNumber: '' });
     expect(decodeEntities('a&#039;b&#x41;&nbsp;&foo;')).toBe("a'bA &foo;");
   });
