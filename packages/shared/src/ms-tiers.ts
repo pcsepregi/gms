@@ -4,7 +4,7 @@
  * Master szint = Base + Master-extra, Grand Master szint = minden sor.
  * A GMS „Grand Master set” funkciójától független fogalom.
  */
-import { isPromoSet } from './release-dates.js';
+import { isPromoSet, normalizeSetCode } from './release-dates.js';
 import type { Card } from './types.js';
 
 /** Egy sor szintje: `base` (Base), `master` (Master-extra), `grand` (Grand-extra). */
@@ -44,14 +44,22 @@ export function msTier(
     },
 ): MsTier {
   // Promó setnél csak egyfajta master set van: nincs Base és nincs Grand Master szint, minden sor „master”.
-  if (isPromo(card)) return 'master';
+  if (isSingleMaster(card)) return 'master';
   if (card.finish.msGrand) return 'grand';
   const m = /^\s*(\d+)\s*\/\s*(\d+)\s*$/u.exec(card.cardNumber);
   return m !== null && Number(m[1]) <= Number(m[2]) ? 'base' : 'master';
 }
 
-/** Promó set-e a sor (a neve vagy a kódja alapján); a promóknál csak egyfajta master set van. */
-export function isPromo(card: Partial<Pick<Card, 'setCode' | 'setName'>>): boolean {
+/** A 30th Celebration kollekció kódja: promóhoz hasonlóan egyetlen master set. */
+const SINGLE_MASTER_CODES = new Set(['30C']);
+
+/**
+ * Egyetlen master setes sor-e: promó set (neve vagy kódja alapján) vagy a 30th Celebration
+ * kollekció. Itt nincs Base / Master / Grand Master szint, csak egyfajta master set van.
+ */
+export function isSingleMaster(card: Partial<Pick<Card, 'setCode' | 'setName'>>): boolean {
+  const code = card.setCode ? normalizeSetCode(card.setCode) : '';
+  if (SINGLE_MASTER_CODES.has(code)) return true;
   return isPromoSet({ setCode: card.setCode ?? null, setName: card.setName ?? '' });
 }
 
@@ -90,8 +98,8 @@ export interface SetTierStat extends TierTotals {
   label: string;
   /** A set logója (az MS statisztikánál a szerver tölti ki), különben `null`. */
   logoUrl: string | null;
-  /** Promó set: egyetlen master set mutató (a `master` mező), Base / Grand Master szint nélkül. */
-  promo: boolean;
+  /** Promó set vagy 30th Celebration: egyetlen master set mutató (a `master` mező), Base / Grand Master szint nélkül. */
+  singleMaster: boolean;
   /** A set érája (Scarlet & Violet stb.), ha ismert; a csoportosításhoz. */
   era: string | null;
   /** A set kódja (a sorrendhez). */
