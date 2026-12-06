@@ -312,6 +312,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-MS-ERA-02 | A | S-77/EF8 | Promó set neve | felvételkor „Scarlet & Violet Promo”, a meglévő „Promo” set indításkor átnevezése (idempotens) | `server/test/masterset.test.ts` |
 | T-MS-ERA-03 | C | S-77/EF8 | Éra szerinti csoportok | az Áttekintésen éra-fejlécek, újabb éra elöl | `web/test/ms.test.tsx` |
 | T-MS-ERA-04 | U, C | S-77/EF9 | 30th Celebration | egyetlen master set (egy gyűrű), a set logója mellett a Pikachu-logó | `shared/test/ms-tiers.test.ts`, `web/test/ms.test.tsx` |
+| T-MS-IMP-07 | A, U | S-72 | Setkód az importnál | a setkódot a többi lap pótolja és nincs figyelmeztetés; csak akkor van, ha egyik lapról sem olvasható; „… Promos No. 500” cím setneve; a régi „… Promos No.” sor visszajavítása | `server/test/masterset.test.ts`, `server/test/pokemon.test.ts` |
 | T-MS-LOGO-01 | U, A | S-77/EF2, EF7 | Set-logó | `og:image` elfogadása csak a TCGcollector képtárából; felvételkor letöltés és eltárolás (átlátszó, max. 480 px), kiszolgálás, statisztika és setlista URL, törléskor törlés; a könyvjelző logó-URL-je alapján a set-oldal nélkül is letölt; köztes oldalnál újrapróbál; logó hiányában a felvétel sikeres, a pótlás (`/api/ms/sets/logos`) letölti; az Áttekintés egyszer kéri a pótlást (`web/test/ms.test.tsx`) | `server/test/masterset.test.ts` |
 | ET-16 | Mac | S-74 | Az első valódi set felvétele a Macen | A hat kezdő set felvehető a „GMS set” könyvjelzővel; a képek letöltődnek | kézi |
 

@@ -93,9 +93,17 @@ export function parseTitle(title: string): { name: string; setName: string; card
   if (open < 0 || !t.endsWith(')')) return { name: t, setName: '', cardNumber: '' };
   const inner = t.slice(open + 2, -1).trim();
   const space = inner.lastIndexOf(' ');
+  // „… Promos No. 500”: a „No.” a kártyaszám előtagja, nem a setnév része.
+  const setName =
+    space < 0
+      ? ''
+      : inner
+          .slice(0, space)
+          .trim()
+          .replace(/\s+No\.$/u, '');
   return {
     name: t.slice(0, open).trim(),
-    setName: space < 0 ? '' : inner.slice(0, space).trim(),
+    setName,
     cardNumber: space < 0 ? inner : inner.slice(space + 1),
   };
 }

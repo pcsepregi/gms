@@ -217,6 +217,8 @@ describe('MS: set felvétele (T-MS-02…05)', () => {
       created: 5,
       imagesOk: 4,
       imagesMissing: 1,
+      // A 203-as lap oldala nem érhető el, de a set kódját a többi lap megadja: nincs figyelmeztetés.
+      setCodesMissing: 0,
     });
 
     const sets = (await get(ctx.app, '/api/ms/sets')) as SetSummary[];
@@ -267,6 +269,13 @@ describe('MS: set felvétele (T-MS-02…05)', () => {
     expect(gmsLookups.sets.map((s) => s.name)).not.toContain('Prismatic Evolutions');
     const msLookups = (await get(ctx.app, '/api/ms/lookups')) as { pokemon: string[] };
     expect(msLookups.pokemon).toEqual(['Eevee', 'Exeggcute']);
+  });
+
+  it('szettkód-figyelmeztetés csak akkor van, ha a setnek egyik lapjáról sem olvasható ki a kód', async () => {
+    const ctx = await setup();
+    const status = await importSet(ctx);
+    expect(status.state).toBe('done');
+    expect(status.setCodesMissing).toBe(3);
   });
 
   it('ugyanaz a név külön sor a két gyűjteményben, és külön megvan-állapot', async () => {
@@ -385,6 +394,27 @@ describe('MS: promó set neve az éra nevével (T-MS-ERA-02)', () => {
     expect(cards.map((c) => c.setName)).toEqual(['Scarlet & Violet Promo']);
     const stats = (await get(ctx.app, '/api/ms/stats')) as Stats;
     expect(stats.bySetTier[0]).toMatchObject({ era: 'Scarlet & Violet', singleMaster: true });
+  });
+
+  it('a „… Promos No.” setnevű régi lap visszakerül a set nevére', async () => {
+    const ctx = await setup();
+    ctx.db
+      .prepare(
+        `INSERT INTO ms_set (tc_id, name, code, imported_at) VALUES (1, 'Mega Evolution Promos', 'MEP', 'x')`,
+      )
+      .run();
+    ctx.db
+      .prepare(
+        `INSERT INTO ms_card (owned, pokemon, set_name, set_code, card_number, finish_id, language_id,
+           note, display_id, image_status, created_at, updated_at, natural_key)
+         SELECT 0, 'Pikachu', 'Mega Evolution Promos No.', 'MEP', '500', id, 1, '', '', 'pending', 'x', 'x', 'ms|k'
+         FROM finish LIMIT 1`,
+      )
+      .run();
+    expect(renameMsPromoSets(ctx.db)).toBe(1);
+    expect(ctx.db.prepare('SELECT DISTINCT set_name FROM ms_card').all()).toEqual([
+      { set_name: 'Mega Evolution Promos' },
+    ]);
   });
 
   it('a már felvett „Promo” set indításkor átnevezi magát, kétszer futtatva sem változik', async () => {
