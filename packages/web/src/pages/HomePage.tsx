@@ -156,6 +156,12 @@ function eraSlug(era: string | null): string {
   }
 }
 
+/** Az éra logója (a sávhoz elforgatva, `public/eras`); ahol nincs, az éra neve áll a sávban. */
+const ERA_LOGOS: Record<string, string | undefined> = {
+  sv: '/eras/sv.png',
+  mega: '/eras/mega.png',
+};
+
 function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
   const t = hu.home.tiers;
   // A setek már a megjelenésük szerint vannak rendezve (újabb elöl); az éra szerinti csoportok
@@ -172,7 +178,11 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
         <section key={g.era ?? ''} className="tier-era" data-testid="tier-era">
           {/* Függőleges színsáv az éra nevével a setkártyák sávjának bal szélén. */}
           <h3 className="tier-era-band" data-era={eraSlug(g.era)}>
-            <span>{g.era ?? t.otherEra}</span>
+            {ERA_LOGOS[eraSlug(g.era)] ? (
+              <img src={ERA_LOGOS[eraSlug(g.era)]} alt={g.era ?? ''} loading="lazy" />
+            ) : (
+              <span>{g.era ?? t.otherEra}</span>
+            )}
           </h3>
           <SetTierList sets={g.sets} />
         </section>

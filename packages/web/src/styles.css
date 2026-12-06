@@ -2257,7 +2257,7 @@ h3 {
 /* MS szintek: éra szerinti csoportok, a bal szélén függőleges színsáv az éra nevével */
 .tier-era {
   display: grid;
-  grid-template-columns: 44px 1fr;
+  grid-template-columns: 56px 1fr;
   gap: calc(var(--space) * 3);
   align-items: stretch;
   margin-top: calc(var(--space) * 3);
@@ -2306,4 +2306,19 @@ h3 {
 .tier-donuts[data-single='true'] {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
+}
+
+/* Az éra logója a színsávban, világos lapon, hogy mindkét témában olvasható maradjon. */
+.tier-era-band:has(img) {
+  padding: calc(var(--space) * 1);
+}
+
+.tier-era-band img {
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  padding: calc(var(--space) * 0.5);
+  border-radius: calc(var(--radius) - 2px);
+  background: rgba(255, 255, 255, 0.92);
+  object-fit: contain;
 }
