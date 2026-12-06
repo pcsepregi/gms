@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { msTier, type Card } from '@gms/shared';
+import { isPromo, msTier, type Card } from '@gms/shared';
 import { useDeleteCard, useRefreshImage } from '../api/queries';
 import { useCollection } from '../collection';
 import { cardName } from '../hooks/useOwnedToggle';
@@ -191,7 +191,9 @@ export function CardDetails({ card, loading, onClose, onToggle, onToggleOnTheWay
             {collection.ms && (
               <>
                 <dt>{t.tierLabel}</dt>
-                <dd data-testid="tier-row">{t.tierRow[msTier(card)]}</dd>
+                <dd data-testid="tier-row">
+                  {isPromo(card) ? t.tierRowPromo : t.tierRow[msTier(card)]}
+                </dd>
               </>
             )}
             {!collection.ms && (

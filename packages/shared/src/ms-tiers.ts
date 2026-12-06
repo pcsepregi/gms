@@ -4,6 +4,7 @@
  * Master szint = Base + Master-extra, Grand Master szint = minden sor.
  * A GMS „Grand Master set” funkciójától független fogalom.
  */
+import { isPromoSet } from './release-dates.js';
 import type { Card } from './types.js';
 
 /** Egy sor szintje: `base` (Base), `master` (Master-extra), `grand` (Grand-extra). */
@@ -36,10 +37,22 @@ export function defaultMsGrand(finishName: string): boolean {
  * set számozott lapja (`n/összes`, n ≤ összes), Master a secret rare és a promó (a promóknál nincs
  * Base: minden lap a master set része).
  */
-export function msTier(card: Pick<Card, 'cardNumber'> & { finish: { msGrand: boolean } }): MsTier {
+export function msTier(
+  card: Pick<Card, 'cardNumber'> &
+    Partial<Pick<Card, 'setCode' | 'setName'>> & {
+      finish: { msGrand: boolean };
+    },
+): MsTier {
+  // Promó setnél csak egyfajta master set van: nincs Base és nincs Grand Master szint, minden sor „master”.
+  if (isPromo(card)) return 'master';
   if (card.finish.msGrand) return 'grand';
   const m = /^\s*(\d+)\s*\/\s*(\d+)\s*$/u.exec(card.cardNumber);
   return m !== null && Number(m[1]) <= Number(m[2]) ? 'base' : 'master';
+}
+
+/** Promó set-e a sor (a neve vagy a kódja alapján); a promóknál csak egyfajta master set van. */
+export function isPromo(card: Partial<Pick<Card, 'setCode' | 'setName'>>): boolean {
+  return isPromoSet({ setCode: card.setCode ?? null, setName: card.setName ?? '' });
 }
 
 /** Igaz, ha a sor szintje megfelel a szűrőnek. */
@@ -77,10 +90,13 @@ export interface SetTierStat extends TierTotals {
   label: string;
   /** A set logója (az MS statisztikánál a szerver tölti ki), különben `null`. */
   logoUrl: string | null;
+  /** Promó set: egyetlen master set mutató (a `master` mező), Base / Grand Master szint nélkül. */
+  promo: boolean;
 }
 
 export function tierTotals(
-  cards: readonly (Pick<Card, 'owned' | 'cardNumber'> & { finish: { msGrand: boolean } })[],
+  cards: readonly (Pick<Card, 'owned' | 'cardNumber'> &
+    Partial<Pick<Card, 'setCode' | 'setName'>> & { finish: { msGrand: boolean } })[],
 ): TierTotals {
   const t: TierTotals = {
     base: { owned: 0, all: 0 },

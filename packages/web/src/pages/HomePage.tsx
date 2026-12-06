@@ -133,6 +133,8 @@ function LanguageDonuts({
 }
 
 const TIER_ROWS = ['base', 'master', 'grand'] as const;
+/** Promó setnél egyetlen master set mutató van. */
+const PROMO_ROWS = ['master'] as const;
 
 /** A szint hiányzó lapjaira szűrt lista (a szint szűrője kumulatív: master = Base + Master-extra). */
 function tierLink(base: string, tier: TierFilter, setName: string): string {
@@ -157,8 +159,9 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
             )}
           </h3>
           <ul className="tier-donuts">
-            {TIER_ROWS.map((k) => {
+            {(s.promo ? PROMO_ROWS : TIER_ROWS).map((k) => {
               const p: TierProgress = s[k];
+              const label = s.promo ? t.promoMaster : t[k];
               return (
                 <li key={k}>
                   <Link
@@ -177,13 +180,13 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
                           color:
                             p.all > 0 && p.owned === p.all ? 'var(--complete)' : 'var(--series-1)',
                           value: p.owned,
-                          title: hu.home.segmentTitle(`${s.label}, ${t[k]}`, 'megvan', p.owned),
+                          title: hu.home.segmentTitle(`${s.label}, ${label}`, 'megvan', p.owned),
                         },
                       ]}
                     >
                       <span className="num">{hu.home.percent(percent(p.owned, p.all))}</span>
                     </Donut>
-                    <span className="tier-label">{t[k]}</span>
+                    <span className="tier-label">{label}</span>
                     <span className="tier-count num">
                       {p.owned} / {p.all}
                     </span>
