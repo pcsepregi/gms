@@ -199,6 +199,38 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     expect(within(eras[1]!).getAllByTestId('tier-set')).toHaveLength(2);
   });
 
+  it('a Mega Evolution Promos setnél a mellékelt logó áll', async () => {
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/stats': {
+        body: {
+          ...MS_STATS,
+          bySetTier: [
+            {
+              key: 'Mega Evolution Promos',
+              label: 'Mega Evolution Promos',
+              logoUrl: null,
+              singleMaster: true,
+              era: 'Mega Evolution',
+              setCode: 'MEP',
+              base: { owned: 0, all: 0 },
+              master: { owned: 0, all: 2 },
+              grand: { owned: 0, all: 2 },
+            },
+          ],
+        },
+      },
+      '/api/ms/cards': { body: TIER_CARDS },
+      'POST /api/ms/sets/logos': { body: { updated: [], missing: [] } },
+    });
+    renderWithProviders(<App />, '/ms');
+    const set = await screen.findByTestId('tier-set');
+    expect(within(set).getByRole('img', { name: 'Mega Evolution Promos' })).toHaveAttribute(
+      'src',
+      '/sets/mep.png',
+    );
+  });
+
   it('a 30th Celebration kártyáján a set logója mellett a Pikachu-logó áll, egyetlen gyűrűvel', async () => {
     mockApi({
       '/api/health': { body: health },
