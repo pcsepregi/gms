@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useCollection } from '../collection';
-import { msTier, type Card, type SortDir, type SortKey } from '@gms/shared';
+import { isPromo, msTier, type Card, type SortDir, type SortKey } from '@gms/shared';
 import { hu } from '../i18n/hu';
 import { CardImage } from './CardImage';
 import { SortIcon } from './icons';
@@ -108,7 +108,7 @@ export function CardTable({
               <td className="set-code">{c.setCode ?? '–'}</td>
               <td className="num">{c.cardNumber}</td>
               <td>{c.finish.name}</td>
-              {collection.ms && <td>{t.tier.row[msTier(c)]}</td>}
+              {collection.ms && <td>{isPromo(c) ? t.tier.promoRow : t.tier.row[msTier(c)]}</td>}
               {!collection.ms && <td>{c.language.nameHu}</td>}
               <td className="col-note">{noteStart(c.note)}</td>
             </tr>

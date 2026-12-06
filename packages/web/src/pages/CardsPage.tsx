@@ -5,6 +5,7 @@ import {
   filterCards,
   formatCardsText,
   hasActiveFilters,
+  isPromo,
   queryCards,
   setCodeKey,
   textFileName,
@@ -484,7 +485,9 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
             ))}
           </div>
           <OnTheWaySelect value={query.onTheWay} onChange={(onTheWay) => update({ onTheWay })} />
-          {collection.ms && <TierSelect value={query.tier} onChange={(tier) => update({ tier })} />}
+          {collection.ms && allCards.some((c) => !isPromo(c)) && (
+            <TierSelect value={query.tier} onChange={(tier) => update({ tier })} />
+          )}
         </div>
 
         {chips.length > 0 && (

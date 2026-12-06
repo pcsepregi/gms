@@ -48,6 +48,7 @@ const MS_STATS: Stats = {
       key: 'Prismatic Evolutions',
       label: 'Prismatic Evolutions',
       logoUrl: null,
+      promo: false,
       base: { owned: 1, all: 3 },
       master: { owned: 1, all: 3 },
       grand: { owned: 1, all: 3 },
@@ -156,6 +157,36 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     msCard(2, { cardNumber: '132/131' }), // secret rare → Master
     msCard(3, { finish: { id: 2, name: 'Cosmos Holo', description: null, msGrand: true } }), // Grand
   ];
+
+  it('promó setnél egyetlen Master set gyűrű van a három szint helyett', async () => {
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/stats': {
+        body: {
+          ...MS_STATS,
+          bySetTier: [
+            {
+              key: 'Scarlet & Violet Promos',
+              label: 'Scarlet & Violet Promos',
+              logoUrl: '/api/images/msset11508-aaaaaaaa.webp',
+              promo: true,
+              base: { owned: 0, all: 0 },
+              master: { owned: 3, all: 6 },
+              grand: { owned: 3, all: 6 },
+            },
+          ],
+        },
+      },
+      '/api/ms/cards': { body: TIER_CARDS },
+    });
+    renderWithProviders(<App />, '/ms');
+    const section = (await screen.findByRole('heading', { name: 'Szintek' })).closest('section')!;
+    const set = within(section).getByTestId('tier-set');
+    expect(within(set).getByTestId('tier-master')).toHaveTextContent('Master set');
+    expect(within(set).getByTestId('tier-master')).toHaveTextContent('3 / 6');
+    expect(within(set).queryByTestId('tier-base')).toBeNull();
+    expect(within(set).queryByTestId('tier-grand')).toBeNull();
+  });
 
   it('az áttekintésen szintenként látszik a haladás, összesen és setenként', async () => {
     const fetchMock = mockApi({

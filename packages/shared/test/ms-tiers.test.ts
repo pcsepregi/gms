@@ -58,6 +58,21 @@ describe('MS szintek (T-MS-TIER-01)', () => {
     expect(msTier(msCard('001', 'Stamp'))).toBe('grand');
   });
 
+  it('promó setnél egyetlen master set van: a stamp is Master, a set egyetlen mutatót kap', () => {
+    const promo = (n: string, f: string, owned = false) =>
+      msCard(n, f, owned, 'Scarlet & Violet Promos');
+    expect(msTier(promo('SVP 001', 'Stamp'))).toBe('master');
+    const cards = [
+      promo('SVP 001', 'Normal Holo', true),
+      promo('SVP 002', 'Stamp'),
+      msCard('1/10', 'Normal Holo'),
+    ];
+    const stats = computeStats(cards, new Map());
+    const p = stats.bySetTier.find((x) => x.key === 'Scarlet & Violet Promos');
+    expect(p).toMatchObject({ promo: true, base: { all: 0 }, master: { owned: 1, all: 2 } });
+    expect(stats.bySetTier.find((x) => x.key === 'Set One')?.promo).toBe(false);
+  });
+
   it('a Grand szint beállítása a nyomási változatnál módosítja a szintet', () => {
     const c = msCard('63/198', 'Reverse Holo');
     c.finish.msGrand = true;

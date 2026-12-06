@@ -45,6 +45,7 @@ export const hu = {
       base: 'Base szint',
       master: 'Master szint',
       grand: 'Grand Master szint',
+      promoMaster: 'Master set',
       openMissing: 'hiányzó lapok megnyitása',
     },
     sets: 'Setek',
@@ -109,6 +110,8 @@ export const hu = {
       grandExtra: 'Csak Grand-extra (Grand Masterben van, Masterben nincs)',
       /** Egy sor szintje a táblázatban és a részleteknél. */
       row: { base: 'Base', master: 'Master', grand: 'Grand Master' },
+      /** Promó setnél csak egyfajta master set van. */
+      promoRow: 'Master set',
     },
     onTheWayFilter: {
       label: 'Úton',
@@ -197,6 +200,8 @@ export const hu = {
     editHeading: 'Kártya szerkesztése',
     finishHelp: 'A nyomási változat jelentése',
     tierLabel: 'Szint',
+    tierRowPromo:
+      'Master set (promó setnél egyetlen master set van, nincs Base / Grand Master szint)',
     tierRow: {
       base: 'Base szint (a Master és a Grand Master szintnek is része)',
       master: 'Master szint (a Grand Master szintnek is része)',

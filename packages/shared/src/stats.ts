@@ -3,7 +3,7 @@
  * a kártyákon számolja, a tesztek egy független számolással vetik össze.
  */
 import type { Card } from './types.js';
-import { tierTotals, type SetTierStat, type TierTotals } from './ms-tiers.js';
+import { isPromo, tierTotals, type SetTierStat, type TierTotals } from './ms-tiers.js';
 
 export interface StatGroup {
   /** Szűrésre használt érték (nyelvnél a rövid kód, a többinél a név). */
@@ -140,7 +140,13 @@ export function computeStats(
     else setCards.set(c.setName, [c]);
   }
   const bySetTier: SetTierStat[] = [...setCards]
-    .map(([name, list]) => ({ key: name, label: name, logoUrl: null, ...tierTotals(list) }))
+    .map(([name, list]) => ({
+      key: name,
+      label: name,
+      logoUrl: null,
+      promo: list.every(isPromo),
+      ...tierTotals(list),
+    }))
     .sort((a, b) => collator.compare(a.label, b.label));
 
   return {

@@ -542,7 +542,8 @@ EF:
 Mint gyűjtő, szeretném egy set haladását Base, Master és Grand Master szinten is látni, és a szintek szerint szűrni a lapokat.
 
 EF:
-1. Minden MS sor egy szintet kap (K-18 szabálya): Base (számozott lap alap variánsa), Master-extra (secret rare, promó), Grand-extra (minden más variáns).
+1. Minden MS sor egy szintet kap (K-18 szabálya): Base (számozott lap alap variánsa), Master-extra (secret rare), Grand-extra (minden más variáns). Promó setnél nincs Base és nincs Grand-extra: minden sor egyetlen „Master set” része.
+   - Az Áttekintésen a promó set kártyáján a három gyűrű helyett egyetlen „Master set” gyűrű van; a Szint szűrő rejtett, ha csak promó set van az MS-ben.
 2. Az MS Áttekintésen a főkör alatt „Szintek” blokk: setenként egy kártya három gyűrűvel (Base, Master, Grand Master; megvan / összes, %); a gyűrű az adott set adott szintjének hiányzó lapjaira szűrt MS listára visz. A főkör jelmagyarázatában a „Megvan” szín is szerepel. A kártya fejlécében a set neve helyett a set logója áll (logó nélkül a név); a magyarázó szöveg nincs az oldalon.
 3. Az MS Kártyák nézetben „Szint” szűrő: mind, Base, Master (Base-szel együtt), Grand Master (mind), csak Master-extra, csak Grand-extra; aktív szűrő chipként látszik, URL-ben `szint=`.
 4. A táblázatban „Szint” oszlop, a részleteknél „Szint” sor.
