@@ -225,6 +225,8 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     renderWithProviders(<App />, '/ms');
     const section = (await screen.findByRole('heading', { name: 'Szintek' })).closest('section')!;
     const set = within(section).getByTestId('tier-set');
+    // A logó csak „Promo”: alatta a teljes (éra nevét tartalmazó) setnév is látszik.
+    expect(within(set).getByText('Scarlet & Violet Promos')).toBeTruthy();
     expect(within(set).getByTestId('tier-master')).toHaveTextContent('Master set');
     expect(within(set).getByTestId('tier-master')).toHaveTextContent('3 / 6');
     expect(within(set).queryByTestId('tier-base')).toBeNull();
