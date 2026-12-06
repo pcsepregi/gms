@@ -384,7 +384,7 @@ describe('MS: promó set neve az éra nevével (T-MS-ERA-02)', () => {
     const cards = (await get(ctx.app, '/api/ms/cards')) as Card[];
     expect(cards.map((c) => c.setName)).toEqual(['Scarlet & Violet Promo']);
     const stats = (await get(ctx.app, '/api/ms/stats')) as Stats;
-    expect(stats.bySetTier[0]).toMatchObject({ era: 'Scarlet & Violet', promo: true });
+    expect(stats.bySetTier[0]).toMatchObject({ era: 'Scarlet & Violet', singleMaster: true });
   });
 
   it('a már felvett „Promo” set indításkor átnevezi magát, kétszer futtatva sem változik', async () => {

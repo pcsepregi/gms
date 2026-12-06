@@ -4,6 +4,7 @@ import {
   computeStats,
   defaultMsGrand,
   filterCards,
+  isSingleMaster,
   matchesTier,
   msTier,
   queryFromParams,
@@ -69,8 +70,17 @@ describe('MS szintek (T-MS-TIER-01)', () => {
     ];
     const stats = computeStats(cards, new Map());
     const p = stats.bySetTier.find((x) => x.key === 'Scarlet & Violet Promos');
-    expect(p).toMatchObject({ promo: true, base: { all: 0 }, master: { owned: 1, all: 2 } });
-    expect(stats.bySetTier.find((x) => x.key === 'Set One')?.promo).toBe(false);
+    expect(p).toMatchObject({ singleMaster: true, base: { all: 0 }, master: { owned: 1, all: 2 } });
+    expect(stats.bySetTier.find((x) => x.key === 'Set One')?.singleMaster).toBe(false);
+  });
+
+  it('a 30th Celebration kollekció is egyetlen master set', () => {
+    const c = makeCard({ setName: '30th Celebration', setCode: '30C', cardNumber: '001' });
+    c.finish.msGrand = true;
+    expect(isSingleMaster(c)).toBe(true);
+    expect(msTier(c)).toBe('master');
+    const stats = computeStats([c], new Map());
+    expect(stats.bySetTier[0]).toMatchObject({ singleMaster: true, era: 'Mega Evolution' });
   });
 
   it('a Grand szint beállítása a nyomási változatnál módosítja a szintet', () => {

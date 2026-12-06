@@ -4,7 +4,7 @@
  */
 import type { Card } from './types.js';
 import { compareSetOrder, eraOfSetCode } from './eras.js';
-import { isPromo, tierTotals, type SetTierStat, type TierTotals } from './ms-tiers.js';
+import { isSingleMaster, tierTotals, type SetTierStat, type TierTotals } from './ms-tiers.js';
 
 export interface StatGroup {
   /** Szűrésre használt érték (nyelvnél a rövid kód, a többinél a név). */
@@ -145,7 +145,7 @@ export function computeStats(
       key: name,
       label: name,
       logoUrl: null,
-      promo: list.every(isPromo),
+      singleMaster: list.every(isSingleMaster),
       era: eraOfSetCode(list[0]!.setCode),
       setCode: list[0]!.setCode,
       ...tierTotals(list),

@@ -550,6 +550,7 @@ EF:
 5. A Beállítások nyomási változatok listájában változatonként átállítható: „Base / Master” vagy „Csak Grand Master”; a szintek azonnal újraszámolódnak.
 6. A GMS Grand Master set funkciója és a GMS nézetei változatlanok, a szint szűrő csak az MS-ben jelenik meg.
 8. A promó set neve tartalmazza az éra nevét („Scarlet & Violet Promo”). Az Áttekintés szintkártyái éra szerint csoportosítva, a legújabb éra elöl; érán belül a legfrissebb set elöl, a promó az éra végén.
+9. A 30th Celebration kollekció is egyetlen master set (egy gyűrű), a kártyán a set logója mellett a Pikachu-fejes „30” logó áll.
 7. A set logója új set felvételekor automatikusan letöltődik (TCGcollector set-oldal), törléskor törlődik; a logó nélküli setek logója pótolható.
 
 ### S-76 MS a mentésben és az exportban

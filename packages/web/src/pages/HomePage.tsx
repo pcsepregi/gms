@@ -157,6 +157,11 @@ function eraSlug(era: string | null): string {
 }
 
 /** Az éra logója (a sávhoz elforgatva, `public/eras`); ahol nincs, az éra neve áll a sávban. */
+/** Különleges kollekciók: a set logója MELLÉ kerülő további kép (set-kód szerint). */
+const SET_EXTRA_LOGOS: Record<string, string | undefined> = {
+  '30C': '/sets/30c-pikachu.png',
+};
+
 const ERA_LOGOS: Record<string, string | undefined> = {
   sv: '/eras/sv.png',
   mega: '/eras/mega.png',
@@ -191,6 +196,10 @@ function SetTiers({ sets }: { sets: readonly SetTierStat[] }) {
   );
 }
 
+function extra(s: SetTierStat): string | undefined {
+  return s.setCode ? SET_EXTRA_LOGOS[s.setCode.toUpperCase()] : undefined;
+}
+
 function SetTierList({ sets }: { sets: readonly SetTierStat[] }) {
   const t = hu.home.tiers;
   const { cards } = useCollection();
@@ -199,18 +208,22 @@ function SetTierList({ sets }: { sets: readonly SetTierStat[] }) {
       {sets.map((s) => (
         <li key={s.key} className="tier-set" data-testid="tier-set">
           <h4 className="tier-set-name">
-            {s.logoUrl ? (
+            {s.logoUrl || extra(s) ? (
               <span className="tier-logo">
-                <img src={s.logoUrl} alt={s.label} loading="lazy" />
+                {s.logoUrl && <img src={s.logoUrl} alt={s.label} loading="lazy" />}
+                {extra(s) && (
+                  <img src={extra(s)} alt="" loading="lazy" data-testid="set-extra-logo" />
+                )}
+                {!s.logoUrl && <span>{s.label}</span>}
               </span>
             ) : (
               s.label
             )}
           </h4>
-          <ul className="tier-donuts" data-single={s.promo ? 'true' : undefined}>
-            {(s.promo ? PROMO_ROWS : TIER_ROWS).map((k) => {
+          <ul className="tier-donuts" data-single={s.singleMaster ? 'true' : undefined}>
+            {(s.singleMaster ? PROMO_ROWS : TIER_ROWS).map((k) => {
               const p: TierProgress = s[k];
-              const label = s.promo ? t.promoMaster : t[k];
+              const label = s.singleMaster ? t.promoMaster : t[k];
               return (
                 <li key={k}>
                   <Link

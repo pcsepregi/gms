@@ -48,7 +48,7 @@ const MS_STATS: Stats = {
       key: 'Prismatic Evolutions',
       label: 'Prismatic Evolutions',
       logoUrl: null,
-      promo: false,
+      singleMaster: false,
       era: null,
       setCode: null,
       base: { owned: 1, all: 3 },
@@ -165,7 +165,7 @@ describe('MS szintek (T-MS-TIER-03)', () => {
       key: label,
       label,
       logoUrl: null,
-      promo: false,
+      singleMaster: false,
       era,
       setCode,
       base: { owned: 0, all: 1 },
@@ -199,6 +199,40 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     expect(within(eras[1]!).getAllByTestId('tier-set')).toHaveLength(2);
   });
 
+  it('a 30th Celebration kártyáján a set logója mellett a Pikachu-logó áll, egyetlen gyűrűvel', async () => {
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/stats': {
+        body: {
+          ...MS_STATS,
+          bySetTier: [
+            {
+              key: '30th Celebration',
+              label: '30th Celebration',
+              logoUrl: '/api/images/msset1-aaaaaaaa.webp',
+              singleMaster: true,
+              era: 'Mega Evolution',
+              setCode: '30C',
+              base: { owned: 0, all: 0 },
+              master: { owned: 1, all: 4 },
+              grand: { owned: 1, all: 4 },
+            },
+          ],
+        },
+      },
+      '/api/ms/cards': { body: TIER_CARDS },
+    });
+    renderWithProviders(<App />, '/ms');
+    const set = await screen.findByTestId('tier-set');
+    expect(within(set).getByRole('img', { name: '30th Celebration' })).toBeTruthy();
+    expect(within(set).getByTestId('set-extra-logo')).toHaveAttribute(
+      'src',
+      '/sets/30c-pikachu.png',
+    );
+    expect(within(set).queryByTestId('tier-base')).toBeNull();
+    expect(within(set).getByTestId('tier-master')).toHaveTextContent('1 / 4');
+  });
+
   it('promó setnél egyetlen Master set gyűrű van a három szint helyett', async () => {
     mockApi({
       '/api/health': { body: health },
@@ -210,7 +244,7 @@ describe('MS szintek (T-MS-TIER-03)', () => {
               key: 'Scarlet & Violet Promos',
               label: 'Scarlet & Violet Promos',
               logoUrl: '/api/images/msset11508-aaaaaaaa.webp',
-              promo: true,
+              singleMaster: true,
               era: 'Scarlet & Violet',
               setCode: 'SVP',
               base: { owned: 0, all: 0 },
