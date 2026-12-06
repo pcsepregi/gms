@@ -231,6 +231,37 @@ describe('MS szintek (T-MS-TIER-03)', () => {
     );
   });
 
+  it('a Scarlet & Violet Promos setnél a mellékelt logó áll a TCGcollector jelvénye helyett', async () => {
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/stats': {
+        body: {
+          ...MS_STATS,
+          bySetTier: [
+            {
+              key: 'Scarlet & Violet Promos',
+              label: 'Scarlet & Violet Promos',
+              logoUrl: '/api/images/msset11508-c7ca6ebd.webp',
+              singleMaster: true,
+              era: 'Scarlet & Violet',
+              setCode: 'SVP',
+              base: { owned: 0, all: 0 },
+              master: { owned: 0, all: 2 },
+              grand: { owned: 0, all: 2 },
+            },
+          ],
+        },
+      },
+      '/api/ms/cards': { body: TIER_CARDS },
+    });
+    renderWithProviders(<App />, '/ms');
+    const set = await screen.findByTestId('tier-set');
+    expect(within(set).getByRole('img', { name: 'Scarlet & Violet Promos' })).toHaveAttribute(
+      'src',
+      '/sets/svp.png',
+    );
+  });
+
   it('a 30th Celebration kártyáján a set logója mellett a Pikachu-logó áll, egyetlen gyűrűvel', async () => {
     mockApi({
       '/api/health': { body: health },
