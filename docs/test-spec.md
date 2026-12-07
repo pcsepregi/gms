@@ -414,3 +414,7 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-75 | T-MS-08, T-MS-UI-03 |
 | S-76 | T-MS-09 |
 | S-77 | T-MS-TIER-01, T-MS-TIER-02, T-MS-TIER-03, T-MS-ERA-01, T-MS-ERA-02, T-MS-ERA-03, T-MS-ERA-04, T-MS-LOGO-01 |
+
+## 9. Mobil nézet tesztterve (tervezett, K-19)
+
+Csak terv; a tesztek a megvalósítással készülnek. Új Playwright-projekt „mobil” (390 × 844 és 360 × 740): T-MOB-01 egyik oldalon sincs vízszintes kicsúszás (`scrollWidth ≤ szélesség`); T-MOB-02 alsó tabsáv navigáció (GMS és MS mód); T-MOB-03 szűrő alsó lap, élő találatszám, chipek; T-MOB-04 megvan jelölés és részletek teljes képernyőn; T-MOB-05 binder lapozás gombbal és húzással, oldalszám egyezik az asztalival; T-MOB-06 axe és legalább 44 px-es érintési felületek. A mostani asztali tesztek (1280 px) változatlanok.
