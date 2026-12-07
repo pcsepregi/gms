@@ -71,6 +71,8 @@ végleges kinézetet a megvalósítás után valódi adattal ellenőrizzük.
 
 - Fejléc: cím és darabszám; jobbra egy **+** gomb (Új kártya). Az Export, Új Pokémon / Új set és a rendezés a
   **⋯ menübe** kerül (alsó lap), mert ritkán kellenek telefonon.
+- A **⋯ („Továbbiak”) menü** alsó lapként nyílik, soraiban: Exportálás (Excel, CSV, szöveg másolása), Új Pokémon / Új set felvétele, Rendezés, Nézet (rács | lista). Így a fejlécben csak **két gomb** marad: ⋯ és ＋. Tervkép: [Továbbiak menü](mobile-view/terv/8-tobbi-menu-light.png), [sötét](mobile-view/terv/8-tobbi-menu-dark.png).
+- Javaslat az asztali nézetre is: a Kártyák fejléc ott is tisztulhat, ha az Export, Új Pokémon és Nézet egy „⋯” legördülőbe kerül (a ＋ Új kártya, a keresés és a Szűrők marad kint). Ezt Pali döntse el.
 - Egy sor: **kereső** és **Szűrők gomb a bekapcsolt szűrők számával**. A hat szűrőgomb helyett egy gomb.
 - A bekapcsolt szűrők **chipként** a keresősor alatt, egy sorban vízszintesen görgethetően, „Törlés” linkkel.
 - Rács: 2 oszlop (mint most, a 150 px-es csempe jó), a „Megvan” jelölő nagyobb (min. 44 px érintési felület, a vizuális
