@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.2 (a 2026-11-28-i bővítésekkel és az MS-sel) |
+| Verzió | 1.3 (a 2026-11-28-i bővítésekkel, az MS-sel és a mobil nézet tervével) |
 | Dátum | 2026-11-30 (első változat: 2026-11-27) |
 | Állapot | Megvalósítva, a Macen fut |
 
@@ -30,6 +30,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | Önálló „Úton” szűrő (legördülő); a táblázat oszlopfejlécre kattintva rendezhető | K-04, K-11 | #27, #28 |
 | MS (Masterset): angol set-masterset-ek külön gyűjteményként, „MS Áttekintés” és „MS Kártyák” menü | K-17 | #31 |
 | MS szintek: Base szint, Master szint, Grand Master szint setenként; szint szűrő, Beállításokban szerkeszthető Grand Master lista | K-18 | ms-szintek PR |
+| Mobil nézet (telefon): terv, a megvalósítás Pali jóváhagyására vár | K-19 | docs/mobile-view-plan |
 
 ---
 
@@ -256,6 +257,13 @@ Részletek: [MS (Masterset)](masterset.md), „Szintek” fejezet.
 - A promó set neve ne csak „Promo” legyen: az éra neve is szerepel benne (pl. „Scarlet & Violet Promo”). A szintkártyák éra szerint csoportosítva jelennek meg, a legújabb éra elöl, érán belül a setek megjelenési sorrendjében a frissebbek elöl, a régiek hátrébb.
 - Az MS Kártyák nézetben szint szűrő: Base, Master, Grand Master, csak Master-extra (a Masterben van, de a Baseben nincs), csak Grand-extra (a Grand Masterben van, de a Masterben nincs).
 - Hogy mely nyomási változatok csak a Grand Master szintbe tartoznak, a Beállítások nyomási változatok listájában módosítható; az alapértelmezés a fenti szabály, az új nyomási változat is ezt kapja.
+
+### K-19 Mobil nézet (terv)
+Részletek és tervképek: [Mobil nézet – terv](mobile-view.md). **Állapot: terv, még nincs megvalósítva.**
+- Az app telefonon (390 × 844 px, világos és sötét téma) is kényelmesen használható legyen: nézés, keresés, szűrés, megvan / úton jelölés, lap megnyitása és szerkesztése, Binder lapozása.
+- Egysoros felső sáv és alsó tabsáv a mostani kétsoros menü helyett; szűrők alsó lapon; kártyás sorlista a táblázat helyett; teljes képernyős részletek és űrlap; a Binder telefonon 3 oszlopos oldal, húzással lapozható.
+- Ugyanaz a dizájnnyelv és ugyanazok az útvonalak; az asztali nézet nem változik. Érintési felület legalább 44 × 44 px; nincs vízszintes oldalkicsúszás.
+- Az Új Pokémon / Új set felvétel (könyvjelzős módszer) gépes funkció marad. A NAS-ról és Tailscale-en át való elérés (cím, Host/Origin, HTTPS, esetleges belépés) külön követelmény.
 
 ## 7. Nem funkcionális követelmények
 
