@@ -141,6 +141,16 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     }
   });
 
+  // Védő fejlécek: nincs beágyazás idegen oldalba, nincs tartalomtípus-találgatás.
+  app.addHook('onSend', async (_req, reply) => {
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('referrer-policy', 'no-referrer');
+    reply.header(
+      'content-security-policy',
+      "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'",
+    );
+  });
+
   app.get('/api/health', async (): Promise<Health> => {
     db.prepare('SELECT 1').get();
     return { ok: true, version: opts.version, dbPath: config.dbPath, appTitle: config.appTitle };
