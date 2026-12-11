@@ -63,6 +63,7 @@ Prioritás: **M** = kötelező az első kiadáshoz, **K** = kívánatos, de az e
 | S-69 | Szűrt lista szöveges exportja | K-08 | Bővítés (#26) | M |
 | S-70 | Táblázat rendezése az oszlopfejlécre kattintva | K-04 | Bővítés | M |
 | S-77 | MS szintek: Base szint, Master szint, Grand Master szint | K-18 | Bővítés | M |
+| S-78 | Futtatás konténerben a NAS-on | K-19 | Bővítés | K |
 
 ---
 
@@ -430,6 +431,7 @@ Mint gyűjtő, szeretném, ha az app csak a saját gépemről lenne elérhető.
 EF:
 1. Ugyanazon a hálózaton lévő másik gépről az app nem érhető el.
 2. Más domainnévvel (DNS rebinding) érkező kéréseket a szerver elutasítja.
+3. A Mac-es futtatásnál a kötési cím nem módosítható; csak a konténer (S-78) kapcsolhatja be a `GMS_HOST=0.0.0.0` környezeti változóval, és ott a `Host` fejléc a `GMS_ALLOWED_HOSTS` listához kötött.
 
 ### S-62 Világos és sötét mód
 Mint gyűjtő, szeretnék világos és sötét módot, hogy este is kellemes legyen használni.
@@ -561,3 +563,12 @@ EF:
 2. A mentés mappájában a `gms-ÉÉÉÉ-HH-NN.xlsx` mellett `gms-ms-ÉÉÉÉ-HH-NN.xlsx` készül az MS lapjairól; a megőrzési szabály mindkettőre vonatkozik.
 3. A képtükör az MS képeit is másolja (`ms<azonosító>-<hash>.webp`).
 
+### S-78 Futtatás konténerben a NAS-on
+Mint gyűjtő, szeretném, ha az app Docker konténerként is elindítható lenne az otthoni NAS-omon Portainerből, hogy ne csak a Macen éljen.
+
+EF:
+1. A repóból Docker image épül (amd64 és arm64), és a GitHub Actions a `ghcr.io/pcsepregi/gms` címre publikálja.
+2. A konténer nem root felhasználóval fut, `healthy` állapotot jelez, a NAS-on a portról elérhető.
+3. Az adatbázis, a képek és a mentések a konténeren kívüli tárolón vannak; az image frissítése nem veszíti el őket, és az image nem tartalmaz adatot.
+4. A napi mentés célmappája, a port, az időzóna és az engedélyezett címek környezeti változókkal állíthatók.
+5. A Mac-es adatbázis egyszer átvihető a NAS-ra az útmutató lépéseivel.

@@ -287,6 +287,16 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-SRT-05 | C | S-70/EF2-3 | Fejlécre kattintás | Növekvő, majd csökkenő, másik oszlop újra növekvő; `aria-sort`; az URL követi | `web/test/cards.test.tsx` |
 | T-TXT-03 | E | S-69/EF1,7 | TXT letöltés böngészőben | Letöltődik, a fájlnév `GMS-hianylista-ÉÉÉÉ-HH-NN.txt` | `e2e/export.spec.ts` |
 
+### 4.13 Docker konténer (S-78)
+
+| ID | Szint | Story | Eset | Elvárt eredmény | Hol |
+|---|---|---|---|---|---|
+| T-DCK-01 | U | S-78/EF4 | `GMS_HOST`, `GMS_ALLOWED_HOSTS`, `GMS_BACKUP_DIR` környezeti változók | `0.0.0.0` elfogadott, más cím (pl. `10.0.0.5`) `ConfigError`; a lista kisbetűsítve; a `GMS_BACKUP_DIR` felülírja a `config.json`-t; a `config.json` `host` mezője továbbra sem engedett | `server/test/config.test.ts` |
+| T-DCK-02 | U | S-78/EF4, S-61 | Host-ellenőrzés (`isHostAllowed`) | Loopback mindig; listaelem pontos `név:port` vagy portnélküli `név` egyezéssel; idegen `Host` tiltott; `null` lista minden `Host`-ot enged | `server/test/api.test.ts` |
+| T-DCK-03 | I | S-78/EF1-3 | Image build, indítás, újraindítás (kézi és CI) | Az image felépül, a konténer `healthy`, nem root (uid 1000), `200` a `GMS_ALLOWED_HOSTS` címen, `403` idegen `Host`-ra, az adat az újraindítás után megmarad, az imageben nincs `*.sqlite`/`*.xlsx` | `.github/workflows/docker.yml` (smoke) |
+| T-DCK-04 | V | S-78/EF1 | Többarchitektúrás publikálás | `ghcr.io/pcsepregi/gms:latest` manifest amd64 és arm64 változattal | `docker.yml` (publish, `main`-re) |
+| ET-17 | NAS | S-78/EF2, EF5 | Stack Portainerből, adatmigráció a Macről | A kártyaszám egyezik a Mac-ével; „Mentés most” siker; a böngészés a belső hálózatról megy, az internetről nem érhető el | kézi (Pali, NAS) |
+
 ### 4.12 MS (Masterset) (S-72 … S-77)
 
 | ID | Szint | Story | Eset | Elvárt eredmény | Hol |
@@ -350,6 +360,7 @@ GitHub Actions minden PR-en és a `main`-re kerüléskor:
 5a. `shellcheck -x scripts/*.sh` és `scripts/smoke-install.sh` (Ubuntu: `--no-launchd`; macOS: valódi LaunchAgenttel, T-INS-01…08)
 6. `npm run e2e` (Playwright, Chromium és WebKit, `--trace off`; hiba esetén a hibás teszt nyomkövetéssel újrafut)
 7. `npm run bench` (teljesítményküszöbök)
+8. Külön `docker.yml` workflow: Docker image build és füstteszt a PR-eken (T-DCK-03), amd64 + arm64 publikálás a `main`-re (T-DCK-04)
 
 Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 4–5. lépésre (a natív modulok és az útvonalkezelés miatt). A PR csak zöld CI-vel kerül a `main`-re.
 
@@ -414,3 +425,4 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-75 | T-MS-08, T-MS-UI-03 |
 | S-76 | T-MS-09 |
 | S-77 | T-MS-TIER-01, T-MS-TIER-02, T-MS-TIER-03, T-MS-ERA-01, T-MS-ERA-02, T-MS-ERA-03, T-MS-ERA-04, T-MS-LOGO-01 |
+| S-78 | T-DCK-01…04, ET-17 |

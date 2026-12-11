@@ -22,10 +22,12 @@ A `config.json` opcionális. A fontos mezői:
 }
 ```
 
-- `port`: alapértelmezés 4747. A szerver mindig csak a `127.0.0.1` címen hallgat, más cím nem állítható be.
+- `port`: alapértelmezés 4747. A szerver alapból csak a `127.0.0.1` címen hallgat; a `config.json`-ban más cím nem állítható be (csak a konténer kapcsolja be a `GMS_HOST` környezeti változóval).
 - `backupDir`: a OneDrive `GMS` mappa. Ha nincs megadva, a napi mentés nem fut, a Beállításokban ez látszik.
 
 A `GMS_DATA_DIR` környezeti változóval az adatmappa más helyre állítható (pl. teszteléshez).
+
+Docker konténerben (NAS, Portainer) az adat a `/data`, a mentés a `/backup` mappában van, a beállítás környezeti változókkal történik (`GMS_HOST`, `GMS_PORT`, `GMS_ALLOWED_HOSTS`, `GMS_BACKUP_DIR`, `TZ`). A konténeres futtatás, a frissítés és a Mac-ről való költözés: [GMS futtatása Dockerben](docker-portainer.md).
 
 ## 2. Indítás és automatikus futás
 
