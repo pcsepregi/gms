@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.2 (a 2026-11-28-i bővítésekkel és az MS-sel) |
+| Verzió | 1.3 (a 2026-11-28-i bővítésekkel, az MS-sel és a NAS-os konténerrel) |
 | Dátum | 2026-11-30 (első változat: 2026-11-27) |
 | Állapot | Megvalósítva, a Macen fut |
 
@@ -30,6 +30,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | Önálló „Úton” szűrő (legördülő); a táblázat oszlopfejlécre kattintva rendezhető | K-04, K-11 | #27, #28 |
 | MS (Masterset): angol set-masterset-ek külön gyűjteményként, „MS Áttekintés” és „MS Kártyák” menü | K-17 | #31 |
 | MS szintek: Base szint, Master szint, Grand Master szint setenként; szint szűrő, Beállításokban szerkeszthető Grand Master lista | K-18 | ms-szintek PR |
+| Docker konténer a NAS-ra (Portainer), image a ghcr.io-n | K-19, 7.1 | feature/docker-container |
 
 ---
 
@@ -257,12 +258,20 @@ Részletek: [MS (Masterset)](masterset.md), „Szintek” fejezet.
 - Az MS Kártyák nézetben szint szűrő: Base, Master, Grand Master, csak Master-extra (a Masterben van, de a Baseben nincs), csak Grand-extra (a Grand Masterben van, de a Masterben nincs).
 - Hogy mely nyomási változatok csak a Grand Master szintbe tartoznak, a Beállítások nyomási változatok listájában módosítható; az alapértelmezés a fenti szabály, az új nyomási változat is ezt kapja.
 
+### K-19 Futtatás konténerben a NAS-on
+Részletek: [GMS futtatása Dockerben](docker-portainer.md).
+- Az app opcionálisan Docker konténerként is futtatható Pali otthoni NAS-án, Portainerből (stack). A Mac-es telepítés változatlanul működik.
+- Az image amd64 és arm64 NAS-on is fut; a GitHub Actions építi és a `ghcr.io/pcsepregi/gms` címre publikálja. Az image csak programot tartalmaz, **adatot nem**: az adatbázis és a képek külön, perzisztens tárolón (volume) élnek, a napi mentés célmappája csatolható (a Mac-en ez a OneDrive GMS mappa).
+- Az appban nincs bejelentkezés, ezért a konténer csak a belső hálózaton legyen elérhető (nincs port-továbbítás az internet felé); az engedélyezett címek beállíthatók.
+- Az adatok a Mac-ről a NAS-ra egyszer átvihetők (a lépések az útmutatóban).
+
 ## 7. Nem funkcionális követelmények
 
 ### 7.1 Futtatás és elérés
 - Az app kizárólag Pali MacBookján fut.
 - A Mac indulásakor automatikusan elindul, és mindig elérhető, külön teendő nélkül.
 - Csak erről a Macről, böngészőből érhető el; más gépről vagy az internetről nem.
+- Kivétel a szándékosan beállított NAS-os konténer (K-19): ott a belső hálózatról érhető el, a beállított címeken; az internet felől továbbra sem.
 
 ### 7.2 Megjelenés
 - Egyszerű, letisztult, modern design, amely első látásra **nem "AI-szagú"** (kerüli a generikus sablonos kinézetet: túlzott színátmeneteket, csillogó kártyákat, emoji-dekorációt).
