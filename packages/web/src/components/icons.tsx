@@ -59,3 +59,15 @@ export const PlusIcon = () => (
     <path d="M8 3v10M3 8h10" />
   </svg>
 );
+export const MoreIcon = () => (
+  <svg {...base}>
+    <circle cx="3.5" cy="8" r="1" fill="currentColor" />
+    <circle cx="8" cy="8" r="1" fill="currentColor" />
+    <circle cx="12.5" cy="8" r="1" fill="currentColor" />
+  </svg>
+);
+export const FilterIcon = () => (
+  <svg {...base}>
+    <path d="M2.5 4h11M5 8h6M7 12h2" />
+  </svg>
+);

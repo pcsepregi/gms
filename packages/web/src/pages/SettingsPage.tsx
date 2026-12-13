@@ -6,6 +6,7 @@ import { useToast } from '../components/Toasts';
 import { downloadExport } from '../lib/download';
 import { DeletePokemon } from '../components/DeletePokemon';
 import { FinishDictionary } from '../components/FinishDictionary';
+import { ThemeSwitch } from '../theme';
 import { hu } from '../i18n/hu';
 
 const t = hu.settings;
@@ -174,6 +175,10 @@ export function SettingsPage() {
   return (
     <section>
       <h1>{t.heading}</h1>
+      <div className="mobile-only">
+        <h2>{hu.theme.label}</h2>
+        <ThemeSwitch />
+      </div>
       <h2>{t.exportHeading}</h2>
       <ExportBlock />
       <h2>{t.backupHeading}</h2>

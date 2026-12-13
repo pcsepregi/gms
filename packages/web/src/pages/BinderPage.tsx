@@ -16,7 +16,8 @@ import { useCards, useLookups } from '../api/queries';
 import { CardImage } from '../components/CardImage';
 import { FilterMenu, type FilterOption } from '../components/FilterMenu';
 import { OnTheWaySelect } from '../components/OnTheWaySelect';
-import { ChevronIcon } from '../components/icons';
+import { FilterSheet } from '../components/FilterSheet';
+import { ChevronIcon, FilterIcon } from '../components/icons';
 import { hu } from '../i18n/hu';
 
 const t = hu.binder;
@@ -113,6 +114,7 @@ function Pocket({ pocket, dim }: { pocket: BinderPocket | null; dim: boolean }) 
 }
 
 export function BinderPage() {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const cardsQuery = useCards();
   const lookups = useLookups();
   const allCards = useMemo(() => cardsQuery.data ?? [], [cardsQuery.data]);
@@ -290,7 +292,22 @@ export function BinderPage() {
       </div>
 
       <div className="toolbar">
-        <div className="filters">
+        <div className="search-row mobile-only">
+          <button
+            type="button"
+            className={`btn mobile-filter-button${filtering || query.pokemon.length > 0 ? ' is-active' : ''}`}
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen(true)}
+          >
+            <FilterIcon />
+            {hu.mobile.filters}
+          </button>
+        </div>
+        <FilterSheet
+          open={filtersOpen}
+          onClose={() => setFiltersOpen(false)}
+          resultCount={binderCards.length}
+        >
           <FilterMenu
             label={hu.cards.filters.pokemon}
             options={pokemonOptions}
@@ -335,7 +352,7 @@ export function BinderPage() {
               {t.clearFilters}
             </button>
           )}
-        </div>
+        </FilterSheet>
       </div>
 
       {undated.count > 0 && (

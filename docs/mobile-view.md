@@ -2,9 +2,17 @@
 
 | | |
 |---|---|
-| Állapot | **Terv**, kód még nem készült; a megvalósítás Pali jóváhagyása után indul |
+| Állapot | **Megvalósítva** (1. és 2. lépés, a Binder is); a NAS-os elérés és a PWA ikon külön téma |
 | Követelmény | K-20 ([business-requirements.md](business-requirements.md)), story S-79 |
 | Célméret | 390 × 844 px (iPhone-méret), 360–430 px szélességig; világos és sötét téma |
+
+> **Megvalósítás (2026-12-13):** a terv szerint elkészült: egysoros felső sáv GMS | MS váltóval, alsó tabsáv,
+> szűrő alsó lap élő találatszámmal, „Továbbiak” (⋯) lap, sorlista a táblázat helyett, teljes képernyős
+> részletek és űrlap, 3 oszlopos Binder, sorkártyás nyomásiváltozat-lista. A kép a valódi kódból készült
+> (minta adattal): `docs/mobile-view/megvalositas/`. Eltérések a tervtől: a Binder oldalai még nem húzással
+> lapozhatók (gombbal és legördülővel igen); a témaváltó a Beállításokban van; a „Setek” lista nem kapott külön
+> kártyás elrendezést (a táblázat vízszintesen görgethető); az Új Pokémon / Új set oldal olvasható, de a
+> könyvjelzős felvétel gépes funkció.
 
 ## 1. Miért kell
 

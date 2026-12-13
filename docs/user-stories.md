@@ -573,15 +573,15 @@ EF:
 4. A napi mentés célmappája, a port, az időzóna és az engedélyezett címek környezeti változókkal állíthatók.
 5. A Mac-es adatbázis egyszer átvihető a NAS-ra az útmutató lépéseivel.
 
-## 10. Mobil nézet (terv, K-20)
+## 10. Mobil nézet (K-20)
 
 ### S-79 Telefonos használat
 Mint gyűjtő, telefonon is szeretném használni az appot, hogy kártyavásáron vagy boltban lássam, mi hiányzik.
-EF (tervezett, [részletek](mobile-view.md)):
+EF ([részletek](mobile-view.md)), megvalósítva:
 1. 390 px szélességen egyik oldal sem csúszik ki vízszintesen, világos és sötét módban sem.
 2. A menü alsó tabsáv (Áttekintés, Kártyák, Binder, Beállítások; MS módban Setek), felül GMS | MS váltó.
 3. A szűrők egy „Szűrők” gombbal nyíló alsó lapon vannak, élő találatszámmal; a bekapcsolt szűrők chipként látszanak.
 4. A táblázat helyett kártyás sorlista van; a megvan jelölés és a részletek nagy érintési felülettel (min. 44 px) működnek.
 5. A részletek, a szerkesztés és az új kártya teljes képernyős, rögzített alsó műveleti sávval.
-6. A Binder 3 oszlopos oldalakban jelenik meg, húzással és gombokkal lapozható; az oldalszámok megegyeznek az asztali nézetével.
+6. A Binder 3 oszlopos oldalakban jelenik meg, gombokkal és legördülővel lapozható (húzással lapozás később); az oldalszámok megegyeznek az asztali nézetével.
 7. Az Új Pokémon / Új set felvétele gépes funkció marad (telefonon olvasható tájékoztatás).

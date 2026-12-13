@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { NavLink, Route, Routes } from 'react-router';
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router';
 import { useHealth } from './api/queries';
 import { useBackupStatus } from './api/backup';
 import { Logo } from './components/Logo';
@@ -14,7 +14,35 @@ import { NewPokemonPage } from './pages/NewPokemonPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ThemeSwitch } from './theme';
 
+/** Telefonon az alsó tabsáv: a gyűjtemény (GMS / MS) szerint más elemekkel. */
+function BottomTabs({ ms }: { ms: boolean }) {
+  const n = hu.nav;
+  return (
+    <nav className="bottom-tabs" aria-label={n.tabs}>
+      {ms ? (
+        <>
+          <NavLink to="/ms" end>
+            {n.tabHome}
+          </NavLink>
+          <NavLink to="/ms/kartyak">{n.tabCards}</NavLink>
+          <NavLink to="/ms/setek">{n.tabSets}</NavLink>
+        </>
+      ) : (
+        <>
+          <NavLink to="/" end>
+            {n.tabHome}
+          </NavLink>
+          <NavLink to="/kartyak">{n.tabCards}</NavLink>
+          <NavLink to="/binder">{n.binder}</NavLink>
+        </>
+      )}
+      <NavLink to="/beallitasok">{n.settings}</NavLink>
+    </nav>
+  );
+}
+
 export function App() {
+  const ms = useLocation().pathname.startsWith('/ms');
   const health = useHealth();
   const backup = useBackupStatus();
   const warn = backup.data?.configured && backup.data.stale;
@@ -50,6 +78,14 @@ export function App() {
           <NavLink to="/binder">{hu.nav.binder}</NavLink>
           <NavLink to="/beallitasok">{hu.nav.settings}</NavLink>
         </nav>
+        <div className="collection-switch" role="group" aria-label={hu.nav.switchLabel}>
+          <Link to="/" className={ms ? '' : 'active'} aria-current={ms ? undefined : 'page'}>
+            GMS
+          </Link>
+          <Link to="/ms" className={ms ? 'active' : ''} aria-current={ms ? 'page' : undefined}>
+            MS
+          </Link>
+        </div>
         <div className="header-end">
           <ThemeSwitch />
         </div>
@@ -105,6 +141,7 @@ export function App() {
           <Route path="/beallitasok" element={<SettingsPage />} />
         </Routes>
       </main>
+      <BottomTabs ms={ms} />
     </ToastProvider>
   );
 }

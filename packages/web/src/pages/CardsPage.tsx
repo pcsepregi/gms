@@ -26,8 +26,20 @@ import { Panel } from '../components/Panel';
 import { useToast } from '../components/Toasts';
 import { CardGrid } from '../components/CardGrid';
 import { CardTable } from '../components/CardTable';
+import { CardList } from '../components/CardList';
+import { FilterSheet } from '../components/FilterSheet';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { FilterMenu, type FilterOption } from '../components/FilterMenu';
-import { CloseIcon, GridIcon, ListIcon, PlusIcon, SearchIcon, SortIcon } from '../components/icons';
+import {
+  CloseIcon,
+  FilterIcon,
+  GridIcon,
+  ListIcon,
+  MoreIcon,
+  PlusIcon,
+  SearchIcon,
+  SortIcon,
+} from '../components/icons';
 import { useCardQuery } from '../hooks/useCardQuery';
 import { cardName, useOwnedToggle } from '../hooks/useOwnedToggle';
 import { useOnTheWayToggle } from '../hooks/useOnTheWayToggle';
@@ -229,6 +241,9 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
   const allCards = useMemo(() => cardsQuery.data ?? [], [cardsQuery.data]);
   const { query, params, update, clear } = useCardQuery();
   const [view, setView] = useViewMode();
+  const isMobile = useIsMobile();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const toggle = useOwnedToggle();
   const toggleOnTheWay = useOnTheWayToggle();
   const navigate = useNavigate();
@@ -355,7 +370,40 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
         <p className="result-count" data-testid="result-count" aria-live="polite">
           {cardsQuery.data ? t.count(shown.length, missing, onTheWay) : ''}
         </p>
-        <div className="toolbar-end">
+        <div className="mobile-actions">
+          <button
+            type="button"
+            className="btn icon-button"
+            aria-label={hu.mobile.more}
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen(true)}
+          >
+            <MoreIcon />
+          </button>
+          <Link
+            className="btn btn-primary icon-button"
+            to={`${collection.cards}/uj${linkSearch}`}
+            aria-label={hu.mobile.newCard}
+          >
+            <PlusIcon />
+          </Link>
+        </div>
+        {moreOpen && (
+          <div className="sheet-backdrop" onClick={() => setMoreOpen(false)} aria-hidden="true" />
+        )}
+        <div className={`toolbar-end more-sheet${moreOpen ? ' is-open' : ''}`}>
+          <div className="sheet-grab" aria-hidden="true" />
+          <div className="sheet-head">
+            <h2>{hu.mobile.more}</h2>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={hu.mobile.closeSheet}
+              onClick={() => setMoreOpen(false)}
+            >
+              <CloseIcon />
+            </button>
+          </div>
           <ExportMenu
             cards={shown}
             name={exportName(query)}
@@ -366,7 +414,7 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
             <PlusIcon />
             {collection.ms ? t.newSet : t.newPokemon}
           </Link>
-          <Link className="btn btn-primary" to={`${collection.cards}/uj${linkSearch}`}>
+          <Link className="btn btn-primary desktop-only" to={`${collection.cards}/uj${linkSearch}`}>
             <PlusIcon />
             {t.newCard}
           </Link>
@@ -407,30 +455,47 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
       </div>
 
       <div className="toolbar">
-        <div className="search">
-          <SearchIcon />
-          <input
-            ref={searchRef}
-            type="search"
-            className="input search-input"
-            aria-label={t.searchLabel}
-            placeholder={t.searchPlaceholder}
-            value={text}
-            onChange={(e) => changeText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                changeText('');
-              }
-            }}
-          />
-          <kbd className="kbd" title={t.searchHint}>
-            /
-          </kbd>
+        <div className="search-row">
+          <div className="search">
+            <SearchIcon />
+            <input
+              ref={searchRef}
+              type="search"
+              className="input search-input"
+              aria-label={t.searchLabel}
+              placeholder={t.searchPlaceholder}
+              value={text}
+              onChange={(e) => changeText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  changeText('');
+                }
+              }}
+            />
+            <kbd className="kbd" title={t.searchHint}>
+              /
+            </kbd>
+          </div>
+
+          <button
+            type="button"
+            className={`btn mobile-filter-button${chips.length ? ' is-active' : ''}`}
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen(true)}
+          >
+            <FilterIcon />
+            {hu.mobile.filters}
+            {chips.length > 0 && <span className="filter-count">{chips.length}</span>}
+          </button>
         </div>
 
-        <div className="filters">
+        <FilterSheet
+          open={filtersOpen}
+          onClose={() => setFiltersOpen(false)}
+          resultCount={shown.length}
+        >
           <FilterMenu
             label={collection.ms ? t.filters.cardName : t.filters.pokemon}
             options={options.pokemon}
@@ -488,7 +553,7 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
           {collection.ms && allCards.some((c) => !isSingleMaster(c)) && (
             <TierSelect value={query.tier} onChange={(tier) => update({ tier })} />
           )}
-        </div>
+        </FilterSheet>
 
         {chips.length > 0 && (
           <ul className="chips" aria-label={t.activeFilters}>
@@ -529,6 +594,13 @@ export function CardsPage({ creating = false }: { creating?: boolean }) {
       {shown.length > 0 &&
         (view === 'grid' ? (
           <CardGrid
+            cards={shown}
+            linkSearch={linkSearch}
+            onToggle={toggle}
+            onToggleOnTheWay={toggleOnTheWay}
+          />
+        ) : isMobile ? (
+          <CardList
             cards={shown}
             linkSearch={linkSearch}
             onToggle={toggle}
