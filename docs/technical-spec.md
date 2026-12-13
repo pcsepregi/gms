@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.1 (a 2026-11-28-i bővítésekkel, lásd 17.) |
+| Verzió | 1.2 (a 2026-11-28-i bővítésekkel, lásd 17., és a konténerrel, lásd 20.) |
 | Dátum | 2026-11-28 (első változat: 2026-11-27) |
 | Alapja | [Üzleti igény](business-requirements.md) (K-01…K-15) |
 | Kapcsolódó | [User storyk](user-stories.md), [Tesztspecifikáció](test-spec.md), [Kártyaképek](images.md), [Új Pokémon](new-pokemon.md), [Binder](binder.md), [Üzemeltetés](operations.md) |
@@ -264,7 +264,7 @@ Az `/api/cards` válaszában minden kártyánál ott van a `display_id`, a nyelv
 
 **Érvényesítés (Zod, közös a klienssel):** pokemon, set_name, card_number kötelező, max. 100 karakter, levágott szóközökkel; set_code max. 20; note max. 5000; finish_id és language_id létező rekordra mutasson.
 
-**Biztonság:** a szerver csak `127.0.0.1`-en hallgat. DNS-rebinding ellen minden kérésnél ellenőrzi, hogy a `Host` fejléc `127.0.0.1:4747` vagy `localhost:4747`; más esetben `403`. A módosító kéréseknél az `Origin` fejléc is csak ez a kettő lehet. Nincs bejelentkezés (egy felhasználó, egy gép).
+**Biztonság:** a szerver alapból csak `127.0.0.1`-en hallgat (a konténer kivételével, lásd 20.). DNS-rebinding ellen minden kérésnél ellenőrzi, hogy a `Host` fejléc `127.0.0.1:4747` vagy `localhost:4747`; más esetben `403`. A módosító kéréseknél az `Origin` fejléc is csak ez a kettő lehet. (Konténerben ezt a `GMS_ALLOWED_HOSTS` bővíti, lásd 20.) Nincs bejelentkezés (egy felhasználó, egy gép).
 
 ## 7. Kártyaképek (K-07)
 
@@ -533,6 +533,17 @@ Az MS lapjai Base, Master vagy Grand Master szintűek; részletek: [MS (Masterse
 - **API:** `Finish.msGrand` a lookupokban és a kártyák `finish` mezőjében; `PATCH /api/finishes/:id` `{ description?, msGrand? }` (mind opcionális).
 - **Frontend:** `TierSelect` szűrő (csak MS), „Szint” oszlop és részletsor, „Szintek” blokk az MS Áttekintésen (`SetTiers`: setenként három `Donut`, a főkör alatt; a főkör jelmagyarázata az MS-ben a „Megvan” színt is mutatja), „MS szint” oszlop a Beállítások nyomási változat listájában.
 
-## 20. Mobil nézet (terv, K-19)
+## 20. Futtatás Docker konténerben (K-19, S-78)
+
+Részletes üzemeltetési útmutató: [GMS futtatása Dockerben](docker-portainer.md).
+
+- **Image** (`Dockerfile`): a `build` lépés `node:22-bookworm` (tartalmazza a `python3`, `make`, `g++` eszközöket a `better-sqlite3` forráskódból fordításához; a `sharp` az architektúrához illő előre fordított csomagot kapja), `npm ci`, `npm run build`, `npm prune --omit=dev`. A `runtime` lépés `node:22-bookworm-slim`, csak a megépített `/app`-ot másolja át. Nem root felhasználó (`node`, uid 1000), `HEALTHCHECK` a `/api/health`-re. A többarchitektúrás (amd64, arm64) build a `docker.yml` workflow-ban fut (QEMU + buildx).
+- **Adat nincs az imageben:** a `.dockerignore` kizárja az `*.sqlite`, `*.xlsx`, `data` és a `.git` tartalmát; az adat a `/data` (`GMS_DATA_DIR`), a mentés a `/backup` (`GMS_BACKUP_DIR`) volume-on van.
+- **Konfiguráció (`packages/server/src/config.ts`):** `GMS_HOST` (`127.0.0.1` alapérték, vagy `0.0.0.0`; más érték `ConfigError`), `GMS_ALLOWED_HOSTS` (vesszős lista, `név` vagy `név:port`), `GMS_BACKUP_DIR` (felülírja a `config.json` `backupDir`-jét), `TZ`. A `config.json` `host` mezője továbbra sem nyithatja meg a szervert (S-61/EF1). Loopback kötésnél a Host-ellenőrzés szigorú marad; `0.0.0.0` kötésnél üres lista mellett minden `Host` engedett.
+- **Host- és Origin-ellenőrzés:** `isHostAllowed` (`app.ts`): a loopback címek mindig, a lista elemei pontos `név:port` vagy portnélküli `név` egyezéssel. Az `Origin` `http` és `https` sémával is elfogadott, ha a gazdarésze engedett (reverse proxy mögött `https`).
+- **CI:** `.github/workflows/docker.yml`: PR-en build és füstteszt (egészséges, nem root, `200` az engedélyezett, `403` idegen `Host`-ra); `main`-re és `v*` címkére amd64 + arm64 image a `ghcr.io/pcsepregi/gms` címre.
+- **Nem része:** bejelentkezés (a hozzáférés védelme a hálózat feladata), automatikus adatmigráció a Mac-ről (kézi, egyszeri lépések az útmutatóban).
+
+## 21. Mobil nézet (terv, K-20)
 
 Csak terv, nincs megvalósítva; részletek: [mobile-view.md](mobile-view.md). Összefoglaló: egy töréspont (720 px), közös `useIsMobile()` hook a szerkezeti különbségekre, új `BottomTabs`, `BottomSheet`, `FilterSheet`, `CardList` komponensek, a szerver és az adatbázis nem változik.

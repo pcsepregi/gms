@@ -112,26 +112,35 @@ export function allowedHosts(port: number): Set<string> {
   return new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
 }
 
+/**
+ * Host fejléc ellenőrzése. A loopback címek mindig engedettek; a GMS_ALLOWED_HOSTS elemei
+ * "név:port" (pontos egyezés) vagy "név" (bármely porttal). `extra === null`: bármi mehet.
+ */
+export function isHostAllowed(host: string, port: number, extra: string[] | null): boolean {
+  if (allowedHosts(port).has(host)) return true;
+  if (extra === null) return true;
+  const name = host.replace(/:\d+$/u, '');
+  return extra.some((e) => e === host || (!/:\d+$/u.test(e) && e === name));
+}
+
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const { db, config } = opts;
   // Egyszeri adatjavítás: a promó setek neve elé kerül az éra neve (idempotens).
   renameMsPromoSets(db);
   const app = Fastify({ logger: opts.logger ?? false });
-  const hosts = allowedHosts(config.port);
-  const origins = new Set([...hosts].map((h) => `http://${h}`));
+  const isOriginAllowed = (origin: string): boolean => {
+    const m = /^https?:\/\/([^/]+)$/u.exec(origin.toLowerCase());
+    return m !== null && isHostAllowed(m[1]!, config.port, config.allowedHosts);
+  };
 
   // DNS-rebinding és idegen oldalak elleni védelem (technikai spec 6., S-61).
   app.addHook('onRequest', async (req, reply) => {
     const host = (req.headers.host ?? '').toLowerCase();
-    if (!hosts.has(host)) {
+    if (!host || !isHostAllowed(host, config.port, config.allowedHosts)) {
       return sendError(reply, 403, 'FORBIDDEN_HOST', 'A kérés nem engedélyezett címről érkezett.');
     }
     const origin = req.headers.origin;
-    if (
-      !SAFE_METHODS.has(req.method) &&
-      origin !== undefined &&
-      !origins.has(origin.toLowerCase())
-    ) {
+    if (!SAFE_METHODS.has(req.method) && origin !== undefined && !isOriginAllowed(origin)) {
       return sendError(
         reply,
         403,

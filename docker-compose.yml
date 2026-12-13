@@ -1,0 +1,29 @@
+# GMS – Docker Compose / Portainer stack.
+# Portainer: Stacks > Add stack > Web editor (vagy Repository), ide másolható.
+# Részletek: docs/docker-portainer.md
+#
+# FIGYELEM: az alkalmazásban nincs bejelentkezés. A portot csak a belső hálózaton
+# szabad elérhetővé tenni (ne legyen port-továbbítás/publikálás az internet felé).
+services:
+  gms:
+    image: ${GMS_IMAGE:-ghcr.io/pcsepregi/gms:latest}
+    # Helyi build a repóból (ha nem a ghcr.io image-et használod): docker compose up -d --build
+    build: .
+    container_name: gms
+    restart: unless-stopped
+    ports:
+      # Ha a NAS-on más IP-re szeretnéd korlátozni, írd át, pl. "192.168.1.20:4747:4747"
+      - '${GMS_PUBLISH_PORT:-4747}:4747'
+    environment:
+      TZ: ${TZ:-Europe/Budapest}
+      # A böngészőben használt cím(ek), vesszővel elválasztva (név vagy név:port).
+      # Üresen minden Host fejléc elfogadott; érdemes kitölteni, pl. "nas.local:4747,192.168.1.20:4747".
+      GMS_ALLOWED_HOSTS: ${GMS_ALLOWED_HOSTS:-}
+    volumes:
+      # Az adatbázis és a képek (kötelező, perzisztens).
+      - gms-data:/data
+      # A napi mentések helye. NAS mappára cserélhető, pl. /volume1/docker/gms/backup:/backup
+      - ${GMS_BACKUP_PATH:-gms-backup}:/backup
+volumes:
+  gms-data:
+  gms-backup:

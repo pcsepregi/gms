@@ -30,6 +30,27 @@ describe('beállítások', () => {
     expect(() => testConfig({ host: '127.0.0.1' })).not.toThrow();
   });
 
+  it('konténer: GMS_HOST=0.0.0.0, GMS_ALLOWED_HOSTS és GMS_BACKUP_DIR csak környezetből', () => {
+    const dir = tempDir();
+    const c = loadConfig({
+      dataDir: dir,
+      env: {
+        GMS_HOST: '0.0.0.0',
+        GMS_ALLOWED_HOSTS: 'NAS.local:4747, 192.168.1.5',
+        GMS_BACKUP_DIR: '/backup',
+      },
+    });
+    expect(c).toMatchObject({
+      host: '0.0.0.0',
+      allowedHosts: ['nas.local:4747', '192.168.1.5'],
+      backupDir: '/backup',
+    });
+    // Üres lista, nem loopback kötés: minden Host engedett; loopbacken mindig szigorú.
+    expect(loadConfig({ dataDir: dir, env: { GMS_HOST: '0.0.0.0' } }).allowedHosts).toBeNull();
+    expect(loadConfig({ dataDir: dir, env: {} }).allowedHosts).toEqual([]);
+    expect(() => loadConfig({ dataDir: dir, env: { GMS_HOST: '10.0.0.5' } })).toThrow(ConfigError);
+  });
+
   it('hibás port és hibás config.json', () => {
     expect(() => testConfig({ port: 'abc' })).toThrow(/Érvénytelen port/u);
     const dir = tempDir();

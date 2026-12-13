@@ -9,6 +9,7 @@ Lechonk & Oinkologne Grand Master Set gyűjteménykezelő webapp (helyben fut, P
 - [User storyk](docs/user-stories.md)
 - [Tesztspecifikáció](docs/test-spec.md)
 - [Telepítés a Macre](docs/install-mac.md)
+- [Futtatás Dockerben (NAS, Portainer)](docs/docker-portainer.md)
 - [Üzemeltetés](docs/operations.md)
 - [Kártyaképek](docs/images.md)
 - [Új Pokémon felvétele és törlése](docs/new-pokemon.md)

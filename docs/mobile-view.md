@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Állapot | **Terv**, kód még nem készült; a megvalósítás Pali jóváhagyása után indul |
-| Követelmény | K-19 ([business-requirements.md](business-requirements.md)), story S-78 |
+| Követelmény | K-20 ([business-requirements.md](business-requirements.md)), story S-79 |
 | Célméret | 390 × 844 px (iPhone-méret), 360–430 px szélességig; világos és sötét téma |
 
 ## 1. Miért kell

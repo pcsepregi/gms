@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Card, ImportSummary, Lookups } from '@gms/shared';
-import { buildApp } from '../src/app.js';
+import { buildApp, isHostAllowed } from '../src/app.js';
 import { importExcel } from '../src/import/run.js';
 import { fixture, LOCAL_HEADERS, tempDir, testDb } from './helpers.js';
 
@@ -144,6 +144,16 @@ describe('biztonság (S-61)', () => {
     }
     const ok = await app.inject({ url: '/api/health', headers: { host: 'localhost:4747' } });
     expect(ok.statusCode).toBe(200);
+  });
+
+  it('isHostAllowed: loopback mindig, a lista elemei portos vagy portnélküli egyezéssel', () => {
+    expect(isHostAllowed('127.0.0.1:4747', 4747, [])).toBe(true);
+    expect(isHostAllowed('nas.local:4747', 4747, [])).toBe(false);
+    expect(isHostAllowed('nas.local:4747', 4747, ['nas.local:4747'])).toBe(true);
+    expect(isHostAllowed('nas.local:8080', 4747, ['nas.local:4747'])).toBe(false);
+    expect(isHostAllowed('nas.local:8080', 4747, ['nas.local'])).toBe(true);
+    expect(isHostAllowed('evil.example', 4747, ['nas.local'])).toBe(false);
+    expect(isHostAllowed('bármi', 4747, null)).toBe(true);
   });
 
   it('T-SEC-03: módosító kérés idegen Origin-nel → 403, saját Origin-nel átmegy', async () => {
