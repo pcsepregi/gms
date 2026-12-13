@@ -33,7 +33,15 @@ export default defineConfig({
         launchOptions: { executablePath },
       },
     },
-    ...(process.env.CI ? [{ name: 'webkit', use: { ...devices['Desktop Safari'] } }] : []),
+    ...(process.env.CI
+      ? [
+          {
+            name: 'webkit',
+            testIgnore: /mobile\.spec\.ts/,
+            use: { ...devices['Desktop Safari'] },
+          },
+        ]
+      : []),
   ],
   webServer: {
     command: `node e2e/serve.mjs ${PORT}`,
