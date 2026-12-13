@@ -498,3 +498,95 @@ describe('MS setek (T-MS-UI-03)', () => {
     expect(screen.getByRole('button', { name: 'Felvétel indítása' })).toBeEnabled();
   });
 });
+
+describe('MS szinkron a Beállításokban (T-MS-SYNC-UI-01)', () => {
+  it('setlista Szinkronizálás gombbal; előnézet; az eltűnt sor törlése csak megerősítéssel', async () => {
+    const calls: string[] = [];
+    mockApi({
+      '/api/health': { body: health },
+      '/api/ms/bookmarklet': {
+        body: { href: 'javascript:void(0)', setsUrl: 'https://www.tcgcollector.com/sets/intl' },
+      },
+      '/api/ms/sets/import/status': {
+        body: {
+          state: 'idle',
+          setName: null,
+          phase: null,
+          done: 0,
+          total: 0,
+          created: 0,
+          imagesOk: 0,
+          imagesMissing: 0,
+          setCodesMissing: 0,
+          message: null,
+          sync: false,
+        },
+      },
+      '/api/ms/sets': {
+        body: [
+          {
+            id: 1,
+            name: 'Prismatic Evolutions',
+            code: 'PRE',
+            cards: 5,
+            owned: 2,
+            logoUrl: null,
+            tcUrl: 'https://www.tcgcollector.com/sets/11641',
+          },
+        ],
+      },
+      'POST /api/ms/sets/1/sync/preview': {
+        body: {
+          setId: 1,
+          setName: 'Prismatic Evolutions',
+          cards: 2,
+          unchanged: 4,
+          newRows: 2,
+          newCards: 2,
+          newOwnedRows: 1,
+          newFinishes: [],
+          skippedCards: 0,
+          gone: [
+            {
+              id: 9,
+              displayId: 'PRE-075',
+              name: 'Eevee',
+              cardNumber: '075/131',
+              finish: 'Normal Holo',
+              owned: true,
+              onTheWay: false,
+            },
+          ],
+          estimatedSeconds: 4,
+        },
+      },
+      'POST /api/ms/sets/1/sync/remove': (init) => {
+        calls.push(String(init?.body));
+        return { body: { set: 'Prismatic Evolutions', deleted: 1, backupFile: '/x' } };
+      },
+    });
+    renderWithProviders(<App />, '/beallitasok');
+    const block = await screen.findByTestId('ms-sync');
+    expect(await within(block).findByText('Prismatic Evolutions')).toBeInTheDocument();
+    fireEvent.click(
+      within(block).getByRole('button', { name: 'Prismatic Evolutions szinkronizálása' }),
+    );
+    expect(screen.getByRole('link', { name: 'Set megnyitása a TCGcollectoron' })).toHaveAttribute(
+      'href',
+      'https://www.tcgcollector.com/sets/11641',
+    );
+    fireEvent.change(screen.getByLabelText('A könyvjelző által kimásolt szöveg'), {
+      target: { value: '{"gms":"x"}' },
+    });
+    const preview = await screen.findByTestId('sync-preview');
+    expect(preview).toHaveTextContent('2 új sor, 4 változatlan, 1 eltűnt.');
+    expect(within(preview).getByRole('button', { name: '2 új sor felvétele' })).toBeEnabled();
+    expect(within(preview).getByTestId('sync-gone')).toHaveTextContent('Eevee');
+
+    fireEvent.click(within(preview).getByRole('button', { name: /eltűnt sor törlése/u }));
+    expect(calls).toHaveLength(0);
+    fireEvent.click(await screen.findByRole('button', { name: 'Igen, törlöm' }));
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    expect(JSON.parse(calls[0]!)).toMatchObject({ confirm: true });
+  });
+});

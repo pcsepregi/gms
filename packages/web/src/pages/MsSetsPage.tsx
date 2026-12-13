@@ -19,7 +19,7 @@ import { hu } from '../i18n/hu';
 const t = hu.ms;
 
 /** A könyvjelző gombja. A `javascript:` címet a React nem engedi, ezért közvetlenül állítjuk be. */
-function BookmarkletLink() {
+export function BookmarkletLink() {
   const bm = useMsBookmarklet();
   const ref = useRef<HTMLAnchorElement>(null);
   useEffect(() => {

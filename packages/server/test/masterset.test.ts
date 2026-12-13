@@ -2,7 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import type { Card, SetImportPreview, SetImportStatus, SetSummary, Stats } from '@gms/shared';
+import type {
+  Card,
+  SetImportPreview,
+  SetImportStatus,
+  SetSummary,
+  SetSyncPreview,
+  Stats,
+} from '@gms/shared';
 import { buildApp } from '../src/app.js';
 import { renameMsPromoSets } from '../src/masterset.js';
 import { importExcel } from '../src/import/run.js';
@@ -725,5 +732,135 @@ describe('MS: set-logó (T-MS-LOGO-01)', () => {
     expect(filled.json()).toEqual({ updated: ['Prismatic Evolutions'], missing: [] });
     const again = await post(ctx.app, '/api/ms/sets/logos', {});
     expect(again.json()).toEqual({ updated: [], missing: [] });
+  });
+});
+
+describe('MS: set szinkronizálása (T-MS-SYNC-01)', () => {
+  const SYNC_CARDS = [
+    SET_CARDS[0]!,
+    {
+      ...SET_CARDS[0]!,
+      id: 201,
+      variants: ['Normal', 'Reverse Holo', 'Poké Ball Reverse Holo', 'Master Ball Reverse Holo'],
+    },
+    SET_CARDS[2]!,
+    {
+      id: 204,
+      title: 'Umbreon (Prismatic Evolutions 161/131)',
+      region: 'Intl',
+      variants: ['Normal'],
+      owned: ['Normal'],
+      image: `${IMG}204.webp`,
+    },
+  ].filter((_, i) => i !== 0);
+
+  async function syncSetup(backup = async () => ({ file: '/x/gms.sqlite' })) {
+    const routes = {
+      ...(await fullRoutes()),
+      'https://www.tcgcollector.com/cards/204': cardPage(
+        'Prismatic Evolutions',
+        'PRE',
+        '161/131',
+        `${IMG}c`,
+      ),
+      [`${IMG}c-868.webp`]: await png(),
+    };
+    const ctx = await setup(routes, { backupBeforeDelete: backup });
+    await importSet(ctx);
+    const [set] = (await get(ctx.app, '/api/ms/sets')) as SetSummary[];
+    return { ctx, set: set! };
+  }
+
+  it('előnézet: új és eltűnt sorok, semmi nem változik; hibás adat 400', async () => {
+    const { ctx, set } = await syncSetup();
+    const before = ctx.db.prepare('SELECT COUNT(*) n FROM ms_card').get();
+    const res = await post(ctx.app, `/api/ms/sets/${set.id}/sync/preview`, {
+      data: payload(SYNC_CARDS),
+    });
+    expect(res.statusCode).toBe(200);
+    const p = res.json() as SetSyncPreview;
+    expect(p).toMatchObject({
+      setName: 'Prismatic Evolutions',
+      newRows: 2,
+      newCards: 2,
+      newOwnedRows: 1,
+      unchanged: 4,
+    });
+    expect(p.gone).toHaveLength(1);
+    expect(p.gone[0]).toMatchObject({ name: 'Eevee', finish: 'Normal Holo', owned: false });
+    expect(ctx.db.prepare('SELECT COUNT(*) n FROM ms_card').get()).toEqual(before);
+
+    const other = await post(ctx.app, `/api/ms/sets/${set.id}/sync/preview`, {
+      data: payload(SYNC_CARDS, { setId: 999 }),
+    });
+    expect(other.statusCode).toBe(400);
+    expect(
+      (await post(ctx.app, '/api/ms/sets/999/sync/preview', { data: payload([]) })).statusCode,
+    ).toBe(404);
+    const empty = await post(ctx.app, `/api/ms/sets/${set.id}/sync/preview`, { data: payload([]) });
+    expect(empty.statusCode).toBe(400);
+  });
+
+  it('szinkron: az új sorok felvétele, a meglévők és az eltűnt sor érintetlen', async () => {
+    const { ctx, set } = await syncSetup();
+    ctx.db.prepare(`UPDATE ms_card SET owned = 1, note = 'saját' WHERE pokemon = 'Eevee'`).run();
+    const res = await post(ctx.app, `/api/ms/sets/${set.id}/sync`, { data: payload(SYNC_CARDS) });
+    expect(res.statusCode).toBe(202);
+    let status: SetImportStatus;
+    do {
+      await new Promise((r) => setTimeout(r, 10));
+      status = (await get(ctx.app, '/api/ms/sets/import/status')) as SetImportStatus;
+    } while (status.state === 'running');
+    expect(status).toMatchObject({
+      state: 'done',
+      sync: true,
+      created: 2,
+      setName: 'Prismatic Evolutions',
+    });
+
+    const sets = (await get(ctx.app, '/api/ms/sets')) as SetSummary[];
+    expect(sets).toHaveLength(1);
+    expect(sets[0]).toMatchObject({ cards: 7 });
+    const eevee = ctx.db.prepare(`SELECT owned, note FROM ms_card WHERE pokemon = 'Eevee'`).get();
+    expect(eevee).toEqual({ owned: 1, note: 'saját' });
+    const umbreon = ctx.db
+      .prepare(`SELECT owned, image_status, set_code FROM ms_card WHERE pokemon = 'Umbreon'`)
+      .get();
+    expect(umbreon).toEqual({ owned: 1, image_status: 'exact', set_code: 'PRE' });
+    // Második futás: nincs több új sor.
+    const again = await post(ctx.app, `/api/ms/sets/${set.id}/sync`, { data: payload(SYNC_CARDS) });
+    expect(again.statusCode).toBe(400);
+  });
+
+  it('eltűnt sorok: megerősítés nélkül nem töröl; mentés után törli; sikertelen mentésnél semmi', async () => {
+    let fail = true;
+    const { ctx, set } = await syncSetup(async () => {
+      if (fail) throw new Error('nincs hely');
+      return { file: '/x/gms.sqlite' };
+    });
+    const url = `/api/ms/sets/${set.id}/sync/remove`;
+    const data = payload(SYNC_CARDS);
+    expect((await post(ctx.app, url, { data })).statusCode).toBe(400);
+    expect((await post(ctx.app, url, { data, confirm: 'igen' })).statusCode).toBe(400);
+    const failed = await post(ctx.app, url, { data, confirm: true });
+    expect(failed.statusCode).toBe(500);
+    expect(ctx.db.prepare('SELECT COUNT(*) n FROM ms_card').get()).toEqual({ n: 5 });
+
+    fail = false;
+    const ok = await post(ctx.app, url, { data, confirm: true });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json()).toEqual({
+      set: 'Prismatic Evolutions',
+      deleted: 1,
+      backupFile: '/x/gms.sqlite',
+    });
+    expect(ctx.db.prepare('SELECT COUNT(*) n FROM ms_card').get()).toEqual({ n: 4 });
+    expect(
+      ctx.db
+        .prepare(
+          `SELECT COUNT(*) n FROM ms_card WHERE pokemon = 'Eevee' AND finish_id IN (SELECT id FROM finish WHERE name = 'Normal Holo')`,
+        )
+        .get(),
+    ).toEqual({ n: 0 });
   });
 });

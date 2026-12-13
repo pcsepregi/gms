@@ -154,6 +154,8 @@ export interface SetImportStatus {
   imagesMissing: number;
   setCodesMissing: number;
   message: string | null;
+  /** Szinkronizálás volt-e (csak hiányzó lapok pótlása egy már felvett setben). */
+  sync: boolean;
 }
 
 /** A set felvételének előnézete (még semmi nem került be). */
@@ -183,4 +185,38 @@ export interface SetSummary {
   owned: number;
   /** Az eltárolt set-logó (`/api/images/…`), ha letöltődött. */
   logoUrl: string | null;
+  /** A set oldala a TCGcollectoron (a szinkronhoz). */
+  tcUrl: string;
+}
+
+/** Egy lap, ami az MS-ben megvan, de a TCGcollector set-oldalán már nincs (törlésre javasolt). */
+export interface SetSyncGoneRow {
+  id: number;
+  displayId: string;
+  name: string;
+  cardNumber: string;
+  finish: string;
+  owned: boolean;
+  onTheWay: boolean;
+}
+
+/** Egy felvett set szinkronizálásának előnézete (még semmi nem változott). */
+export interface SetSyncPreview {
+  /** Az MS set azonosítója (`SetSummary.id`). */
+  setId: number;
+  setName: string;
+  /** A TCGcollector nemzetközi lapjai a beillesztett adatban. */
+  cards: number;
+  /** Az appban már meglévő sorok, ezekhez a szinkron nem nyúl. */
+  unchanged: number;
+  /** Új sorok (a TCGcollectoron van, az appban nincs): azonnal felvehetők. */
+  newRows: number;
+  newCards: number;
+  /** Az új sorokból ennyi van meg a TCGcollector-gyűjteményben. */
+  newOwnedRows: number;
+  newFinishes: string[];
+  skippedCards: number;
+  /** Az appban van, a TCGcollectoron már nincs: csak külön megerősítéssel törölhető. */
+  gone: SetSyncGoneRow[];
+  estimatedSeconds: number;
 }

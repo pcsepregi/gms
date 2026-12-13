@@ -29,6 +29,16 @@ Szabályok:
 
 A kezdeti setek: Scarlet & Violet (alapsor), Shrouded Fable, Journey Together, Destined Rivals, Prismatic Evolutions, Scarlet & Violet Promos (a TCGcollectoron 258, 99, 190, 244, 180 és 226 lap).
 
+## Set szinkronizálása
+
+Ha egy már felvett setbe a TCGcollectoron újabb lapok kerültek, nem kell a setet törölni és újra felvenni: a **Beállítások → MS setek szinkronizálása** listában a set melletti „Szinkronizálás” gombbal pótolhatók.
+
+1. A gomb panelt nyit: nyisd meg a set oldalát a TCGcollectoron (link a panelben), kattints a „GMS set” könyvjelzőre (a nemzetközi régió legyen kiválasztva), majd illeszd be a kimásolt szöveget. A szerver a TCGcollector set-oldalát nem kéri le, ugyanúgy a böngésződből jön az adat, mint a felvételnél; a beillesztésig semmi nem történik.
+2. **Előnézet:** hány új sor, hány változatlan, hány eltűnt; az új sorokból hány van meg a TCGcollector-gyűjteményedben; új nyomási változatok. Másik setről szóló adatot az app elutasít.
+3. **Új lapok:** a „N új sor felvétele” azonnal indul, megerősítés nélkül. Ugyanazok a szabályok, mint a set felvételénél (szettkód, kép, megjegyzés `Forrás: …`, a TCGcollector variánsnevei, „megvan” a TCGcollector-gyűjteményedből).
+4. **Eltűnt lapok:** ami az MS-ben van (TCGcollector-forrással), de a beillesztett adatban nincs. A lista látszik, a törlés külön gombbal és Igen / Nem megerősítéssel megy; előtte mentés készül (ha az nem sikerül, semmi nem törlődik). Az app soha nem töröl magától. Kézzel felvett sort (nincs TCGcollector-forrás a megjegyzésben) a szinkron eltűntnek sem tekint.
+5. A meglévő sorok megjegyzéséhez, „megvan” és „úton” állapotához, képéhez a szinkron nem nyúl.
+
 ## Set törlése
 
 Az „Új set” oldal alján a felvett setek listája törlés gombbal. Két megerősítés: Igen / Nem, majd a `TÖRÖLHETŐ` szó beírása. A törlés előtt mentés készül a szokásos helyre (OneDrive GMS mappa); ha a mentés nem sikerül, semmi nem törlődik. Sikeres mentés után a set lapjai és képei törlődnek; a GMS-hez nem nyúl.

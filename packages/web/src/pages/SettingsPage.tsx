@@ -7,6 +7,7 @@ import { downloadExport } from '../lib/download';
 import { DeletePokemon } from '../components/DeletePokemon';
 import { FinishDictionary } from '../components/FinishDictionary';
 import { ThemeSwitch } from '../theme';
+import { MsSyncBlock } from '../components/MsSync';
 import { hu } from '../i18n/hu';
 
 const t = hu.settings;
@@ -192,6 +193,8 @@ export function SettingsPage() {
       <ImageStatusView />
       <h2>{t.finishesHeading}</h2>
       <FinishDictionary />
+      <h2>{hu.msSync.heading}</h2>
+      <MsSyncBlock />
       <h2>{t.deleteHeading}</h2>
       <DeletePokemon />
       {health.data && (
