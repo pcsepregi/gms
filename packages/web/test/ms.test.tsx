@@ -569,7 +569,7 @@ describe('MS szinkron a Beállításokban (T-MS-SYNC-UI-01)', () => {
     const block = await screen.findByTestId('ms-sync');
     expect(await within(block).findByText('Prismatic Evolutions')).toBeInTheDocument();
     fireEvent.click(
-      within(block).getByRole('button', { name: 'Prismatic Evolutions szinkronizálása' }),
+      within(block).getByRole('button', { name: 'Szinkronizálás: Prismatic Evolutions' }),
     );
     expect(screen.getByRole('link', { name: 'Set megnyitása a TCGcollectoron' })).toHaveAttribute(
       'href',

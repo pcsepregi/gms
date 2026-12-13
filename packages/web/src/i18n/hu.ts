@@ -455,7 +455,7 @@ export const hu = {
       'Ha egy már felvett setbe a TCGcollectoron újabb lapok kerültek, itt pótolhatod őket. A szinkron összeveti a set lapjait a TCGcollectorral: az újakat felveszi, a már nem létezőket csak a megerősítésed után törli. A meglévő lapok megjegyzéséhez, „megvan” és „úton” állapotához nem nyúl.',
     none: 'Még nincs felvett set.',
     button: 'Szinkronizálás',
-    buttonFor: (name: string) => `${name} szinkronizálása`,
+    buttonFor: (name: string) => `Szinkronizálás: ${name}`,
     close: 'Bezárás',
     panelHeading: (name: string) => `${name} szinkronizálása`,
     step1:
