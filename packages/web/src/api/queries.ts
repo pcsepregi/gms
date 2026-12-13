@@ -17,6 +17,7 @@ import type {
   SetImportPreview,
   SetImportStatus,
   SetSummary,
+  SetSyncPreview,
   Stats,
 } from '@gms/shared';
 import { ApiError, deleteJson, getJson, sendFile, sendJson } from './client';
@@ -419,6 +420,38 @@ export function useDeleteSet() {
         'POST',
         '/api/ms/sets/delete',
         v,
+      ),
+    onSuccess: () => refresh(),
+  });
+}
+
+/** Egy felvett set szinkronizálásának előnézete a beillesztett TCGcollector-adatból. */
+export function usePreviewSync() {
+  return useMutation({
+    mutationFn: (v: { id: number; data: string }) =>
+      sendJson<SetSyncPreview>('POST', `/api/ms/sets/${v.id}/sync/preview`, { data: v.data }),
+  });
+}
+
+/** Az új lapok felvétele háttérben (a már meglévő sorokhoz nem nyúl). */
+export function useSyncSet() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: number; data: string }) =>
+      sendJson<SetImportStatus>('POST', `/api/ms/sets/${v.id}/sync`, { data: v.data }),
+    onSuccess: (status) => qc.setQueryData(MS_IMPORT_STATUS_KEY, status),
+  });
+}
+
+/** A TCGcollectoron már nem létező sorok törlése (megerősítés és mentés után). */
+export function useRemoveGone() {
+  const refresh = useRefreshMs();
+  return useMutation({
+    mutationFn: (v: { id: number; data: string }) =>
+      sendJson<{ set: string; deleted: number; backupFile: string }>(
+        'POST',
+        `/api/ms/sets/${v.id}/sync/remove`,
+        { data: v.data, confirm: true },
       ),
     onSuccess: () => refresh(),
   });

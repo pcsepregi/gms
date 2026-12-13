@@ -573,6 +573,18 @@ EF:
 4. A napi mentés célmappája, a port, az időzóna és az engedélyezett címek környezeti változókkal állíthatók.
 5. A Mac-es adatbázis egyszer átvihető a NAS-ra az útmutató lépéseivel.
 
+### S-80 MS set szinkronizálása a TCGcollectorral
+Mint gyűjtő, szeretném egy már felvett MS setet a TCGcollectorral összevetni és frissíteni, hogy a később odakerült lapok is bekerüljenek, de a már megszerzett lapjaim és a megjegyzéseim ne sérüljenek.
+
+EF:
+1. A Beállításokban „MS setek szinkronizálása” blokk: a felvett setek listája (set, kód, lapok), soronként „Szinkronizálás” gombbal (telefonon is használható, világos és sötét módban).
+2. A gomb panelt nyit: link a set TCGcollector-oldalára, a „GMS set” könyvjelző, és mező a kimásolt szöveg beillesztéséhez. A szerver a TCGcollector set-oldalát nem kéri le; a beillesztés előtt semmi nem történik.
+3. Beillesztés után előnézet: hány új sor, hány változatlan, hány eltűnt; az új sorokból hány van meg a TCGcollector-gyűjteményben; új nyomási változatok. Másik setről szóló, nem nemzetközi vagy üres adatra érthető hibaüzenet.
+4. „N új sor felvétele”: azonnal indul (megerősítés nélkül), háttérben, a set felvételével azonos szabályokkal (szettkód, kép, megjegyzés-forrás, variánsnevek). Folyamatjelző látszik.
+5. Az „eltűnt” lapok (az MS-ben van TCGcollector-forrással, a beillesztett adatban nincs) listája látszik (azonosító, név, szám, változat, megvan/úton jelzés). Törlésük külön gombbal, Igen / Nem megerősítéssel; előtte mentés készül, ha az nem sikerül, semmi nem törlődik. Az app soha nem töröl megerősítés nélkül.
+6. A meglévő sorok megjegyzése, „megvan” és „úton” állapota, képe és a kézzel felvett (nem TCGcollector-forrású) sorok a szinkron után is változatlanok; a GMS lapjai érintetlenek.
+7. Ha a set naprakész, az előnézet ezt mondja, és nincs teendő.
+
 ## 10. Mobil nézet (K-20)
 
 ### S-79 Telefonos használat

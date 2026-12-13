@@ -518,6 +518,10 @@ Az MS a GMS-től különálló gyűjtemény ugyanabban az SQLite adatbázisban �
 - **Mentés:** a SQLite másolat mindkét gyűjteményt tartalmazza; az XLSX mellett `gms-ms-<dátum>.xlsx` készül az MS-ről; a megőrzés mindkettőre vonatkozik.
 - **Nem része:** Binder az MS-hez, a GMS Binder és Beállítások az MS-t nem érinti.
 
+- **Szinkron (K-21 / S-80):** `previewSetSync`, `planSetSync`, `removeGoneRows` (`masterset.ts`). A beillesztett set-adatot a meglévő `parseSetPayload` + `buildSetPlan` dolgozza fel (új kód nincs a tervezésben); a `SetPlan.incomingKeys` a beérkező adat összes természetes kulcsa. Új sor = a terv sora (a kulcs még nincs az `ms_card`-ban); eltűnt sor = az `ms_card` azon sora a setből, amelynek megjegyzése TCGcollector-forrásra mutat (`…tcgcollector.com/cards/…`), és a kulcsa nincs az `incomingKeys`-ben (kézzel felvett sor sosem „eltűnt”). A set azonosítását a `ms_set.tc_id` végzi (a beillesztett `setId`-nak egyeznie kell, különben 400). A `SetImportJob` ugyanazt a futást használja (`plan.syncSet`): nem hoz létre `ms_set` sort, csak az új sorok lapjait tölti le, a logóhoz csak akkor nyúl, ha a setnek még nincs; az állapotban `sync: true`. Meglévő sort nem módosít (`INSERT OR IGNORE`).
+- **Szinkron API:** `POST /api/ms/sets/:id/sync/preview` (`{ data }` → `SetSyncPreview`), `POST /api/ms/sets/:id/sync` (202, `400` ha nincs új sor, `409 BUSY`), `POST /api/ms/sets/:id/sync/remove` (`{ data, confirm: true }`; megerősítés nélkül 400; a törlendő sorokat a szerver a beillesztett adatból újra számolja, mentés után töröl, sikertelen mentésnél semmit; `409 BUSY` futó felvétel vagy mentés alatt). A `GET /api/ms/sets` elemei `tcUrl` mezőt is kapnak.
+- **Szinkron frontend:** `web/src/components/MsSync.tsx` (`MsSyncBlock` a Beállításokban); a könyvjelzőt és az állapotlekérdezést az Új set oldal kódja adja (`BookmarkletLink`, `useMsImportStatus`).
+
 ## 19. MS szintek (K-18)
 
 Az MS lapjai Base, Master vagy Grand Master szintűek; részletek: [MS (Masterset)](masterset.md).

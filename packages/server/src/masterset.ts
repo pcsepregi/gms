@@ -4,7 +4,13 @@
  * táblába kerülnek, a GMS lapjaitól teljesen elkülönítve.
  */
 import { keyText, msSetDisplayName, naturalKey } from '@gms/shared';
-import type { SetImportPreview, SetImportStatus, SetSummary } from '@gms/shared';
+import type {
+  SetImportPreview,
+  SetImportStatus,
+  SetSummary,
+  SetSyncGoneRow,
+  SetSyncPreview,
+} from '@gms/shared';
 import type { Config } from './config.js';
 import type { Db } from './db/open.js';
 import { MS } from './collection.js';
@@ -48,20 +54,28 @@ export interface SetPlan {
   variantCount: number;
   intl: boolean;
   languageId: number;
+  /** A beérkező adat összes természetes kulcsa (meglévők és újak), a szinkron „eltűnt” lapjaihoz. */
+  incomingKeys: Set<string>;
+  /** Szinkronnál a már felvett set; ilyenkor a set nem jön létre újra, és a logóhoz sem nyúlunk. */
+  syncSet?: { id: number; name: string; code: string | null };
 }
 
 export function listSets(db: Db): SetSummary[] {
   return (
     db
       .prepare(
-        `SELECT s.id, s.name, s.code, s.logo_file,
+        `SELECT s.id, s.name, s.code, s.logo_file, s.tc_id,
                 (SELECT COUNT(*) FROM ms_card c WHERE c.set_name = s.name) AS cards,
                 (SELECT COALESCE(SUM(c.owned), 0) FROM ms_card c WHERE c.set_name = s.name) AS owned
          FROM ms_set s ORDER BY s.imported_at, s.id`,
       )
-      .all() as (Omit<SetSummary, 'logoUrl'> & { logo_file: string | null })[]
-  ).map(({ logo_file, ...r }) => ({
+      .all() as (Omit<SetSummary, 'logoUrl' | 'tcUrl'> & {
+      logo_file: string | null;
+      tc_id: number;
+    })[]
+  ).map(({ logo_file, tc_id, ...r }) => ({
     ...r,
+    tcUrl: setPageUrl(tc_id),
     owned: Number(r.owned),
     logoUrl: logo_file ? `/api/images/${encodeURIComponent(logo_file)}` : null,
   }));
@@ -80,6 +94,7 @@ export function buildSetPlan(db: Db, set: TcSet): SetPlan {
   const rows: SetPlanRow[] = [];
   const cards: TcCard[] = [];
   const keys = new Set<string>();
+  const incomingKeys = new Set<string>();
   const newFinishes = new Set<string>();
   let skippedCards = 0;
   let duplicates = 0;
@@ -107,6 +122,7 @@ export function buildSetPlan(db: Db, set: TcSet): SetPlan {
               languageId: lang.id,
             })
           : `new|${keyText(finish.name)}|${keyText(card.name)}|${keyText(card.setName)}|${keyText(card.cardNumber)}`;
+      incomingKeys.add(key);
       if (existing.has(key) || keys.has(key)) {
         duplicates++;
         continue;
@@ -133,6 +149,7 @@ export function buildSetPlan(db: Db, set: TcSet): SetPlan {
     variantCount,
     intl: set.intl,
     languageId: lang.id,
+    incomingKeys,
   };
 }
 
@@ -191,6 +208,170 @@ export function previewOfSet(plan: SetPlan): SetImportPreview {
   };
 }
 
+interface SyncContext {
+  set: { id: number; tc_id: number; name: string; code: string | null };
+  plan: SetPlan;
+  gone: SetSyncGoneRow[];
+}
+
+/**
+ * Egy már felvett set szinkronizálása a TCGcollectorról beillesztett adat alapján. Új sor: ami a
+ * TCGcollectoron van, de az appban nincs (ez azonnal felvehető). Eltűnt sor: az appban van, a
+ * TCGcollector forrásra mutat, de a beérkező adatban nincs (ezt csak külön megerősítéssel lehet
+ * törölni). A meglévő sorokhoz (megjegyzés, megvan/úton állapot, kép) a szinkron nem nyúl.
+ */
+function syncContext(db: Db, rawId: unknown, rawData: unknown): SyncContext {
+  const set =
+    typeof rawId === 'number'
+      ? (db.prepare('SELECT id, tc_id, name, code FROM ms_set WHERE id = ?').get(rawId) as
+          SyncContext['set'] | undefined)
+      : undefined;
+  if (!set) throw new EditError(404, 'NOT_FOUND', 'Nincs ilyen set az MS-ben.');
+  if (typeof rawData !== 'string' || !rawData.trim()) {
+    throw new EditError(400, 'VALIDATION', 'Illeszd be a könyvjelző által kimásolt szöveget.', {
+      data: 'Hiányzik a beillesztett szöveg.',
+    });
+  }
+  let parsed: TcSet;
+  try {
+    parsed = parseSetPayload(rawData);
+  } catch (err) {
+    if (err instanceof TcParseError) {
+      throw new EditError(400, 'VALIDATION', err.message, { data: err.message });
+    }
+    throw err;
+  }
+  if (parsed.setId !== set.tc_id) {
+    throw new EditError(
+      400,
+      'VALIDATION',
+      `A beillesztett adat másik setről szól (${parsed.setName}), nem a(z) ${set.name} setről. Nyisd meg a TCGcollectoron a(z) ${set.name} oldalát, és kattints újra a könyvjelzőre.`,
+      { data: 'Másik set.' },
+    );
+  }
+  const plan = buildSetPlan(db, parsed);
+  if (!plan.intl) {
+    throw new EditError(
+      400,
+      'VALIDATION',
+      'Az MS csak angol (nemzetközi) lapokat vesz fel. A TCGcollectoron válaszd a nemzetközi (Intl) régiót, és kattints újra a könyvjelzőre.',
+      { data: 'Nem nemzetközi régió.' },
+    );
+  }
+  // Védelem a félig betöltött oldal ellen: lapok nélkül minden sor „eltűnt” lenne.
+  if (!plan.cards.length) {
+    throw new EditError(400, 'VALIDATION', 'A beillesztett listában nincs nemzetközi lap.', {
+      data: 'Nincs lap.',
+    });
+  }
+  plan.syncSet = { id: set.id, name: set.name, code: set.code };
+  // Csak az új sorok lapjait kell letölteni.
+  const needed = new Set(plan.rows.map((r) => r.tcId));
+  plan.cards = plan.cards.filter((c) => needed.has(c.id));
+
+  const gone = (
+    db
+      .prepare(
+        `SELECT c.id, c.display_id AS displayId, c.pokemon AS name, c.card_number AS cardNumber,
+                f.name AS finish, c.owned, c.on_the_way AS onTheWay, c.natural_key AS key
+         FROM ms_card c JOIN finish f ON f.id = c.finish_id
+         WHERE c.set_name = ? AND c.note LIKE '%tcgcollector.com/cards/%'
+         ORDER BY c.display_id`,
+      )
+      .all(set.name) as (Omit<SetSyncGoneRow, 'owned' | 'onTheWay'> & {
+      owned: number;
+      onTheWay: number;
+      key: string;
+    })[]
+  )
+    .filter((r) => !plan.incomingKeys.has(r.key))
+    .map(({ key: _key, ...r }) => ({ ...r, owned: r.owned === 1, onTheWay: r.onTheWay === 1 }));
+  return { set, plan, gone };
+}
+
+/** A szinkron előnézete: új és eltűnt sorok, semmi nem változik. */
+export function previewSetSync(db: Db, rawId: unknown, rawData: unknown): SetSyncPreview {
+  const { set, plan, gone } = syncContext(db, rawId, rawData);
+  return {
+    setId: set.id,
+    setName: set.name,
+    cards: plan.cards.length,
+    unchanged: plan.duplicates,
+    newRows: plan.rows.length,
+    newCards: plan.cards.length,
+    newOwnedRows: plan.rows.filter((r) => r.owned).length,
+    newFinishes: plan.newFinishes,
+    skippedCards: plan.skippedCards,
+    gone,
+    estimatedSeconds: plan.cards.length * SECONDS_PER_CARD,
+  };
+}
+
+/** Az új sorok felvételének terve (a háttérfolyamat indításához); 400, ha nincs új sor. */
+export function planSetSync(db: Db, rawId: unknown, rawData: unknown): SetPlan {
+  const { plan } = syncContext(db, rawId, rawData);
+  if (!plan.rows.length) {
+    throw new EditError(400, 'VALIDATION', 'Nincs új lap: a set naprakész.', {
+      data: 'Nincs új lap.',
+    });
+  }
+  return plan;
+}
+
+export interface RemoveGoneResult {
+  set: string;
+  deleted: number;
+  backupFile: string;
+}
+
+/**
+ * A TCGcollectoron már nem létező sorok törlése. Csak kifejezett megerősítéssel (`confirm: true`);
+ * a törlendő sorokat a szerver a beillesztett adatból újra kiszámolja (nem a kliens listájából),
+ * előtte mentés készül, és ha az nem sikerül, semmi nem törlődik.
+ */
+export async function removeGoneRows(
+  db: Db,
+  config: Config,
+  rawId: unknown,
+  rawData: unknown,
+  confirm: unknown,
+  backup: () => Promise<{ file: string }>,
+): Promise<RemoveGoneResult> {
+  if (confirm !== true) {
+    throw new EditError(400, 'VALIDATION', 'A törléshez meg kell erősítened.', {
+      confirm: 'Hiányzik a megerősítés.',
+    });
+  }
+  const { set, gone } = syncContext(db, rawId, rawData);
+  if (!gone.length) return { set: set.name, deleted: 0, backupFile: '' };
+  let file: string;
+  try {
+    ({ file } = await backup());
+  } catch (err) {
+    throw new EditError(
+      500,
+      'BACKUP_FAILED',
+      `A mentés nem sikerült, ezért nem töröltem semmit. Ok: ${(err as Error).message}`,
+    );
+  }
+  const ids = gone.map((g) => g.id);
+  const files = db.transaction(() => {
+    const imageFiles: (string | null)[] = [];
+    const pick = db.prepare('SELECT image_file FROM ms_card WHERE id = ?');
+    const del = db.prepare('DELETE FROM ms_card WHERE id = ?');
+    for (const id of ids) {
+      imageFiles.push(
+        (pick.get(id) as { image_file: string | null } | undefined)?.image_file ?? null,
+      );
+      del.run(id);
+    }
+    refreshDisplayIds(db, MS);
+    return imageFiles;
+  })();
+  for (const f of files) removeImageFiles(config.imagesDir, f);
+  return { set: set.name, deleted: ids.length, backupFile: file };
+}
+
 export interface SetJobOptions {
   db: Db;
   imagesDir: string;
@@ -212,6 +393,7 @@ const IDLE: SetImportStatus = {
   imagesMissing: 0,
   setCodesMissing: 0,
   message: null,
+  sync: false,
 };
 
 /**
@@ -245,9 +427,10 @@ export class SetImportJob {
     this.status = {
       ...IDLE,
       state: 'running',
-      setName: plan.setName,
+      setName: plan.syncSet?.name ?? plan.setName,
       phase: 'details',
       total: plan.cards.length,
+      sync: plan.syncSet !== undefined,
     };
     this.running = this.run(plan)
       .catch((err: Error) => {
@@ -285,16 +468,23 @@ export class SetImportJob {
       this.status.done++;
     }
     // A set kódja minden lapján ugyanaz; ami egy lapnál hiányzik, azt a többitől kapja.
-    const setCode = [...pages.values()].find((p) => p?.setCode)?.setCode ?? null;
+    const setCode =
+      [...pages.values()].find((p) => p?.setCode)?.setCode ?? plan.syncSet?.code ?? null;
     // Csak akkor figyelmeztetünk, ha a setnek egyetlen lapjáról sem olvasható ki a kód: egy-egy
     // lap hiányzó kódját a set többi lapja pótolja, ez nem hiba.
     if (setCode) this.status.setCodesMissing = 0;
+    const sync = plan.syncSet;
 
     this.status = { ...this.status, phase: 'saving', done: 0, total: plan.rows.length };
     const ts = this.now().toISOString();
     const rowIds = new Map<number, number[]>();
     db.transaction(() => {
-      if (
+      if (sync) {
+        // Szinkron: a setnek már léteznie kell (közben nem törölték).
+        if (!db.prepare('SELECT 1 FROM ms_set WHERE id = ?').get(sync.id)) {
+          throw new Error(`A set közben törlődött az MS-ből: ${sync.name}`);
+        }
+      } else if (
         db
           .prepare('SELECT 1 FROM ms_set WHERE tc_id = ? OR name = ? COLLATE NOCASE')
           .get(plan.tcSetId, plan.setName)
@@ -303,12 +493,14 @@ export class SetImportJob {
       }
       // A promó set neve elé kerül az éra neve („Promo” → „Scarlet & Violet Promo”).
       const storedName = (n: string) => msSetDisplayName(n, setCode);
-      db.prepare('INSERT INTO ms_set (tc_id, name, code, imported_at) VALUES (?, ?, ?, ?)').run(
-        plan.tcSetId,
-        storedName(plan.setName),
-        setCode,
-        ts,
-      );
+      if (!sync) {
+        db.prepare('INSERT INTO ms_set (tc_id, name, code, imported_at) VALUES (?, ?, ?, ?)').run(
+          plan.tcSetId,
+          storedName(plan.setName),
+          setCode,
+          ts,
+        );
+      }
       const finishIds = new Map<string, number>();
       const addFinish = db.prepare(
         `INSERT INTO finish (name, description, sort_order)
@@ -396,6 +588,18 @@ export class SetImportJob {
     // A logó hiánya nem hiba: a set felvétele ettől még sikeres, a logó később pótolható.
     // A logó URL-jét a könyvjelző a böngészőből küldi (a Cloudflare ott nem blokkol); ha nincs
     // vagy nem jön le, a set-oldalról próbáljuk meg újrapróbálkozással.
+    if (sync) {
+      // Szinkronnál csak akkor pótoljuk a logót, ha a setnek még nincs.
+      const has = db.prepare('SELECT logo_file FROM ms_set WHERE id = ?').get(sync.id) as
+        { logo_file: string | null } | undefined;
+      if (has && !has.logo_file) {
+        await refreshSetLogo(db, this.o.imagesDir, this.o.http, plan.tcSetId, this.o.log, 0).catch(
+          () => false,
+        );
+      }
+      this.status = { ...this.status, state: 'done', phase: null };
+      return;
+    }
     const direct = plan.logoUrl
       ? await storeLogoFromUrl(db, this.o.imagesDir, this.o.http, plan.tcSetId, plan.logoUrl)
       : false;

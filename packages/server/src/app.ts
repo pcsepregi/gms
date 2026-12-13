@@ -58,6 +58,9 @@ import {
   deleteSet,
   listSets,
   planSetImport,
+  planSetSync,
+  previewSetSync,
+  removeGoneRows,
   previewOfSet,
   refreshMsImage,
   fillMissingSetLogos,
@@ -531,6 +534,41 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     const plan = planSetImport(db, req.body?.data);
     setJob.start(plan);
     return reply.code(202).send(setJob.current);
+  });
+
+  // Szinkron: egy már felvett set összevetése a TCGcollectorról beillesztett adattal.
+  type SyncBody = { Params: { id: string }; Body: { data?: unknown; confirm?: unknown } | null };
+  const syncId = (id: string) => (/^\d+$/u.test(id) ? Number(id) : NaN);
+
+  app.post<SyncBody>('/api/ms/sets/:id/sync/preview', BIG_BODY, async (req) =>
+    previewSetSync(db, syncId(req.params.id), req.body?.data),
+  );
+
+  app.post<SyncBody>('/api/ms/sets/:id/sync', BIG_BODY, async (req, reply) => {
+    if (setJob.isRunning()) {
+      return sendError(reply, 409, 'BUSY', 'Már folyamatban van egy set felvétele.');
+    }
+    const plan = planSetSync(db, syncId(req.params.id), req.body?.data);
+    setJob.start(plan);
+    return reply.code(202).send(setJob.current);
+  });
+
+  app.post<SyncBody>('/api/ms/sets/:id/sync/remove', BIG_BODY, async (req, reply) => {
+    if (setJob.isRunning()) {
+      return sendError(reply, 409, 'BUSY', 'Egy set felvétele még folyamatban van.');
+    }
+    if (req.body?.confirm === true && isBackupRunning()) {
+      return sendError(reply, 409, 'BUSY', 'Éppen fut egy mentés, próbáld újra pár perc múlva.');
+    }
+    const backup = opts.backupBeforeDelete ?? (() => runBackupExclusive(db, config));
+    return removeGoneRows(
+      db,
+      config,
+      syncId(req.params.id),
+      req.body?.data,
+      req.body?.confirm,
+      backup,
+    );
   });
 
   app.get('/api/ms/sets/import/status', async () => setJob.current);

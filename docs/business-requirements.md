@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.3 (a 2026-11-28-i bővítésekkel, az MS-sel és a NAS-os konténerrel és a mobil nézet tervével) |
+| Verzió | 1.4 (a 2026-11-28-i bővítésekkel, az MS-sel, a NAS-os konténerrel, a mobil nézettel és az MS set szinkronnal) |
 | Dátum | 2026-11-30 (első változat: 2026-11-27) |
 | Állapot | Megvalósítva, a Macen fut |
 
@@ -32,6 +32,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | MS szintek: Base szint, Master szint, Grand Master szint setenként; szint szűrő, Beállításokban szerkeszthető Grand Master lista | K-18 | ms-szintek PR |
 | Docker konténer a NAS-ra (Portainer), image a ghcr.io-n | K-19, 7.1 | feature/docker-container |
 | Mobil nézet (telefon): alsó tabsáv, szűrő alsó lap, sorlista, teljes képernyős részletek, 3 oszlopos Binder | K-20 | #46 |
+| MS set szinkronizálása a TCGcollectorral (Beállítások): új lapok azonnali felvétele, eltűnt lapok csak megerősítéssel | K-21 | feature/ms-set-sync |
 
 ---
 
@@ -271,6 +272,13 @@ Részletek és tervképek: [Mobil nézet – terv](mobile-view.md). **Állapot: 
 - Egysoros felső sáv és alsó tabsáv a mostani kétsoros menü helyett; szűrők alsó lapon; kártyás sorlista a táblázat helyett; teljes képernyős részletek és űrlap; a Binder telefonon 3 oszlopos oldal, húzással lapozható.
 - Ugyanaz a dizájnnyelv és ugyanazok az útvonalak; az asztali nézet nem változik. Érintési felület legalább 44 × 44 px; nincs vízszintes oldalkicsúszás.
 - Az Új Pokémon / Új set felvétel (könyvjelzős módszer) gépes funkció marad. A NAS-ról és Tailscale-en át való elérés (cím, Host/Origin, HTTPS, esetleges belépés) külön követelmény.
+
+### K-21 MS set szinkronizálása
+Részletek: [MS (Masterset)](masterset.md), „Set szinkronizálása”. **Állapot: megvalósítva.**
+- Ha egy már felvett setbe a TCGcollectoron újabb lapok kerültek, a Beállításokban a felvett setek listájában a set mellett „Szinkronizálás” gomb pótolja őket.
+- A szinkron összeveti a set lapjait a TCGcollectorral. **Új lap** (a TCGcollectoron van, az MS-ben nincs): előnézet után azonnal felvehető, a meglévő MS import szabályaival. **Eltűnt lap** (az MS-ben van, a TCGcollectoron már nincs): csak külön megerősítéssel törölhető, előtte mentés készül; az app sosem töröl magától.
+- A meglévő sorokhoz (megjegyzés, „megvan” és „úton” állapot, kép) a szinkron nem nyúl.
+- A TCGcollector ugyanúgy a böngészőből jön (a „GMS set” könyvjelző), mint a set felvételénél; a szerver a set-oldalt nem kéri le.
 
 ## 7. Nem funkcionális követelmények
 

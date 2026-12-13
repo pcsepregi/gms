@@ -449,6 +449,50 @@ export const hu = {
     columnCards: 'Kártyák',
     columnOwned: 'Ebből megvan',
   },
+  msSync: {
+    heading: 'MS setek szinkronizálása',
+    intro:
+      'Ha egy már felvett setbe a TCGcollectoron újabb lapok kerültek, itt pótolhatod őket. A szinkron összeveti a set lapjait a TCGcollectorral: az újakat felveszi, a már nem létezőket csak a megerősítésed után törli. A meglévő lapok megjegyzéséhez, „megvan” és „úton” állapotához nem nyúl.',
+    none: 'Még nincs felvett set.',
+    button: 'Szinkronizálás',
+    buttonFor: (name: string) => `Szinkronizálás: ${name}`,
+    close: 'Bezárás',
+    panelHeading: (name: string) => `${name} szinkronizálása`,
+    step1:
+      'Nyisd meg a set oldalát a TCGcollectoron, várd meg, amíg betölt, és kattints a „GMS set” könyvjelzőre (a nemzetközi régió legyen kiválasztva).',
+    open: 'Set megnyitása a TCGcollectoron',
+    bookmarkletMissing: 'Ha még nincs meg a könyvjelző, húzd a sávra:',
+    step2: 'Gyere vissza, és illeszd be a kimásolt szöveget (Cmd+V).',
+    pasteLabel: 'A könyvjelző által kimásolt szöveg',
+    checking: 'Összevetés…',
+    summary: (newRows: number, unchanged: number, gone: number) =>
+      `${newRows} új sor, ${unchanged} változatlan, ${gone} eltűnt.`,
+    newOwned: (n: number) =>
+      `Az új sorokból ${n} megvan a TCGcollector-gyűjteményedben, ezek „megvan” állapotban kerülnek be.`,
+    newFinishes: (list: string) => `Új nyomási változatok: ${list}`,
+    estimate: (min: number) => `Az új lapok felvétele kb. ${min} percig tart.`,
+    upToDate: 'A set naprakész: nincs új lap és nincs eltűnt lap.',
+    add: (n: number) => `${n} új sor felvétele`,
+    adding: 'Indítás…',
+    goneHeading: (n: number) => `${n} sor már nincs a TCGcollectoron`,
+    goneIntro:
+      'Ezeket az app sosem törli magától. Ha biztosan nem kellenek (például a TCGcollector összevont vagy átnevezett egy lapot), törölheted őket.',
+    goneOwned: 'megvan',
+    goneOnTheWay: 'úton',
+    remove: (n: number) => `${n} eltűnt sor törlése…`,
+    confirmTitle: (n: number) => `Törlöd ezt a ${n} sort?`,
+    confirmBody: (owned: number) =>
+      owned > 0
+        ? `Közte ${owned} „megvan” állapotú lap is van. Törlés előtt mentés készül a szokásos helyre; ha a mentés nem sikerül, nem töröl semmit.`
+        : 'Törlés előtt mentés készül a szokásos helyre; ha a mentés nem sikerül, nem töröl semmit.',
+    confirmYes: 'Igen, törlöm',
+    confirmNo: 'Nem',
+    removed: (n: number) => `${n} sor törölve.`,
+    running: (name: string) => `${name} szinkronizálása folyamatban`,
+    done: (created: number, ok: number) =>
+      `Szinkron kész: ${created} új sor, ${ok} sorhoz lett kép.`,
+    failed: 'A szinkron nem sikerült',
+  },
   newPokemon: {
     heading: 'Új Pokémon felvétele',
     intro:
