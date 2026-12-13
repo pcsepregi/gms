@@ -11,6 +11,18 @@ export const hu = {
     msCards: 'MS Kártyák',
     binder: 'Binder',
     settings: 'Beállítások',
+    tabHome: 'Áttekintés',
+    tabCards: 'Kártyák',
+    tabSets: 'Setek',
+    tabs: 'Fő menü',
+    switchLabel: 'Gyűjtemény',
+  },
+  mobile: {
+    filters: 'Szűrők',
+    more: 'Továbbiak',
+    closeSheet: 'Lap bezárása',
+    newCard: 'Új kártya felvétele',
+    showResults: (n: number) => `${n} találat mutatása`,
   },
   theme: {
     label: 'Megjelenés',

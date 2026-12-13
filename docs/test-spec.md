@@ -426,3 +426,8 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-76 | T-MS-09 |
 | S-77 | T-MS-TIER-01, T-MS-TIER-02, T-MS-TIER-03, T-MS-ERA-01, T-MS-ERA-02, T-MS-ERA-03, T-MS-ERA-04, T-MS-LOGO-01 |
 | S-78 | T-DCK-01…04, ET-17 |
+| S-79 | T-MOB-01…07 |
+
+## 9. Mobil nézet tesztjei (K-20)
+
+Playwright „mobile” projekt, 390 × 844, érintéssel (`e2e/mobile.spec.ts`; az asztali projekt ezt kihagyja). T-MOB-01 egyik oldalon sincs vízszintes kicsúszás (9 oldal); T-MOB-02 alsó tabsáv GMS és MS módban, a váltó; T-MOB-03 szűrő alsó lap, élő találatszám, chip; T-MOB-04 sorlista, megvan jelölés, részletek teljes képernyőn; T-MOB-05 Továbbiak lap; T-MOB-06 a Binder 3 oszlopos; T-MOB-07 axe a Kártyák oldalon. A mostani asztali tesztek (1280 px) változatlanok.

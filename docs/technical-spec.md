@@ -543,3 +543,7 @@ Részletes üzemeltetési útmutató: [GMS futtatása Dockerben](docker-portaine
 - **Host- és Origin-ellenőrzés:** `isHostAllowed` (`app.ts`): a loopback címek mindig, a lista elemei pontos `név:port` vagy portnélküli `név` egyezéssel. Az `Origin` `http` és `https` sémával is elfogadott, ha a gazdarésze engedett (reverse proxy mögött `https`).
 - **CI:** `.github/workflows/docker.yml`: PR-en build és füstteszt (egészséges, nem root, `200` az engedélyezett, `403` idegen `Host`-ra); `main`-re és `v*` címkére amd64 + arm64 image a `ghcr.io/pcsepregi/gms` címre.
 - **Nem része:** bejelentkezés (a hozzáférés védelme a hálózat feladata), automatikus adatmigráció a Mac-ről (kézi, egyszeri lépések az útmutatóban).
+
+## 21. Mobil nézet (K-20, S-79)
+
+Részletek: [mobile-view.md](mobile-view.md). Egy töréspont (720 px, a CSS és a `useIsMobile()` hook is ezt használja). Új komponensek: `FilterSheet` (a szűrők tartója; asztali nézeten átlátszó, telefonon alsó lap), `CardList` (sorlista a táblázat helyett telefonon), alsó tabsáv (`BottomTabs` az `App.tsx`-ben) és a GMS | MS váltó a fejlécben. A „Továbbiak” lap a meglévő `toolbar-end` elemeit használja újra, telefonon alsó lapként. A részletek panel telefonon teljes képernyős, a Binder rács 3 oszlopos. A szerver és az adatbázis nem változott; a `viewport-fit=cover` és a `env(safe-area-inset-*)` kezeli az iPhone biztonsági sávjait.

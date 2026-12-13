@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Tulajdonos | Pali |
-| Verzió | 1.3 (a 2026-11-28-i bővítésekkel, az MS-sel és a NAS-os konténerrel) |
+| Verzió | 1.3 (a 2026-11-28-i bővítésekkel, az MS-sel és a NAS-os konténerrel és a mobil nézet tervével) |
 | Dátum | 2026-11-30 (első változat: 2026-11-27) |
 | Állapot | Megvalósítva, a Macen fut |
 
@@ -31,6 +31,7 @@ Az első kiadás után Pali által kért és megvalósított bővítések. Minde
 | MS (Masterset): angol set-masterset-ek külön gyűjteményként, „MS Áttekintés” és „MS Kártyák” menü | K-17 | #31 |
 | MS szintek: Base szint, Master szint, Grand Master szint setenként; szint szűrő, Beállításokban szerkeszthető Grand Master lista | K-18 | ms-szintek PR |
 | Docker konténer a NAS-ra (Portainer), image a ghcr.io-n | K-19, 7.1 | feature/docker-container |
+| Mobil nézet (telefon): alsó tabsáv, szűrő alsó lap, sorlista, teljes képernyős részletek, 3 oszlopos Binder | K-20 | #46 |
 
 ---
 
@@ -264,6 +265,12 @@ Részletek: [GMS futtatása Dockerben](docker-portainer.md).
 - Az image amd64 és arm64 NAS-on is fut; a GitHub Actions építi és a `ghcr.io/pcsepregi/gms` címre publikálja. Az image csak programot tartalmaz, **adatot nem**: az adatbázis és a képek külön, perzisztens tárolón (volume) élnek, a napi mentés célmappája csatolható (a Mac-en ez a OneDrive GMS mappa).
 - Az appban nincs bejelentkezés, ezért a konténer csak a belső hálózaton legyen elérhető (nincs port-továbbítás az internet felé); az engedélyezett címek beállíthatók.
 - Az adatok a Mac-ről a NAS-ra egyszer átvihetők (a lépések az útmutatóban).
+### K-20 Mobil nézet
+Részletek és tervképek: [Mobil nézet – terv](mobile-view.md). **Állapot: megvalósítva** (2026-12-13).
+- Az app telefonon (390 × 844 px, világos és sötét téma) is kényelmesen használható legyen: nézés, keresés, szűrés, megvan / úton jelölés, lap megnyitása és szerkesztése, Binder lapozása.
+- Egysoros felső sáv és alsó tabsáv a mostani kétsoros menü helyett; szűrők alsó lapon; kártyás sorlista a táblázat helyett; teljes képernyős részletek és űrlap; a Binder telefonon 3 oszlopos oldal, húzással lapozható.
+- Ugyanaz a dizájnnyelv és ugyanazok az útvonalak; az asztali nézet nem változik. Érintési felület legalább 44 × 44 px; nincs vízszintes oldalkicsúszás.
+- Az Új Pokémon / Új set felvétel (könyvjelzős módszer) gépes funkció marad. A NAS-ról és Tailscale-en át való elérés (cím, Host/Origin, HTTPS, esetleges belépés) külön követelmény.
 
 ## 7. Nem funkcionális követelmények
 

@@ -2327,3 +2327,447 @@ h3 {
   background: rgba(255, 255, 255, 0.92);
   object-fit: contain;
 }
+
+/* ---- Mobil nézet (K-20) ------------------------------------------------
+ * Asztali nézeten a mobil-only elemek rejtettek, a szűrő- és a "Továbbiak" lap átlátszó
+ * tartó. 720 px alatt: egysoros felső sáv, alsó tabsáv, alsó lapok, sorlista. */
+.mobile-only,
+.mobile-actions,
+.collection-switch,
+.bottom-tabs,
+.sheet-head,
+.sheet-foot,
+.sheet-grab,
+.sheet-backdrop,
+.mobile-filter-button {
+  display: none;
+}
+
+.filter-sheet,
+.filter-sheet .sheet {
+  display: contents;
+}
+
+@media (max-width: 720px) {
+  body {
+    overflow-x: clip;
+  }
+  .mobile-only {
+    display: block;
+  }
+  .desktop-only {
+    display: none !important;
+  }
+  /* 16 px: az iPhone nem nagyít rá a mezőre. */
+  .input,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .btn,
+  .segmented button,
+  .icon-button {
+    min-height: 44px;
+  }
+  .icon-button {
+    min-width: 44px;
+  }
+
+  /* Felső sáv + alsó tabsáv */
+  .app-header {
+    flex-wrap: nowrap;
+    gap: calc(var(--space) * 2);
+    padding: calc(var(--space) * 2) calc(var(--space) * 3);
+    padding-top: calc(var(--space) * 2 + env(safe-area-inset-top));
+  }
+  .app-header nav,
+  .header-end {
+    display: none;
+  }
+  .app-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .app-title span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .collection-switch {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+    flex: none;
+  }
+  .collection-switch a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 calc(var(--space) * 3.5);
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .collection-switch a.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .app-main {
+    padding: calc(var(--space) * 4);
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .bottom-tabs {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .bottom-tabs a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .bottom-tabs a.active {
+    color: var(--accent-text);
+    font-weight: 600;
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+
+  /* Oldalfej és eszköztár */
+  .page-head h1 {
+    flex: 1;
+  }
+  .mobile-actions {
+    display: flex;
+    gap: calc(var(--space) * 2);
+  }
+  .page-head .result-count {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .search-row {
+    display: flex;
+    gap: calc(var(--space) * 2);
+  }
+  .search-row .search {
+    flex: 1;
+    min-width: 0;
+  }
+  .search-input {
+    height: 44px;
+  }
+  .search .kbd {
+    display: none;
+  }
+  .mobile-filter-button {
+    display: inline-flex;
+    flex: none;
+  }
+  .mobile-filter-button.is-active {
+    border-color: var(--accent);
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: calc(var(--space) * 1);
+  }
+  .chip {
+    flex: none;
+    height: 32px;
+  }
+
+  /* Alsó lapok: szűrők és "Továbbiak" */
+  .sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--backdrop);
+  }
+  .filter-sheet {
+    display: block;
+  }
+  .filter-sheet .sheet,
+  .more-sheet {
+    position: fixed;
+    z-index: 41;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: 88dvh;
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 16px 16px 0 0;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    transform: translateY(105%);
+    visibility: hidden;
+    transition:
+      transform 0.18s ease,
+      visibility 0.18s;
+  }
+  .filter-sheet.is-open .sheet,
+  .more-sheet.is-open {
+    transform: none;
+    visibility: visible;
+  }
+  .sheet-grab {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: calc(var(--space) * 2) auto 0;
+    border-radius: 2px;
+    background: var(--line-strong);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(var(--space) * 1) calc(var(--space) * 2) calc(var(--space) * 1)
+      calc(var(--space) * 4);
+  }
+  .sheet-head h2 {
+    margin: 0;
+  }
+  .sheet-body,
+  .more-sheet {
+    overflow-y: auto;
+  }
+  .filters.sheet-body {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: calc(var(--space) * 2);
+    padding: calc(var(--space) * 2) calc(var(--space) * 4) calc(var(--space) * 4);
+  }
+  .sheet-foot {
+    display: block;
+    padding: calc(var(--space) * 3) calc(var(--space) * 4);
+    border-top: 1px solid var(--line);
+  }
+  .sheet-foot .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .filter-menu {
+    width: 100%;
+  }
+  .filter-button {
+    width: 100%;
+    min-height: 48px;
+    justify-content: space-between;
+  }
+  .filter-panel {
+    position: static;
+    width: auto;
+    max-height: 40dvh;
+    margin-top: calc(var(--space) * 1);
+    box-shadow: none;
+  }
+  .filter-option {
+    min-height: 44px;
+  }
+  .filters .segmented {
+    display: flex;
+  }
+  .filters .segmented button {
+    flex: 1;
+  }
+  .filters .sort,
+  .filters .select,
+  .more-sheet .sort,
+  .more-sheet .select {
+    width: 100%;
+  }
+  .filters .select,
+  .more-sheet .select {
+    min-height: 48px;
+  }
+  .more-sheet {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: calc(var(--space) * 2);
+    padding: 0 calc(var(--space) * 4) calc(var(--space) * 4);
+    padding-bottom: calc(var(--space) * 4 + env(safe-area-inset-bottom));
+  }
+  .more-sheet .sheet-head {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .more-sheet .export-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .more-sheet .btn,
+  .more-sheet .segmented {
+    justify-content: center;
+  }
+  .more-sheet .segmented {
+    display: flex;
+  }
+  .more-sheet .segmented button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Sorlista a táblázat helyett */
+  .card-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .card-row {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space) * 2);
+    padding: calc(var(--space) * 2) calc(var(--space) * 3);
+    border-top: 1px solid var(--line);
+  }
+  .card-row:first-child {
+    border-top: 0;
+  }
+  .card-row-link {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space) * 3);
+    color: inherit;
+    text-decoration: none;
+  }
+  .card-row-thumb {
+    flex: none;
+    width: 44px;
+  }
+  .card-row[data-owned='false'] .card-row-thumb {
+    opacity: 0.55;
+  }
+  .card-row-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .card-row-text > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .card-row-actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--space) * 1);
+  }
+  .tap-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--space) * 1.5);
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .tap-check input {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .tap-check.way {
+    color: var(--muted);
+  }
+
+  /* Teljes képernyős részletek, szerkesztés, új kártya */
+  .panel {
+    width: 100vw;
+    border-left: 0;
+  }
+  .panel-head {
+    padding-top: calc(var(--space) * 3 + env(safe-area-inset-top));
+  }
+  .panel-body {
+    padding: calc(var(--space) * 4);
+    padding-bottom: calc(var(--space) * 8 + env(safe-area-inset-bottom));
+  }
+  .panel-foot {
+    padding-bottom: calc(var(--space) * 3 + env(safe-area-inset-bottom));
+  }
+
+  /* Binder: 3 oszlop, a zseb alatt nincs felirat */
+  .binder-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .binder-pager {
+    flex-wrap: wrap;
+  }
+  .binder-pager .select,
+  .pager-select {
+    min-width: 0;
+    flex: 1;
+  }
+  .binder-pager .select {
+    width: 100%;
+  }
+  .binder-hint {
+    display: none;
+  }
+
+  /* Táblázatok: a nyomási változatok listája sorkártyákká alakul, a többi görgethető */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .table:not(.finish-table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .mobile-actions .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .finish-table,
+  .finish-table tbody,
+  .finish-table tr,
+  .finish-table th,
+  .finish-table td {
+    display: block;
+    width: 100%;
+  }
+  .finish-table thead {
+    display: none;
+  }
+  .finish-table tr {
+    padding: calc(var(--space) * 3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .finish-table th,
+  .finish-table td {
+    padding: calc(var(--space) * 1) 0;
+    border: 0;
+    text-align: left;
+  }
+  .finish-table td.num::before {
+    content: 'Lapok: ';
+    color: var(--muted);
+  }
+}
