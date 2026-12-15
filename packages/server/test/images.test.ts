@@ -516,6 +516,37 @@ describe('PokemonTcgProvider', () => {
   });
 });
 
+describe('PokemonTcgProvider hiba (tartalék forrás)', () => {
+  it('5xx esetén nem dob, és a hűtési idő alatt nem kérdezi újra', async () => {
+    let calls = 0;
+    let t = 1_000;
+    const http = {
+      json: async () => {
+        calls++;
+        throw new SourceError('https://api.pokemontcg.io: HTTP 500', 500);
+      },
+      text: async () => null,
+      bytes: async () => null,
+    } as Http;
+    const p = new PokemonTcgProvider(http, () => t);
+    const q = {
+      id: 1,
+      pokemon: 'Lechonk',
+      setName: 'S',
+      setCode: 'SVI',
+      cardNumber: '154/198',
+      note: '',
+      languageCode: 'en',
+    };
+    expect(await p.findImage(q, 'en')).toBeNull();
+    expect(await p.findImage(q, 'en')).toBeNull();
+    expect(calls).toBe(1);
+    t += 11 * 60 * 1000;
+    expect(await p.findImage(q, 'en')).toBeNull();
+    expect(calls).toBe(2);
+  });
+});
+
 describe('http', () => {
   const resp = (status: number, body = '') => new Response(body, { status });
 
