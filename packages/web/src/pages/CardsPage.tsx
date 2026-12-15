@@ -53,6 +53,7 @@ const SORT_KEYS: SortKey[] = [
   'language',
   'pokemon',
   'updated',
+  'releaseDate',
   'owned',
   'onTheWay',
   'setCode',

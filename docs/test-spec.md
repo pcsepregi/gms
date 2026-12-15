@@ -284,6 +284,7 @@ A tesztek a megadott fájlban, a leírt néven vannak (a régebbi tesztekkel ell
 | T-TXT-01 | U | S-69/EF3-5,7 | Szöveg előállítása | Fejléc (dátum, darabszámok, szűrők), soronként egy kártya ` | ` elválasztóval, setkód nélkül nincs zárójel, a megjegyzés nincs benne; a sorrend a bemeneté; biztonságos fájlnév | `shared/test/text-export.test.ts` |
 | T-TXT-02 | C | S-69/EF1-2,6 | „Másolás szövegként” és „TXT” a felületen | A vágólapra csak a szűrt, látható kártyák kerülnek, a szűrők a fejlécben; értesítés; a TXT a szűrőkből képzett néven töltődik le | `web/test/cards.test.tsx` |
 | T-SRT-04 | U | S-70/EF1-2,4 | Táblázat-oszlopok szerinti rendezés | Megvan, úton, setkód, finish, megjegyzés mindkét irányban; URL-kulcsok oda-vissza | `shared/test/card-query.test.ts` |
+| T-SRT-06 | U | S-15/EF5 | Megjelenési dátum szerinti rendezés | Legrégebbi elöl / legújabb elöl; dátum nélküli szett mindig a végén; URL-kulcs `rendezes=megjelenes` | `shared/test/card-query.test.ts` |
 | T-SRT-05 | C | S-70/EF2-3 | Fejlécre kattintás | Növekvő, majd csökkenő, másik oszlop újra növekvő; `aria-sort`; az URL követi | `web/test/cards.test.tsx` |
 | T-TXT-03 | E | S-69/EF1,7 | TXT letöltés böngészőben | Letöltődik, a fájlnév `GMS-hianylista-ÉÉÉÉ-HH-NN.txt` | `e2e/export.spec.ts` |
 
@@ -383,7 +384,7 @@ Futtatókörnyezet: `ubuntu-latest` minden lépésre, valamint `macos-latest` a 
 | S-12 | T-SRC-01…07 |
 | S-13 | T-FLT-01…03 |
 | S-14 | T-FLT-04 |
-| S-15 | T-SRT-01…03 |
+| S-15 | T-SRT-01…03, T-SRT-06 |
 | S-16 | T-URL-01, T-URL-02 |
 | S-17 | T-SET-01…03 |
 | S-18 | T-FAC-01 |

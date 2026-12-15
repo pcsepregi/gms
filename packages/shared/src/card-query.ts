@@ -2,6 +2,7 @@
  * Kártyalista keresés, szűrés és rendezés (technikai spec 8.3, S-12…S-16).
  * Tiszta függvények: a kliens memóriában futtatja őket a teljes listán.
  */
+import { releaseDate } from './release-dates.js';
 import { matchesTier, msTier, type TierFilter } from './ms-tiers.js';
 import type { Card } from './types.js';
 
@@ -85,6 +86,7 @@ export type SortKey =
   | 'language'
   | 'pokemon'
   | 'updated'
+  | 'releaseDate'
   | 'owned'
   | 'onTheWay'
   | 'setCode'
@@ -214,6 +216,7 @@ type Field =
   | 'pokemon'
   | 'finish'
   | 'updated'
+  | 'releaseDate'
   | 'owned'
   | 'onTheWay'
   | 'setCode'
@@ -226,6 +229,7 @@ const CHAINS: Record<SortKey, Field[]> = {
   language: ['language', 'set', 'number', 'pokemon', 'finish'],
   pokemon: ['pokemon', 'set', 'number', 'finish', 'language'],
   updated: ['updated'],
+  releaseDate: ['releaseDate', 'set', 'number', 'pokemon', 'finish', 'language'],
   owned: ['owned', 'set', 'number', 'pokemon', 'finish', 'language'],
   onTheWay: ['onTheWay', 'set', 'number', 'pokemon', 'finish', 'language'],
   setCode: ['setCode', 'number', 'pokemon', 'finish', 'language'],
@@ -245,6 +249,7 @@ export function sortCards(cards: readonly Card[], key: SortKey, dir: SortDir): C
     number: text((c) => c.cardNumber, compareCardNumbers),
     language: (c) => c.language.sortOrder,
     pokemon: text((c) => c.pokemon),
+    releaseDate: () => 0, // lent felülírva (az irány is számít)
     owned: (c) => (c.owned ? 1 : 0),
     onTheWay: (c) => (c.onTheWay ? 1 : 0),
     // A setkód nélküli lapok a rendezés elején állnak (üres szöveg).
@@ -257,6 +262,15 @@ export function sortCards(cards: readonly Card[], key: SortKey, dir: SortDir): C
     ),
   };
   const sign = dir === 'desc' ? -1 : 1;
+  // Megjelenési dátum: a dátum nélküli szettek irányától függetlenül a lista végére kerülnek.
+  const dates = ranks(
+    cards.map((c) => releaseDate(c) ?? ''),
+    (a, b) => (a < b ? -1 : a > b ? 1 : 0),
+  );
+  getters.releaseDate = (c) => {
+    const d = releaseDate(c);
+    return d === null ? (dir === 'desc' ? -1 : Number.MAX_SAFE_INTEGER) : dates.get(d)! + 1;
+  };
   // Kulcsvektorok előre kiszámolva (kártyánként egyszer).
   const keyed = cards.map((card) => ({
     card,
@@ -293,6 +307,7 @@ const SORT_PARAM: Record<SortKey, string> = {
   language: 'nyelv',
   pokemon: 'pokemon',
   updated: 'modositva',
+  releaseDate: 'megjelenes',
   owned: 'megvan',
   onTheWay: 'uton',
   setCode: 'setkod',
