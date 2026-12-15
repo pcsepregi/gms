@@ -89,7 +89,7 @@ Fordítva (NAS → Mac) ugyanez a másolás. Visszaállítás a NAS-os mentésb�
 | Nem érhető el a port | A compose `ports:` sora és a NAS tűzfala; a konténer állapota „healthy”-e (Portainer → Containers). |
 | „Permission denied” a naplóban `/data`-ra vagy `/backup`-ra | A mappa tulajdonosa nem uid 1000 (bind mountnál). |
 | A mentés nem fut | A fejléc figyelmeztető sávja és a Beállítások mutatja az okát; a `/backup` írható-e. |
-| A képkeresés „keresése…” állapotban marad, vagy hibával áll meg | A konténer kimenő hálózata (DNS, IPv6) nem működik. A szerver IPv4-et próbál először; a naplóban a `képkeresés hiba` sor most az igazi okot is mutatja (pl. `EAI_AGAIN`, `ENETUNREACH`, `ETIMEDOUT`). Szűrés: Portainer → Containers → gms → Logs, keresés: `képkeresés`. |
+| A képkeresés „keresése…” állapotban marad, vagy hibával áll meg | A konténer kimenő hálózata (DNS, IPv6) nem működik. A szerver IPv4-et próbál először; a naplóban a `képkeresés hiba` sor most az igazi okot is mutatja (pl. `EAI_AGAIN`, `ENETUNREACH`, `ETIMEDOUT`). Szűrés: Portainer → Containers → gms → Logs, keresés: `képkeresés`. Gyors próba: böngészőben a `/api/images/diagnostics` cím (DNS, HTTPS, képmappa írhatósága) megmutatja, mi akad el. |
 | Kép nincs / lassú az első indítás | Az új példány a hiányzó képeket a háttérben letölti; a konténernek ehhez kimenő internet kell. |
 
 ## 8. Ellenőrzés

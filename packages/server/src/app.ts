@@ -31,6 +31,7 @@ import {
   updateFinish,
 } from './editing.js';
 import { IMAGE_FILE_RE, type ImageCollector } from './images/index.js';
+import { imageDiagnostics } from './images/diagnostics.js';
 import { createHttp, type Http } from './images/http.js';
 import {
   MANUAL_UPLOAD_SOURCE,
@@ -323,6 +324,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     return out;
   };
   app.get('/api/images/status', async () => imageCounts('card'));
+  app.get('/api/images/diagnostics', async () => imageDiagnostics(config.imagesDir));
   app.get('/api/ms/images/status', async () => imageCounts('ms_card'));
 
   app.get<{ Params: { file: string } }>('/api/images/:file', async (req, reply) => {
