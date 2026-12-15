@@ -1,5 +1,12 @@
+import dns from 'node:dns';
+import net from 'node:net';
 import { DailyLogFile } from './logfile.js';
 import { startServer } from './server.js';
+
+// Docker/NAS alatt gyakran nincs működő IPv6 útvonal, a Node pedig az AAAA címet próbálná
+// először: a kimenő kérések (képkeresés) ilyenkor időtúllépéssel elbuknak. IPv4 az első.
+dns.setDefaultResultOrder('ipv4first');
+net.setDefaultAutoSelectFamilyAttemptTimeout(500);
 
 // A LaunchAgent a GMS_LOG_DIR változóval adja meg a naplómappát (~/Library/Logs/GMS);
 // enélkül (kézi indításkor) a napló a standard kimenetre megy.
