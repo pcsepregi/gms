@@ -13,6 +13,15 @@ export class SourceError extends Error {
   }
 }
 
+/** A hiba szövege az okkal együtt: a Node `fetch failed` üzenete az igazi okot (ENOTFOUND, ETIMEDOUT, ENETUNREACH…) a `cause`-ban rejti. */
+export function describeError(err: unknown): string {
+  const e = err as Error & { cause?: { code?: string; message?: string } };
+  const parts = [e.message];
+  const c = e.cause;
+  if (c) parts.push([c.code, c.message].filter(Boolean).join(' '));
+  return parts.filter(Boolean).join(': ');
+}
+
 export interface Http {
   /** JSON; `null`, ha a forrás 404-et ad. */
   json<T>(url: string): Promise<T | null>;
@@ -61,7 +70,7 @@ export function createHttp(opts: HttpOptions = {}): Http {
           redirect: 'follow',
         });
       } catch (err) {
-        throw new NetworkError(`${url}: ${(err as Error).message}`);
+        throw new NetworkError(`${url}: ${describeError(err)}`);
       }
       if (res.status === 404 || res.status === 403) {
         await res.body?.cancel();
@@ -82,7 +91,7 @@ export function createHttp(opts: HttpOptions = {}): Http {
       return buf;
     } catch (err) {
       if (err instanceof SourceError) throw err;
-      throw new NetworkError(`${url}: ${(err as Error).message}`);
+      throw new NetworkError(`${url}: ${describeError(err)}`);
     }
   }
 
