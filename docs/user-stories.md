@@ -141,10 +141,11 @@ EF:
 Mint gyűjtő, szeretném a listát rendezni, hogy a lapokat a nekem megfelelő sorrendben lássam.
 
 EF:
-1. Rendezhető set, kártyaszám, nyelv, Pokémon, utolsó módosítás, megvan, úton, setkód, nyomási változat és megjegyzés szerint, növekvő és csökkenő sorrendben.
+1. Rendezhető set, kártyaszám, nyelv, Pokémon, utolsó módosítás, megvan, úton, setkód, nyomási változat, megjegyzés és megjelenési dátum szerint, növekvő és csökkenő sorrendben.
 2. A kártyaszám számként rendeződik (`9/021` a `10/021` előtt).
 3. A nyelvek a rögzített sorrendben jelennek meg (angol, francia, német, …).
 4. Táblázat nézetben az oszlopfejlécre kattintva rendezhető az oszlop szerint (S-70).
+5. Rendezhető megjelenési dátum szerint is (a legrégebbi elöl vagy a legújabb elöl). A rendezés mindig az aktuális szűrésnek megfelelő listára vonatkozik; a dátumot a szett kódja/neve és a kártya nyelve adja (ugyanaz a dátumtábla, mint a Binderben); a dátum nélküli szettek iránytól függetlenül a lista végén állnak.
 
 ### S-16 Szűrt lista megosztható URL-lel
 Mint gyűjtő, szeretném, hogy a szűrt nézet URL-je megőrizze a szűrőket, hogy könyvjelzőzhessem és a vissza gomb is működjön.

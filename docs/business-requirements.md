@@ -152,7 +152,7 @@ Ugyanaz a Pokémon + set + kártyaszám + finish + nyelv kombináció csak egysz
 - A szűrők egymásra hatnak: minden szűrő csak azokat az értékeket kínálja (darabszámmal), amelyek a többi aktív szűrővel együtt találatot adnak; a már kiválasztott érték akkor is megmarad, ha 0 találata lenne.
 - A setkód szűrőben a kód mellett a setnév is látszik.
 - Az aktív szűrők jól láthatók és egy mozdulattal törölhetők.
-- Rendezés legalább set, kártyaszám és nyelv szerint.
+- Rendezés legalább set, kártyaszám és nyelv szerint, valamint megjelenési dátum szerint (növekvő és csökkenő; a szűrt listára).
 
 ### K-05 Megvan / nincs meg jelölése
 - Egy kártya állapota egyetlen kattintással átváltható a listából és a kártya részleteiből is.

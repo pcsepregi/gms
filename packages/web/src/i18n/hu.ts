@@ -143,6 +143,7 @@ export const hu = {
       language: 'Nyelv',
       pokemon: 'Pokémon',
       updated: 'Utoljára módosítva',
+      releaseDate: 'Megjelenés dátuma',
       owned: 'Megvan',
       onTheWay: 'Úton',
       setCode: 'Setkód',

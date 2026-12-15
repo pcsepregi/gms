@@ -321,7 +321,7 @@ A megvalósított működés, a lefedettség és az ismert korlátok: [Kártyak�
 | `/pokemon/uj` | Új Pokémon felvétele a TCGcollectorból, lásd [Új Pokémon](new-pokemon.md) |
 | `/beallitasok` | Mentés állapota, kézi mentés, import összesítő, képállapot, finish-szótár, Pokémon törlése, verzió |
 
-URL-paraméterek a kártyalistán: `q`, `pokemon`, `nyelv`, `set`, `setkod`, `finish`, `allapot` (`megvan` / `hianyzik`), `uton` (`igen`: csak az úton lévők, `nem`: a többi; a régi `uton=1` és `allapot=uton` az `igen`-nel egyezik), `kep` (`tartalek` / `nincs`), `rendezes` (`set` / `szam` / `nyelv` / `pokemon` / `modositva` / `megvan` / `uton` / `setkod` / `finish` / `megjegyzes`), `irany`.
+URL-paraméterek a kártyalistán: `q`, `pokemon`, `nyelv`, `set`, `setkod`, `finish`, `allapot` (`megvan` / `hianyzik`), `uton` (`igen`: csak az úton lévők, `nem`: a többi; a régi `uton=1` és `allapot=uton` az `igen`-nel egyezik), `kep` (`tartalek` / `nincs`), `rendezes` (`set` / `szam` / `nyelv` / `pokemon` / `modositva` / `megjelenes` / `megvan` / `uton` / `setkod` / `finish` / `megjegyzes`), `irany`.
 
 A szűrők URL-ben tárolása miatt a dashboard bármely eleméből egy linkkel lehet a szűrt listára ugrani (K-02), és a böngésző vissza gombja is működik.
 

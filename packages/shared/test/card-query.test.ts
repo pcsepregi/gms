@@ -254,6 +254,26 @@ describe('rendezés (S-15)', () => {
     }
   });
 
+  it('megjelenési dátum szerinti rendezés: legrégebbi elöl, dátum nélküli mindig a végén', () => {
+    const old = makeCard({ setName: 'Scarlet & Violet', setCode: 'SVI', language: 'EN' });
+    const mid = makeCard({ setName: 'Paldea Evolved', setCode: 'PAL', language: 'EN' });
+    const recent = makeCard({ setName: 'Surging Sparks', setCode: 'SSP', language: 'EN' });
+    const none = makeCard({ setName: 'Ismeretlen', setCode: 'ZZZ9', language: 'EN' });
+    const all = [none, recent, old, mid];
+    expect(ids(sortCards(all, 'releaseDate', 'asc'))).toEqual([old.id, mid.id, recent.id, none.id]);
+    expect(ids(sortCards(all, 'releaseDate', 'desc'))).toEqual([
+      recent.id,
+      mid.id,
+      old.id,
+      none.id,
+    ]);
+    expect(queryFromParams(queryToParams(q({ sort: 'releaseDate', dir: 'desc' })))).toMatchObject({
+      sort: 'releaseDate',
+      dir: 'desc',
+    });
+    expect(queryToParams(q({ sort: 'releaseDate' })).get('rendezes')).toBe('megjelenes');
+  });
+
   it('a döntetlenek a további szempontok, végül az azonosító szerint dőlnek el', () => {
     const a = makeCard({ setName: 'S', cardNumber: '1/2', language: 'FR' });
     const b = makeCard({ setName: 'S', cardNumber: '1/2', language: 'EN' });
